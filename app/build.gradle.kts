@@ -46,7 +46,7 @@ android {
         // 派生规则：主*1_000_000 + 次*100_000 + 日更*10_000 + 月*1_000 + 本月序号
         // 以前是手写数字，0.5.80/0.5.81 都留成 5772，导致客户端 isNewer 判定 5772 > 5772 = false，
         // 明明远端有新版本却一直显示「已是最新」。派生之后不可能再漏。
-        val orbitVersionName = "0.5.24.11.6"
+        val orbitVersionName = "0.5.24.11.7"
         val orbitVersionCode = orbitVersionName.split(".").let { v ->
             fun seg(i: Int) = v.getOrNull(i)?.toIntOrNull() ?: 0
             seg(0) * 1_000_000 + seg(1) * 100_000 + seg(2) * 10_000 + seg(3) * 1_000 + seg(4)
