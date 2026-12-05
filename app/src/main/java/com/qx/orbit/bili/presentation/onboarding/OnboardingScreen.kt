@@ -1,7 +1,5 @@
 package com.qx.orbit.bili.presentation.onboarding
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -47,6 +44,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import com.qx.orbit.bili.presentation.LoginPager
+import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.ui.components.WysTimeText
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import com.qx.orbit.bili.util.AppConfig
@@ -87,27 +85,18 @@ fun OnboardingScreen(onFinished: () -> Unit) {
             }
         }
 
-        // 换页淡入 + 轻微上浮。key 变化即重启动画，避免内容直接硬切
+        // 换页**不做整页动画**。
+        // 之前套了 graphicsLayer（alpha + translationY）做淡入上浮，结果整页被提成独立图层：
+        // 圆屏上 EdgeButton 和正文的形变落在不同图层里各自合成，滚动时互相穿透，
+        // 内容看着像从按钮底下穿过去。截图上「开始」按钮压住选色块就是这么来的。
+        // 图层混合是硬件合成的既成事实，调数值解决不了，只能不要这层。
         key(step) {
-            val appear = remember { Animatable(0f) }
-            LaunchedEffect(step) {
-                appear.animateTo(1f, tween(durationMillis = 380))
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        alpha = appear.value
-                        translationY = (1f - appear.value) * 22f
-                    }
-            ) {
-                when (step) {
-                    0 -> WelcomeStep(onNext = { step = 1 })
-                    1 -> LoginStep(onDone = { step = 2 })
-                    2 -> AgreementStep(onNext = { step = 3 })
-                    3 -> StatementStep(onNext = { step = 4 })
-                    else -> ThemeStep(onFinished = onFinished)
-                }
+            when (step) {
+                0 -> WelcomeStep(onNext = { step = 1 })
+                1 -> LoginStep(onDone = { step = 2 })
+                2 -> AgreementStep(onNext = { step = 3 })
+                3 -> StatementStep(onNext = { step = 4 })
+                else -> ThemeStep(onFinished = onFinished)
             }
         }
     }
@@ -236,6 +225,8 @@ private fun StatementStep(onNext: () -> Unit) {
 private fun ThemeStep(onFinished: () -> Unit) {
     val context = LocalContext.current
     var selectedId by remember { mutableStateOf(AppConfig.themePreset) }
+    val spec = rememberTransformationSpec()
+    val isRound = LocalScreenRound.current
 
     EdgeButtonScrollPage(
         buttonText = "开始",
@@ -244,69 +235,68 @@ private fun ThemeStep(onFinished: () -> Unit) {
         item {
             OnboardingHeader(title = "选择主题色", subtitle = "之后可在「设置 → 主题取色」随时更换")
         }
-        item {
-            // 八个预设两排铺满，点一下立即生效；引导里不搞 RGB 滑块
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                ThemePresets.list.chunked(4).forEach { rowItems ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        rowItems.forEach { preset ->
-                            val isSelected = selectedId == preset.id
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .background(
-                                            if (preset.seed == 0) MaterialTheme.colorScheme.primary
-                                            else Color(preset.seed),
-                                            CircleShape
-                                        )
-                                        .border(
-                                            width = if (isSelected) 3.dp else 1.dp,
-                                            color = if (isSelected) MaterialTheme.colorScheme.onSurface
-                                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
-                                            shape = CircleShape
-                                        )
-                                        .clickable {
-                                            selectedId = preset.id
-                                            AppConfig.saveTheme(context, preset.id, preset.seed)
-                                        },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (isSelected) {
-                                        Icon(
-                                            imageVector = Icons.Default.Check,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp),
-                                            tint = if (preset.seed == 0) MaterialTheme.colorScheme.onPrimary
-                                            else Color.White
-                                        )
-                                    }
+        // 两排色块 = 两个独立 item，各自按圆屏弧度缩放。
+        // 之前八颗全塞在同一个 item 里且没挂 transformedHeight，
+        // 滚到上下边缘时不跟着缩，直接被圆形屏幕切掉。
+        ThemePresets.list.chunked(4).forEachIndexed { rowIndex, rowItems ->
+            item(key = "theme-row-$rowIndex") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp)
+                        .adaptiveTransformedHeight(this, spec),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    rowItems.forEach { preset ->
+                        val isSelected = selectedId == preset.id
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .background(
+                                        if (preset.seed == 0) MaterialTheme.colorScheme.primary
+                                        else Color(preset.seed),
+                                        CircleShape
+                                    )
+                                    .border(
+                                        width = if (isSelected) 3.dp else 1.dp,
+                                        color = if (isSelected) MaterialTheme.colorScheme.onSurface
+                                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
+                                        shape = CircleShape
+                                    )
+                                    .clickable {
+                                        selectedId = preset.id
+                                        AppConfig.saveTheme(context, preset.id, preset.seed)
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                        tint = if (preset.seed == 0) MaterialTheme.colorScheme.onPrimary
+                                        else Color.White
+                                    )
                                 }
-                                Spacer(Modifier.height(2.dp))
-                                Text(
-                                    text = preset.label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (isSelected) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
                             }
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = preset.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
-                        repeat(4 - rowItems.size) { Spacer(Modifier.width(34.dp)) }
                     }
+                    repeat(4 - rowItems.size) { Spacer(Modifier.width(34.dp)) }
                 }
             }
         }
+        item { Spacer(Modifier.height(8.dp)) }
     }
 }
 
