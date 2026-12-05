@@ -183,6 +183,7 @@ fun LoginPager(
                     onSendSms = { phone -> phoneLoginViewModel.sendSms(phone) },
                     onGeetestPassed = { result -> phoneLoginViewModel.onGeetestPassed(result) },
                     onCancelGeetest = { phoneLoginViewModel.cancelGeetest() },
+                    onGeetestFailed = { reason -> phoneLoginViewModel.onGeetestFailed(reason) },
                     onLoginSms = { phone, code -> phoneLoginViewModel.loginWithSms(phone, code) },
                     onSendRiskSms = { phoneLoginViewModel.sendRiskSms() },
                     onSubmitRiskCode = { code -> phoneLoginViewModel.submitRiskCode(code) },
@@ -322,6 +323,7 @@ private fun PhoneLoginPage(
     onSendSms: (String) -> Unit,
     onGeetestPassed: (CaptchaResult) -> Unit,
     onCancelGeetest: () -> Unit,
+    onGeetestFailed: (String) -> Unit,
     onLoginSms: (String, String) -> Unit,
     onSendRiskSms: () -> Unit,
     onSubmitRiskCode: (String) -> Unit,
@@ -377,9 +379,9 @@ private fun PhoneLoginPage(
                 geetest = null
                 onGeetestPassed(result)
             },
-            onFailed = { _ ->
+            onFailed = { reason ->
                 geetest = null
-                onCancelGeetest()
+                onGeetestFailed(reason)
             },
             onCancel = {
                 geetest = null
