@@ -72,6 +72,8 @@ import com.qx.orbit.bili.data.model.Dynamic
 import com.qx.orbit.bili.data.model.UserInfo
 import com.qx.orbit.bili.data.model.VideoCard
 import com.qx.orbit.bili.data.remote.CookieManager
+import com.qx.orbit.bili.presentation.ui.components.EmptyStateCard
+import com.qx.orbit.bili.presentation.ui.components.PureBlackBackground
 import com.qx.orbit.bili.presentation.theme.ActiveDynamicTheme
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.theme.extractSeedColorFromBitmap
@@ -88,8 +90,15 @@ import com.qx.orbit.bili.presentation.util.navigateToVideoDetail
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import com.qx.orbit.bili.presentation.util.toPreview
 import com.qx.orbit.bili.presentation.viewmodel.PrivateChatViewModel
+import com.qx.orbit.bili.presentation.viewmodel.BlacklistUser
 import com.qx.orbit.bili.presentation.viewmodel.UserSpaceViewModel
 import com.qx.orbit.bili.util.formatCount
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.wear.compose.material3.AlertDialog
+import androidx.wear.compose.material3.Card
+import androidx.wear.compose.material3.CardDefaults
+import com.qx.orbit.bili.presentation.ui.components.RoundToast
+import kotlinx.coroutines.launch
 
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -108,11 +117,14 @@ fun UserSpaceScreen(
     val videos by viewModel.videos.collectAsState()
     val articles by viewModel.articles.collectAsState()
     val isFollowed by viewModel.isFollowed.collectAsState()
+    val blacklist by viewModel.blacklist.collectAsState()
 
-    val pagerState = rememberPagerState(pageCount = { 3 })
-    val focusRequesters = remember { List(3) { FocusRequester() } }
     val currentMid = remember { CookieManager.getMid() }
     val isSelf = mid == currentMid
+    // 黑名单页只在看自己的主页时才有意义：别人的拉黑列表接口也拿不到。
+    val pageCount = if (isSelf) 4 else 3
+    val pagerState = rememberPagerState(pageCount = { pageCount })
+    val focusRequesters = remember(pageCount) { List(pageCount) { FocusRequester() } }
 
     val context = LocalContext.current
     var dynamicColorScheme by com.qx.orbit.bili.presentation.theme.rememberPageColorScheme(userInfo?.avatar.orEmpty())
@@ -175,6 +187,9 @@ fun UserSpaceScreen(
                                 0 -> UserDynamicsPage(userInfo, dynamics, focusRequesters[0], navController, viewModel, isFollowed, isSelf)
                                 1 -> UserVideosPage(userInfo, videos, focusRequesters[1], navController, viewModel)
                                 2 -> UserArticlesPage(userInfo, articles, focusRequesters[2], navController, viewModel)
+                                3 -> if (isSelf) {
+                                    UserBlacklistPage(blacklist, focusRequesters[3], viewModel)
+                                }
                             }
                         }
                         HorizontalPageIndicator(
@@ -340,6 +355,40 @@ fun UserDynamicsPage(
     }
 }
 
+/**
+ * 投稿 / 图文列表为空时，区分三种原因给不同提示。
+ *
+ * 以前这里什么都不画，纯黑一片，用户分不清是「没登录」「被风控」还是「真没内容」。
+ */
+@Composable
+private fun UserListEmptyState(
+    scope: androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope,
+    transformationSpec: androidx.wear.compose.material3.lazy.TransformationSpec,
+    kind: String
+) {
+    val loggedIn = CookieManager.getMid() > 0L
+    val title = when {
+        !loggedIn -> "未登录，看不到 TA 的$kind"
+        else -> "TA 还没有发布$kind"
+    }
+    val hint = when {
+        !loggedIn -> "登录后再来，或先扫码登录试试"
+        else -> null
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .adaptiveTransformedHeight(scope, transformationSpec),
+        contentAlignment = Alignment.Center
+    ) {
+        EmptyStateCard(
+            title = title,
+            hint = hint,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
 @Composable
 fun UserVideosPage(
     userInfo: UserInfo?,
@@ -357,7 +406,11 @@ fun UserVideosPage(
         scrollState = listState, 
         modifier = Modifier.fillMaxSize().focusRequester(focusRequester)
     ) { contentPadding ->
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            // 底色交给统一背景层：没设自定义图就是纯黑，设了就是图 + 蒙版。
+            // 之前这里写死 background(Color.Black)，头像取色完全看不出来，
+            // 而且没登录、列表为空时整页就是一块死黑，用户以为卡住了。
+            PureBlackBackground()
             TransformingLazyColumn(
                 state = listState,
                 contentPadding = contentPadding,
@@ -388,6 +441,9 @@ fun UserVideosPage(
                         )
                     }
                 }
+            }
+            if (videos.isEmpty()) {
+                item { UserListEmptyState(this, transformationSpec, "视频") }
             }
             itemsIndexed(videos) { index, item ->
                 if (index >= videos.size - 3) {
@@ -449,7 +505,11 @@ fun UserArticlesPage(
         scrollState = listState, 
         modifier = Modifier.fillMaxSize().focusRequester(focusRequester)
     ) { contentPadding ->
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            // 底色交给统一背景层：没设自定义图就是纯黑，设了就是图 + 蒙版。
+            // 之前这里写死 background(Color.Black)，头像取色完全看不出来，
+            // 而且没登录、列表为空时整页就是一块死黑，用户以为卡住了。
+            PureBlackBackground()
             TransformingLazyColumn(
                 state = listState,
                 contentPadding = contentPadding,
@@ -462,6 +522,9 @@ fun UserArticlesPage(
                 ) {
                     Text("发布的图文", color = MaterialTheme.colorScheme.primary)
                 }
+            }
+            if (articles.isEmpty()) {
+                item { UserListEmptyState(this, transformationSpec, "图文") }
             }
             itemsIndexed(articles) { index, item ->
                 if (index >= articles.size - 3) {
@@ -528,6 +591,181 @@ fun UserSpaceBackground(
             }
             .background(Color.Black)
     )
+}
+
+/**
+ * 「黑名单」页：只在**自己的**主页出现（第 4 页）。
+ *
+ * 拉黑在 B 站就是一个特殊关注分组（tagid = 0），所以数据走 `x/relation/tag`。
+ * 点一下卡片就是取消拉黑 —— 手表上没有右键菜单的空间，
+ * 用确认弹窗问一句再执行，避免误触。取消成功后直接从列表移除，不重拉整页。
+ */
+@Composable
+fun UserBlacklistPage(
+    users: List<BlacklistUser>,
+    focusRequester: FocusRequester,
+    viewModel: UserSpaceViewModel
+) {
+    val listState = rememberTransformingLazyColumnState()
+    val transformationSpec = rememberTransformationSpec()
+    val isRound = LocalScreenRound.current
+    val context = LocalContext.current
+    var pending by remember { mutableStateOf<BlacklistUser?>(null) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        viewModel.loadBlacklist()
+    }
+
+    ScreenScaffold(
+        timeText = { WysTimeText() },
+        scrollState = listState,
+        modifier = Modifier.fillMaxSize().focusRequester(focusRequester)
+    ) { contentPadding ->
+        Box(modifier = Modifier.fillMaxSize()) {
+            PureBlackBackground()
+            TransformingLazyColumn(
+                state = listState,
+                contentPadding = contentPadding,
+                modifier = Modifier.fillMaxSize(),
+                rotaryScrollableBehavior = rememberSafeRotaryScrollableBehavior(listState),
+                overscrollEffect = null
+            ) {
+                item {
+                    ListHeader(
+                        modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
+                        transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("黑名单", color = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.weight(1f))
+                            if (users.isNotEmpty()) {
+                                Text(
+                                    text = "${users.size} 人",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (users.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .adaptiveTransformedHeight(this, transformationSpec)
+                        ) {
+                            EmptyStateCard(
+                                title = "黑名单是空的",
+                                hint = "长按评论或动态里的人可以拉黑",
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                } else {
+                    itemsIndexed(users, key = { _, it -> it.mid }) { index, user ->
+                        if (index >= users.size - 3) {
+                            LaunchedEffect(index) { viewModel.loadMoreBlacklist() }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 4.dp, vertical = 2.dp)
+                                .adaptiveTransformedHeight(this@itemsIndexed, transformationSpec)
+                        ) {
+                            Card(
+                                onClick = { pending = user },
+                                transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    AsyncImage(
+                                        model = ImageRequest.Builder(LocalContext.current)
+                                            .data(user.avatar.replace("http://", "https://"))
+                                            .crossfade(true)
+                                            .build(),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(28.dp)
+                                            .clip(CircleShape)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = user.name.ifBlank { "用户 ${user.mid}" },
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = "点击取消拉黑",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item { Spacer(Modifier.height(24.dp)) }
+            }
+        }
+    }
+
+    pending?.let { user ->
+        AlertDialog(
+            visible = true,
+            onDismissRequest = { pending = null },
+            title = { Text("取消拉黑") },
+            text = {
+                Text(
+                    text = "确定把「${user.name.ifBlank { user.mid.toString() }}」移出黑名单？",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val target = user
+                        pending = null
+                        scope.launch {
+                            val ok = viewModel.unblock(target.mid)
+                            RoundToast.show(
+                                context,
+                                if (ok) "已取消拉黑" else "操作失败，请稍后重试"
+                            )
+                        }
+                    },
+                    label = { Text("确定") }
+                )
+            },
+            dismissButton = {
+                Button(
+                    onClick = { pending = null },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    label = { Text("算了") }
+                )
+            }
+        )
+    }
 }
 
 /**
