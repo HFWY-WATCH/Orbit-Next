@@ -49,6 +49,11 @@ import com.qx.orbit.bili.util.SharedPreferencesUtil
 import com.qx.orbit.bili.presentation.KEY_ONBOARDING_DONE
 import com.qx.orbit.bili.util.AppConfig
 import kotlin.math.roundToInt
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.qx.orbit.bili.presentation.ui.components.ImagePickerScreen
 
 /**
  * 实验室：还没想好放哪儿的调节项都塞这里。
@@ -216,6 +221,95 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                             maxLines = 1
                         )
                     }
+                }
+            }
+
+            // 自定义背景：选一张图，只作用在「背景本来就是纯黑」的页面。
+            // 选图复用私信那套 ImagePickerScreen，交互完全一致。
+            item {
+                var showPicker by remember { mutableStateOf(false) }
+                val hasCustom = AppConfig.customBackgroundPath.isNotBlank()
+                Button(
+                    onClick = { showPicker = true },
+                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .adaptiveTransformedHeight(this, transformationSpec),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        secondaryContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    icon = {
+                        if (AppConfig.settingsIconsEnabled) {
+                            SettingIconBadge(imageVector = Icons.Default.Wallpaper)
+                        }
+                    },
+                    label = { Text("自定义背景") },
+                    secondaryLabel = {
+                        Text(
+                            text = if (hasCustom) "已设置 · 点击更换" else "只应用于纯黑背景的页面",
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                )
+
+                if (showPicker) {
+                    Dialog(
+                        onDismissRequest = { showPicker = false },
+                        properties = DialogProperties(usePlatformDefaultWidth = false)
+                    ) {
+                        ImagePickerScreen(
+                            onImagesSelected = { files ->
+                                val source = files.firstOrNull()
+                                if (source != null) {
+                                    val path = AppConfig.setCustomBackground(context, source)
+                                    RoundToast.show(
+                                        context,
+                                        if (path != null) "背景已更换" else "保存失败，换张图试试"
+                                    )
+                                }
+                                showPicker = false
+                            },
+                            onBack = { showPicker = false }
+                        )
+                    }
+                }
+            }
+
+            // 恢复默认：有自定义背景时才出现，避免列表里挂一个永远点不动的条目
+            if (AppConfig.customBackgroundPath.isNotBlank()) {
+                item {
+                    Button(
+                        onClick = {
+                            AppConfig.clearCustomBackground(context)
+                            RoundToast.show(context, "已恢复默认背景")
+                        },
+                        transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .adaptiveTransformedHeight(this, transformationSpec),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            secondaryContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        icon = {
+                            if (AppConfig.settingsIconsEnabled) {
+                                SettingIconBadge(imageVector = Icons.Default.RestartAlt)
+                            }
+                        },
+                        label = { Text("恢复默认背景") },
+                        secondaryLabel = {
+                            Text(
+                                text = "删掉这张图，回到纯黑",
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1
+                            )
+                        }
+                    )
                 }
             }
 
