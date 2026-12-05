@@ -24,6 +24,7 @@ object AppConfig {
     private const val KEY_TOAST_DURATION_MS = "toast_duration_ms"
     private const val KEY_SETTINGS_ICONS = "settings_icons_enabled"
     private const val KEY_PLAYER_KEY_COUNT = "player_key_count"
+    private const val KEY_CUSTOM_BG = "custom_bg_path"
 
     /** 当前代码对应的上游 Orbit 版本（PianoEthan/Orbit） */
     const val UPSTREAM_VERSION = "0.5.24-Alpha"
@@ -70,6 +71,47 @@ object AppConfig {
      */
     var settingsIconsEnabled by mutableStateOf(false)
         private set
+
+    /**
+     * 自定义背景图的本地路径，空串表示用默认纯黑。
+     *
+     * 只作用在「背景本来就是纯黑」的页面（个人主页投稿 / 图文、首页这类），
+     * 有自己配色体系的页面不套，避免背景图盖掉内容层次。
+     * 图片拷贝在 app 私有目录，不依赖相册权限；用户删图后 init 里会校验一遍并自动回退。
+     */
+    var customBackgroundPath by mutableStateOf("")
+        private set
+
+    /** 自定义背景目录：app 私有 files/background */
+    fun backgroundDir(context: Context): java.io.File =
+        java.io.File(context.filesDir, "background").apply { mkdirs() }
+
+    /** 把选中的图片复制进私有目录并立即生效，返回新路径。 */
+    fun setCustomBackground(context: Context, source: java.io.File): String? {
+        val target = java.io.File(backgroundDir(context), "custom_bg_${System.currentTimeMillis()}.jpg")
+        val copied = runCatching { source.copyTo(target, overwrite = true) }.isSuccess
+        if (!copied) return null
+        // 之前的图一起删掉，防止越换越占地方
+        customBackgroundPath.takeIf { it.isNotBlank() }?.let {
+            runCatching { java.io.File(it).takeIf { old -> old.exists() && old != target }?.delete() }
+        }
+        customBackgroundPath = target.absolutePath
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putString(KEY_CUSTOM_BG, customBackgroundPath)
+            .apply()
+        return customBackgroundPath
+    }
+
+    /** 恢复默认：记住的路径和文件一起清掉。 */
+    fun clearCustomBackground(context: Context) {
+        customBackgroundPath.takeIf { it.isNotBlank() }?.let {
+            runCatching { java.io.File(it).delete() }
+        }
+        customBackgroundPath = ""
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .remove(KEY_CUSTOM_BG)
+            .apply()
+    }
 
     /**
      * 播放器控制键显示几颗：4 或 6。
@@ -123,6 +165,10 @@ object AppConfig {
             .takeIf { it == PLAYER_KEY_COUNT_CLASSIC || it == PLAYER_KEY_COUNT_FULL }
             ?: DEFAULT_PLAYER_KEY_COUNT
         repoToken = prefs.getString(KEY_ANNOUNCE_TOKEN, "").orEmpty()
+        // 背景图存在私有目录，卸载重装会被清掉；这里校验一次，文件没了就当没设过
+        customBackgroundPath = prefs.getString(KEY_CUSTOM_BG, "").orEmpty()
+            .takeIf { it.isNotBlank() && java.io.File(it).exists() }
+            .orEmpty()
         clientId = prefs.getString(KEY_CLIENT_ID, null) ?: java.util.UUID.randomUUID().toString().also {
             prefs.edit().putString(KEY_CLIENT_ID, it).apply()
         }
