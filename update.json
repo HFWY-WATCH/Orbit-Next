@@ -1,16 +1,16 @@
 {
-  "version_name": "0.5.24.12.1",
-  "version_code": 752001,
-  "changelog": "0.5.24.12.1\n\n本次更新内容如下：\n\n1. 版本号进入 12 月序列：0.5.24.12.1。\n2. 自定义背景调整为全局铺底：首页推荐、动态、设置等菜单页面及其二级页面统一显示所选图片；个人主页保留头像取色，不再叠加背景图。\n3. 选择背景图片前增加权限说明与系统授权流程，未授予相册权限时给出明确提示。\n4. 修复选择图片后背景不生效的问题：改为通过 ContentResolver 复制图片，兼容 Android 10 及以上系统 DATA 列为空的情况。\n5. 背景图片选择改为单选，确认按钮由「发送」改为「应用」；已设置时入口显示当前图片缩略图。\n6. 黑名单改用 x/relation/blacks 接口，修正此前错误显示关注用户的问题。\n7. 新增与调整的界面统一采用 Wear Compose Material 3（Expressive）组件，相关提示文案改为书面表达。",
-  "published_at": "2026-12-05T12:31:53Z",
+  "version_name": "0.5.24.12.2",
+  "version_code": 752002,
+  "changelog": "0.5.24.12.2\n\n本次更新内容如下：\n\n1. 欢迎页重做版式：顶部为「欢迎使用 / Orbit-Next」标题，中部为圆形应用图标，底部为标准 EdgeButton，文案为「开始」。\n2. 选择主题色页修复内容与底部按钮重叠的问题：标题改为不参与形变的普通条目，色块行下方保留固定安全间距，内容与按钮统一由 ScreenScaffold 分配空间。\n3. 用户协议页与声明页的标题同时补充底部留白，避免贴近底部按钮时被遮挡。\n4. 已设置自定义背景时，实验室入口以圆形缩略图展示当前图片。",
+  "published_at": "2026-12-05T12:45:17Z",
   "abi": "universal",
-  "apk_url": "https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.12.1/Orbit-Next-0.5.24.12.1-full-universal-release.apk",
-  "gitee_url": "https://gitee.com/hefengwanye/orbit-next/releases/download/v0.5.24.12.1/Orbit-Next-0.5.24.12.1-full-universal-release.apk",
+  "apk_url": "https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.12.2/Orbit-Next-0.5.24.12.2-full-universal-release.apk",
+  "gitee_url": "https://gitee.com/hefengwanye/orbit-next/releases/download/v0.5.24.12.2/Orbit-Next-0.5.24.12.2-full-universal-release.apk",
   "apk_size": 45893035,
-  "sha256": "3889f08aecd53d811b57a4d3294f58e4dc815e9a7cc44ec4fa6b0ada58854538",
+  "sha256": "90091e686050e4e08ba2468a0dcae7ef0689755bce4c7c0b5b3ae31004a6c7b9",
   "force": false,
   "mirrors": [
-    "https://gh.acmsz.top/https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.12.1/Orbit-Next-0.5.24.12.1-full-universal-release.apk",
-    "https://github.xxlab.tech/https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.12.1/Orbit-Next-0.5.24.12.1-full-universal-release.apk"
+    "https://gh.acmsz.top/https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.12.2/Orbit-Next-0.5.24.12.2-full-universal-release.apk",
+    "https://github.xxlab.tech/https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.12.2/Orbit-Next-0.5.24.12.2-full-universal-release.apk"
   ]
 }
