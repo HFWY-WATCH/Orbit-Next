@@ -1,0 +1,16 @@
+{
+  "version_name": "0.5.24.11.3",
+  "version_code": 751003,
+  "changelog": "0.5.24.11.3：更新时可选择 Gitee 下载\n\n- 每次发版同时传 GitHub 与 Gitee，两边都挂 APK\n- 检查到新版本后，下载入口列表多了「gitee.com」，和两个 GitHub 反代一起测速，绿 / 红标注延迟\n- GitHub 连不上时可以直接走 Gitee，不再只能干等镜像\n- 入口列表由 update.json 的 gitee_url 字段驱动，老版本没有这个字段就不显示那一行",
+  "published_at": "2026-11-29T07:01:54Z",
+  "abi": "universal",
+  "apk_url": "https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.11.3/Orbit-Next-0.5.24.11.3-full-universal-release.apk",
+  "gitee_url": "https://gitee.com/hefengwanye/orbit-next/releases/download/v0.5.24.11.3/Orbit-Next-0.5.24.11.3-full-universal-release.apk",
+  "apk_size": 45843863,
+  "sha256": "512bb896402bff997af5f38abf1310e364105626f3b6da0901f831e2d5633745",
+  "force": false,
+  "mirrors": [
+    "https://gh.acmsz.top/https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.11.3/Orbit-Next-0.5.24.11.3-full-universal-release.apk",
+    "https://github.xxlab.tech/https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.11.3/Orbit-Next-0.5.24.11.3-full-universal-release.apk"
+  ]
+}

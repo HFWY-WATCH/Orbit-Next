@@ -1,0 +1,156 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要发布的 tag（例如 v0.5.24.11.1）"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          # DFMNext / cnwearoverlay 都是公开子模块，递归拉下来
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build universal release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          # 签名材料走 Secrets，不放在公开仓库里：
+          # 私钥一旦公开，任何人都能签一个同包名的包冒充更新推给用户。
+          mkdir -p keystore
+          printf '%s' "${{ secrets.ORBIT_KEYSTORE_B64 }}" | base64 -d > keystore/orbit-next-release.jks
+          chmod 600 keystore/orbit-next-release.jks
+          ./gradlew --no-daemon -Porbit.universalApkOnly=true :app:assembleFullRelease
+        env:
+          ORBIT_KEYSTORE_PASSWORD: ${{ secrets.ORBIT_KEYSTORE_PASSWORD }}
+          ORBIT_KEY_ALIAS: ${{ secrets.ORBIT_KEY_ALIAS }}
+          ORBIT_KEY_PASSWORD: ${{ secrets.ORBIT_KEY_PASSWORD }}
+
+      - name: Collect artifacts
+        id: collect
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$(find app/build/outputs/apk/full/release -type f -name '*-universal-release.apk' | head -1)"
+          if [[ -z "$apk" ]]; then
+            echo "找不到 universal APK" >&2
+            exit 1
+          fi
+          name="Orbit-Next-${GITHUB_REF_NAME#v}-full-universal-release.apk"
+          cp "$apk" "$name"
+          sha="$(sha256sum "$name" | awk '{print $1}')"
+          size="$(stat -c%s "$name")"
+          echo "$sha  $name" > "$name.sha256"
+          echo "file=$name" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "size=$size" >> "$GITHUB_OUTPUT"
+
+      # update.json 是客户端的兜底更新源：GitHub API 被限流时，客户端直接读这个文件。
+      # 字段和 ReleaseInfo 一致，versionCode 用五段式规则算好写进去。
+      - name: Regenerate update.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          ASSET="${{ steps.collect.outputs.file }}" \
+          SIZE="${{ steps.collect.outputs.size }}" \
+          SHA="${{ steps.collect.outputs.sha }}" \
+          VERSION="$version" \
+          python3 - <<'PY'
+          import json, os, subprocess
+
+          version = os.environ["VERSION"]
+          asset = os.environ["ASSET"]
+          size = int(os.environ["SIZE"])
+          sha = os.environ["SHA"]
+
+          parts = (version.split(".") + ["0"] * 5)[:5]
+          weights = [1_000_000, 100_000, 10_000, 1_000, 1]
+          code = sum(int(p or 0) * w for p, w in zip(parts, weights))
+
+          body = subprocess.run(
+              ["git", "log", "-1", "--pretty=%B"], capture_output=True, text=True
+          ).stdout.strip()
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          url = f"https://github.com/{repo}/releases/download/v{version}/{asset}"
+
+          data = {
+              "version_name": version,
+              "version_code": code,
+              "changelog": body,
+              "published_at": subprocess.run(
+                  ["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True
+              ).stdout.strip(),
+              "abi": "universal",
+              "apk_url": url,
+              "apk_size": size,
+              "sha256": sha,
+              "force": False,
+              "mirrors": [
+                  f"https://gh.acmsz.top/{url}",
+                  f"https://github.xxlab.tech/{url}",
+              ],
+          }
+          with open("update.json", "w", encoding="utf-8") as fp:
+              json.dump(data, fp, ensure_ascii=False, indent=2)
+              fp.write("\n")
+          PY
+
+      - name: Commit update.json back
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          if git diff --cached --quiet; then
+            echo "update.json 无变化"
+          else
+            git commit -m "chore(release): update.json -> ${GITHUB_REF_NAME}"
+            git push origin HEAD:main
+          fi
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset="${{ steps.collect.outputs.file }}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$asset" "$asset.sha256" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$asset" "$asset.sha256" \
+              --verify-tag \
+              --title "Orbit-Next ${GITHUB_REF_NAME#v}" \
+              --generate-notes
+          fi
