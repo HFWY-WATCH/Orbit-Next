@@ -1,16 +1,16 @@
 {
-  "version_name": "0.5.24.12.6",
-  "version_code": 752006,
-  "changelog": "0.5.24.12.6\n\n本次更新内容如下：\n\n1. 自定义背景改为原图直出：不再叠半透明黑色蒙版，选什么图就显示什么图。\n2. 修复各类提示弹窗的背景：弹窗内部直接铺所选图片，不再透出下层或压暗，标题与正文增加柔和阴影，亮色图片上也能看清。\n3. 修复登录页：去掉写死的纯黑底，登录页也能显示自定义背景。\n4. 修复他人主页：个人中心、TA 发布的视频、TA 发布的图文统一使用对方头像取色的背景，不会再透出自己设置的自定义图片。\n5. 修复图文 / 动态 / 专栏详情页不显示背景的问题，二级内容页按菜单页面同样处理。\n6. 修复评论区通过 BV 号打开视频时无法解析的问题：评论区手打的小写 bv 前缀会被接口判为非法请求，现在统一规范为 BV 并校验 12 位长度；b23 短链解析路径同样生效。格式明显不完整的号码会直接提示，不再进入加载失败页。\n7. 调整背景层结构：他人主页与播放类沉浸页保留纯黑兜底，其余页面由导航层统一铺图。",
-  "published_at": "2026-12-06T02:44:25Z",
+  "version_name": "0.5.24.12.7",
+  "version_code": 752007,
+  "changelog": "# 0.5.24.12.7\n\n**背景图改为全应用统一，遮罩强度可在实验室调节**\n\n## 新增\n\n- 实验室新增「背景遮罩」滑块：0 为原图直出，100% 为纯黑，默认 25%。拖动时背景实时变淡变浓，松手即保存，所有页面与弹窗共用这一档强度。\n\n## 调整\n\n- 自定义背景不再只铺在菜单页：视频详情、评论区、推荐、动态、搜索、设置等所有页面统一铺同一张图；视频画面由播放器自己盖住，不受影响。\n- 去掉背景层切换时的淡入淡出，进页面不再先灰一下；背景图片关闭 Coil 淡入并固定内存缓存键，回菜单页时直接出图，不再闪。\n- 他人个人主页改为铺 TA 自己的空间头图（未设置时回退到头像取色），不会出现「我」设的背景图。\n- 通用提示弹窗（公告、Shizuku 说明等）背景与主界面共用同一层遮罩强度，不再是压暗蒙版。\n\n## 修复\n\n- 评论区点击 BV 号进入视频时提示「无法解析地址」：小写 `bv` 前缀被接口判为 -400，现统一规范为 `BV`；链接识别收紧为「BV + 10 位」共 12 位，避免把普通英文词当成视频号。\n- 登录页、图文与动态详情页不再显示纯黑底，正常透出背景。",
+  "published_at": "2026-12-06T03:09:48Z",
   "abi": "universal",
-  "apk_url": "https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.12.6/Orbit-Next-0.5.24.12.6-full-universal-release.apk",
-  "gitee_url": "https://gitee.com/hefengwanye/orbit-next/releases/download/v0.5.24.12.6/Orbit-Next-0.5.24.12.6-full-universal-release.apk",
+  "apk_url": "https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.12.7/Orbit-Next-0.5.24.12.7-full-universal-release.apk",
+  "gitee_url": "https://gitee.com/hefengwanye/orbit-next/releases/download/v0.5.24.12.7/Orbit-Next-0.5.24.12.7-full-universal-release.apk",
   "apk_size": 45893035,
-  "sha256": "8968aa5a3fdf3e9e13bbadca96ab1083e0904681d5a418943acf53f53b00aedb",
+  "sha256": "465e8dfb2cce210035e9207ed9b28fc18ed3aac536c56c7d2b6b8ed0695fe87f",
   "force": false,
   "mirrors": [
-    "https://gh.acmsz.top/https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.12.6/Orbit-Next-0.5.24.12.6-full-universal-release.apk",
-    "https://github.xxlab.tech/https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.12.6/Orbit-Next-0.5.24.12.6-full-universal-release.apk"
+    "https://gh.acmsz.top/https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.12.7/Orbit-Next-0.5.24.12.7-full-universal-release.apk",
+    "https://github.xxlab.tech/https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.5.24.12.7/Orbit-Next-0.5.24.12.7-full-universal-release.apk"
   ]
 }
