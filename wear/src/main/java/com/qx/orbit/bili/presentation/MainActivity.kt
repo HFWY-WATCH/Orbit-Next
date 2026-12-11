@@ -105,8 +105,6 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.compose.material3.ContainedLoadingIndicator
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.wear.compose.material3.PullToRefreshBox
 import androidx.wear.compose.material3.PullToRefreshState
@@ -1040,7 +1038,6 @@ fun HomeScreen(viewModel: MainViewModel, navController: NavHostController) {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun RecommendScreen(
     currentTab: TabMode,
@@ -1108,10 +1105,9 @@ fun RecommendScreen(
                                 scaleY = scale
                             }
                     ) {
-                        ContainedLoadingIndicator(
-                            modifier = Modifier.size(36.dp),
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            indicatorColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        WearLoadingIndicator(
+                            size = 36.dp,
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }

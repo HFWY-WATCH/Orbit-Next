@@ -1,5 +1,7 @@
 package com.qx.orbit.bili.presentation.ui.components
 
+import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
+
 import android.Manifest
 import android.content.ContentValues
 import android.content.pm.PackageManager

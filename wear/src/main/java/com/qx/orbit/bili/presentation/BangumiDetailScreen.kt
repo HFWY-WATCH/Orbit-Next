@@ -352,7 +352,6 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                                         mediaType = PlayerData.TYPE_BANGUMI,
                                         epid = targetEpisodeForCache?.id ?: 0L,
                                         sid = info.season_id,
-                                        seasonType = info.type,
                                         coverUrl = targetEpisodeForCache?.cover?.ifEmpty { info.cover }?.replace("http://", "https://") ?: "",
                                         duration = 0
                                     )
@@ -399,8 +398,7 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                                         mediaType = PlayerData.TYPE_BANGUMI,
                                         epid = targetEpisodeForCache?.id ?: 0L,
                                         sid = info.season_id,
-                                        seasonType = info.type,
-                                        coverUrl = targetEpisodeForCache?.cover?.ifEmpty { info.cover }?.replace("http://", "https://") ?: "",
+                                                                                coverUrl = targetEpisodeForCache?.cover?.ifEmpty { info.cover }?.replace("http://", "https://") ?: "",
                                         duration = 0
                                     )
                                     RoundToast.show(context, "正在下载视频...")
@@ -501,7 +499,6 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                                         type = PlayerData.TYPE_BANGUMI,
                                         epid = ep.id,
                                         sid = info.season_id,
-                                        seasonType = info.type,
                                         qn = qn,
                                         progress = initialProgress,
                                         bvid = "",

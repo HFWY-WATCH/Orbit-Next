@@ -28,7 +28,7 @@ object AppConfig {
     private const val KEY_BG_MASK = "bg_mask_strength"
 
     /** 当前代码对应的上游 Orbit 版本（PianoEthan/Orbit） */
-    const val UPSTREAM_VERSION = "0.5.24-Alpha"
+    const val UPSTREAM_VERSION = "0.6.0-Alpha"
 
     /** 公告 / 更新信息所在仓库 */
     const val REPO_OWNER = "hefengwanye"

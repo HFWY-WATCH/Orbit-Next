@@ -65,7 +65,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import android.os.SystemClock
 import androidx.compose.runtime.snapshotFlow
 import com.qx.orbit.bili.data.model.VideoClip
 import androidx.compose.runtime.getValue
@@ -2437,7 +2436,7 @@ private fun PlayerLoadingOverlay(
             modifier = modifier,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            CircularProgressIndicator()
+            WearLoadingIndicator(size = 32.dp)
             if (bufferSpeed.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(

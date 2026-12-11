@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -1960,7 +1961,7 @@ fun VideoInfoPage(
                                             tag = url,
                                             styles = TextLinkStyles(
                                                 style = SpanStyle(
-                                                    color = linkColor,
+                                                    color = MaterialTheme.colorScheme.primary,
                                                     textDecoration = TextDecoration.Underline
                                                 )
                                             )

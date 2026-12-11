@@ -19,6 +19,13 @@ val hasReleaseSigning = listOf(
     releaseKeyPassword
 ).all { !it.isNullOrBlank() }
 
+// Orbit-Next：内置默认密钥，保证同一个 APK 的签名稳定，应用内更新才能覆盖安装
+val defaultKeystore = rootProject.file("keystore/orbit-next-release.jks")
+val effectiveKeystorePath = if (hasReleaseSigning) releaseKeystorePath else defaultKeystore.absolutePath
+val effectiveKeystorePassword = if (hasReleaseSigning) releaseKeystorePassword else "orbitnext2026"
+val effectiveKeyAlias = if (hasReleaseSigning) releaseKeyAlias else "orbitnext"
+val effectiveKeyPassword = if (hasReleaseSigning) releaseKeyPassword else "orbitnext2026"
+
 android {
     namespace = "com.qx.orbit.bili"
     compileSdk {
@@ -31,29 +38,42 @@ android {
         applicationId = "com.qx.orbit.bili"
         minSdk = 24
         targetSdk = 36
-        versionCode = 600
-        versionName = "0.6.0-Alpha"
+        // Orbit-Next 版本号：versionCode 由 versionName 派生，改版本只改这一处。
+        //
+        // 五段：<主>.<次>.<日更>.<月>.<本月第几版>
+        // 派生：主*10_000_000 + 次*1_000_000 + 日更*10_000 + 月*100 + 序号
+        //
+        // 0.6.0.12.1 -> 6001201，比 0.5.24.12.8 的 752008 大，老用户能正常收到更新。
+        // 上游 0.6.0 自己写的是 versionCode = 600，照抄会让新包版本号比线上小，
+        // 用户既收不到更新也无法覆盖安装，所以这里必须用派生值。
+        val orbitVersionName = "0.6.0.12.1"
+        val orbitVersionCode = orbitVersionName.split(".").let { v ->
+            fun seg(i: Int) = v.getOrNull(i)?.toIntOrNull() ?: 0
+            seg(0) * 10_000_000 + seg(1) * 1_000_000 + seg(2) * 10_000 + seg(3) * 100 + seg(4)
+        }
+        versionCode = orbitVersionCode
+        versionName = orbitVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        resValue("string", "app_verCode", versionCode.toString())
-        resValue("string", "app_version", versionName.toString())
+        resValue("string", "app_verCode", orbitVersionCode.toString())
+        resValue("string", "app_version", orbitVersionName)
     }
 
     signingConfigs {
-        if (hasReleaseSigning) {
-            create("release") {
-                storeFile = rootProject.file(requireNotNull(releaseKeystorePath))
-                storePassword = releaseKeystorePassword
-                keyAlias = releaseKeyAlias
-                keyPassword = releaseKeyPassword
-            }
+        create("release") {
+            storeFile = rootProject.file(requireNotNull(effectiveKeystorePath))
+            storePassword = effectiveKeystorePassword
+            keyAlias = effectiveKeyAlias
+            keyPassword = effectiveKeyPassword
         }
     }
 
     buildTypes {
         release {
-            signingConfigs.findByName("release")?.let { signingConfig = it }
-            isMinifyEnabled = true
-            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("release")
+            // 本机 R8 会被系统杀掉，且新代码里的 Gson 反射模型还没补全 keep 规则，
+            // 先关掉保证能出包、能跑起来
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "src/main/keepRules/rules.keep"

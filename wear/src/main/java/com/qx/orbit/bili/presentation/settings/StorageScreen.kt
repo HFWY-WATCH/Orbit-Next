@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ContainedLoadingIndicator
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -45,6 +43,7 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.ui.components.RoundToast
 import com.qx.orbit.bili.presentation.ui.components.WysAlertDialog
+import com.qx.orbit.bili.presentation.ui.components.WearLoadingIndicator
 import com.qx.orbit.bili.presentation.ui.components.WysTimeText
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
@@ -66,7 +65,6 @@ import kotlinx.coroutines.withContext
  *
  * 统计要遍历目录，首次进页面会慢一点，所以放 IO 线程 + 一个「计算中」占位。
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingStorageScreen() {
     val listState = rememberTransformingLazyColumnState()
@@ -123,10 +121,9 @@ fun SettingStorageScreen() {
                             .adaptiveTransformedHeight(this, transformationSpec),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        ContainedLoadingIndicator(
-                            modifier = Modifier.size(44.dp),
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            indicatorColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        WearLoadingIndicator(
+                            size = 44.dp,
+                            color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
