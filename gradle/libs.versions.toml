@@ -66,6 +66,8 @@ lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel
 material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIconsExtended" }
 material3 = { module = "androidx.compose.material3:material3" }
 vision-material3 = { module = "androidx.compose.material3:material3", version.ref = "visionMaterial3" }
+# 手表侧也要用 Expressive 的 LoadingIndicator，BOM 里是 1.4，没有这个组件
+wear-material3-expressive = { module = "androidx.compose.material3:material3", version.ref = "visionMaterial3" }
 vision-navigation = { module = "androidx.navigation:navigation-compose", version.ref = "visionNavigation" }
 photoview = { module = "com.github.chrisbanes:PhotoView", version.ref = "photoview" }
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }

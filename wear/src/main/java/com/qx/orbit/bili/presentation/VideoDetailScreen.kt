@@ -135,7 +135,6 @@ import com.qx.orbit.bili.data.model.Collection
 import com.qx.orbit.bili.presentation.theme.ActiveDynamicTheme
 import com.qx.orbit.bili.presentation.theme.extractSeedColorFromBitmap
 import com.qx.orbit.bili.presentation.theme.generateWearColorSchemeFromSeed
-import com.qx.orbit.bili.presentation.ui.components.CopyContentButton
 import com.qx.orbit.bili.presentation.ui.components.RecommendVideoCard
 import com.qx.orbit.bili.presentation.ui.components.ReplyCard
 import com.qx.orbit.bili.presentation.ui.components.RoundToast
@@ -1990,39 +1989,36 @@ fun VideoInfoPage(
                             }
                         }
                         
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                        Text(
+                            text = fullDesc,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp
+                            ),
+                            maxLines = if (isDescExpanded) Int.MAX_VALUE else 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
                                 .adaptiveTransformedHeight(this, transformationSpec)
                                 .graphicsLayer { if (isRound) { with(transformationSpec) { applyContainerTransformation(scrollProgress) } } }
                                 .fillMaxWidth()
-                                .staggeredEntrance(4, enabled = entranceActive)
-                        ) {
-                            ClickableText(
-                                text = fullDesc,
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp
-                                ),
-                                maxLines = if (isDescExpanded) Int.MAX_VALUE else 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                                onClick = { offset ->
-                                    val urlAnnotations = fullDesc.getStringAnnotations(tag = "URL", start = offset, end = offset)
-                                    if (urlAnnotations.isNotEmpty()) {
-                                        val url = urlAnnotations.first().item
-                                        try {
-                                            val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-                                            context.startActivity(intent)
-                                        } catch (e: Exception) {}
-                                    } else {
-                                        isDescExpanded = !isDescExpanded
+                                .combinedClickable(
+                                    onClick = { isDescExpanded = !isDescExpanded },
+                                    onLongClick = {
+                                        // 长按复制：正文 + 标签，标签原本是拼在简介尾巴上的
+                                        val copyText = buildString {
+                                            append(videoInfo.description)
+                                            if (tags.isNotEmpty()) {
+                                                if (videoInfo.description.isNotEmpty()) append("\n")
+                                                append(tags.split("/").joinToString(" ") { "#${it.trim()}" })
+                                            }
+                                        }
+                                        clipboardManager.setText(AnnotatedString(copyText.trim()))
+                                        RoundToast.show(context, "简介已复制")
                                     }
-                                }
-                            )
-                            CopyContentButton("简介", description.text)
-                        }
+                                )
+                                .staggeredEntrance(4, enabled = entranceActive)
+                        )
                     }
                 }
                 item { Spacer(modifier = Modifier.height(4.dp)) }
