@@ -1,5 +1,7 @@
 package com.qx.orbit.bili.presentation.ui.components
 
+import android.content.Context
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -65,6 +67,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal fun Dynamic.copyActions(context: Context): List<WysActionMenuItem> = buildList {
+    if (content.isNotBlank() && content != archiveTitle) {
+        add(context.copyContentAction("动态正文", content))
+    }
+    dynamic_forward?.let { original ->
+        if (original.content.isNotBlank() && original.content != original.archiveTitle) {
+            add(context.copyContentAction("原动态正文", original.content))
+        }
+    }
+}
+
 @Composable
 fun DynamicCard(
     item: Dynamic, 
@@ -80,7 +93,7 @@ fun DynamicCard(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    var showActionMenu by remember { mutableStateOf(false) }
+    var showActionMenu by remember(item.dynamicId) { mutableStateOf(false) }
     var showRepost by rememberSaveable(item.dynamicId) { mutableStateOf(false) }
     var pendingAction by remember { mutableStateOf<DynamicDestructiveAction?>(null) }
     val currentMid = remember { CookieManager.getInfoFromCookie("DedeUserID").toLongOrNull() ?: 0L }
@@ -147,6 +160,7 @@ fun DynamicCard(
     }
 
     val actionItems = buildList {
+        addAll(item.copyActions(context))
         if (item.canForward) {
             add(WysActionMenuItem(label = "转发动态", icon = Icons.Default.Share, onClick = { showRepost = true }))
         }
@@ -252,8 +266,8 @@ fun DynamicCard(
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall.copy(lineHeight = TextUnit.Unspecified),
-                    modifier = Modifier.pointerInput(Unit) {
-                        detectTapGestures { offset ->
+                    modifier = Modifier.pointerInput(item.dynamicId, richText, onClick, onUserClick) {
+                        detectTapGestures(onLongPress = { showActionMenu = true }) { offset ->
                             val pos = textLayoutResult.value?.getOffsetForPosition(offset) ?: -1
                             var handled = false
                             if (pos >= 0) {
@@ -347,8 +361,8 @@ fun DynamicCard(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.bodySmall.copy(lineHeight = TextUnit.Unspecified),
-                            modifier = Modifier.pointerInput(Unit) {
-                                detectTapGestures { offset ->
+                            modifier = Modifier.pointerInput(item.dynamicId, richText, onClick, onUserClick) {
+                                detectTapGestures(onLongPress = { showActionMenu = true }) { offset ->
                                     val pos = textLayoutResult.value?.getOffsetForPosition(offset) ?: -1
                                     var handled = false
                                     if (pos >= 0) {

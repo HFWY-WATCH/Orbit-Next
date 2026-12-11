@@ -1,5 +1,4 @@
 pluginManagement {
-    includeBuild("cnwearoverlay")
     repositories {
         google()
         mavenCentral()
@@ -42,7 +41,10 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Orbit"
-include(":app")
+include(":core")
+include(":wear")
+include(":vision")
+include(":vision-android")
 include(":ijkplayer-java")
 include(":DFMNext")
 include(":DanmakuFlameMaster")

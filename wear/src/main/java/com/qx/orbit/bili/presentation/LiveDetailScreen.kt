@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,6 +52,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.TextUnit
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
@@ -79,6 +83,7 @@ import com.qx.orbit.bili.R
 import com.qx.orbit.bili.data.model.LiveRoom
 import com.qx.orbit.bili.data.model.PlayerData
 import com.qx.orbit.bili.data.api.PlayerApi
+import com.qx.orbit.bili.presentation.ui.components.CopyContentButton
 import com.qx.orbit.bili.presentation.ui.components.UserAvatar
 import com.qx.orbit.bili.presentation.ui.components.UserNameText
 import com.qx.orbit.bili.presentation.viewmodel.EmoteInline
@@ -101,6 +106,21 @@ fun LiveDetailScreen(
 ) {
     LaunchedEffect(roomId) {
         viewModel.loadRoom(roomId)
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> viewModel.setDanmakuActive(true)
+                Lifecycle.Event.ON_PAUSE -> viewModel.setDanmakuActive(false)
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            viewModel.setDanmakuActive(false)
+        }
     }
 
     val room by viewModel.room.collectAsState()
@@ -421,22 +441,28 @@ fun LiveInfoPage(
 
             // 5. Description
             item {
-                if (room.description.isNotEmpty()) {
+                val description = remember(room.description) { room.description.replace(Regex("<[^>]+>"), "").trim() }
+                if (description.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = room.description.replace(Regex("<[^>]+>"), "").trim(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp,
-                        maxLines = if (isDescExpanded) Int.MAX_VALUE else 1,
-                        overflow = TextOverflow.Ellipsis,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .adaptiveTransformedHeight(this, transformationSpec)
                             .graphicsLayer { if (isRound) { with(transformationSpec) { applyContainerTransformation(scrollProgress) } } }
                             .fillMaxWidth()
-                            .clickable { isDescExpanded = !isDescExpanded }
-                    )
+                    ) {
+                        Text(
+                            text = description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            maxLines = if (isDescExpanded) Int.MAX_VALUE else 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f).clickable { isDescExpanded = !isDescExpanded }
+                        )
+                        CopyContentButton("简介", description)
+                    }
                 }
             }
             item { Spacer(modifier = Modifier.height(4.dp)) }

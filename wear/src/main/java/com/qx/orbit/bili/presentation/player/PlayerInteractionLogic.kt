@@ -1,5 +1,6 @@
 package com.qx.orbit.bili.presentation.player
 
+import android.media.session.PlaybackState
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.min
@@ -46,13 +47,17 @@ internal fun distanceSeekWindowMs(durationMs: Long, distanceDp: Float): Double {
     return nearWindow + (durationMs.coerceAtLeast(0L) - nearWindow) * fraction
 }
 
+internal data class PlayerSeekPreview(val targetMs: Long, val deltaMs: Long)
+
 internal class DistanceSeekSession(
     private val durationMs: Long,
     initialPositionMs: Long,
     private val barWidthPx: Float
 ) {
-    private var positionMs = initialPositionMs.toDouble().coerceIn(0.0, durationMs.coerceAtLeast(0L).toDouble())
+    private val startPositionMs = initialPositionMs.coerceIn(0L, durationMs.coerceAtLeast(0L))
+    private var positionMs = startPositionMs.toDouble()
     val targetMs: Long get() = positionMs.toLong()
+    val preview: PlayerSeekPreview get() = PlayerSeekPreview(targetMs, targetMs - startPositionMs)
 
     fun drag(deltaX: Float, distanceDp: Float): Long {
         if (barWidthPx > 0f && durationMs > 0 && deltaX.isFinite()) {
@@ -80,3 +85,39 @@ internal fun shouldRunDanmaku(
     seeking: Boolean,
     buffering: Boolean
 ): Boolean = foregroundVideo && enabled && prepared && playing && !seeking && !buffering
+
+internal data class PlayerPlaybackStateSpec(
+    val state: Int,
+    val positionMs: Long,
+    val speed: Float,
+    val actions: Long
+)
+
+internal fun playerPlaybackStateSpec(
+    positionMs: Long,
+    isPlaying: Boolean,
+    speed: Float,
+    canSeek: Boolean,
+    canSkipEpisodes: Boolean
+): PlayerPlaybackStateSpec {
+    val state = if (isPlaying) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED
+    var actions = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE
+    if (canSkipEpisodes) actions = actions or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS
+    if (canSeek) actions = actions or PlaybackState.ACTION_SEEK_TO
+    return PlayerPlaybackStateSpec(state, positionMs, speed, actions)
+}
+
+internal enum class HoldTimeoutAction { StartLongPress, WaitForPointer }
+
+internal class PlayerHoldWaitState {
+    private var checked = false
+
+    fun shouldWait(secondTap: Boolean, holding: Boolean, gesture: PlayerDragGesture): Boolean =
+        !secondTap && !holding && !checked && gesture == PlayerDragGesture.None
+
+    fun timeout(canLongPress: Boolean): HoldTimeoutAction? {
+        if (checked) return null
+        checked = true
+        return if (canLongPress) HoldTimeoutAction.StartLongPress else HoldTimeoutAction.WaitForPointer
+    }
+}

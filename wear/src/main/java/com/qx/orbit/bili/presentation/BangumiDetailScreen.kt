@@ -17,9 +17,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
@@ -56,7 +58,7 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
-import androidx.wear.compose.material.Icon
+import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.HorizontalPageIndicator
@@ -110,11 +112,11 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    
+
     val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
     val updatedEpid = savedStateHandle?.get<Long>("updatedEpid")
     val updatedProgress = savedStateHandle?.get<Long>("updatedProgress")
-    
+
     LaunchedEffect(updatedEpid, updatedProgress) {
         if (updatedEpid != null && updatedProgress != null) {
             viewModel.updateProgress(updatedEpid, updatedProgress)
@@ -122,7 +124,7 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
             savedStateHandle.remove<Long>("updatedProgress")
         }
     }
-    
+
     val context = LocalContext.current
 
     val bangumiInfo by viewModel.bangumiInfo.collectAsState()
@@ -133,21 +135,22 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
     val replyErrorMessage by viewModel.replyErrorMessage.collectAsState()
     val isReplyLoading by viewModel.isReplyLoading.collectAsState()
     val hasMoreReplies by viewModel.hasMoreReplies.collectAsState()
-    
+    val isFollowLoading by viewModel.isFollowLoading.collectAsState()
+
     val emotes by viewModel.emotes.collectAsState()
     val isEmoteLoading by viewModel.isEmoteLoading.collectAsState()
     var showWriteReply by remember { mutableStateOf(false) }
     var replyTarget by remember { mutableStateOf<Reply?>(null) }
     val pagerState = rememberPagerState(pageCount = { 2 })
-    
+
     val focusRequesters = remember { List(2) { FocusRequester() } }
-    
+
     LaunchedEffect(pagerState.currentPage) {
         try {
             focusRequesters[pagerState.currentPage].requestFocus()
         } catch (e: Exception) {}
     }
-    
+
     var showCacheDialog by remember { mutableStateOf(false) }
     var cacheQualities by remember { mutableStateOf<List<Pair<String, Int>>>(emptyList()) }
     var cacheAudioQualities by remember { mutableStateOf<List<Pair<String, Int>>>(emptyList()) }
@@ -155,11 +158,11 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
     var isFetchingQualities by remember { mutableStateOf(false) }
     var showEpisodeDialogForCache by remember { mutableStateOf(false) }
     var targetEpisodeForCache by remember { mutableStateOf<Bangumi.Episode?>(null) }
-    
+
     var dynamicColorScheme by com.qx.orbit.bili.presentation.theme.rememberPageColorScheme(bangumiInfo?.info?.cover.orEmpty())
     var isColorExtracted by remember(bangumiInfo?.info?.cover) { mutableStateOf(dynamicColorScheme != null) }
     val defaultColorScheme = MaterialTheme.colorScheme
-    
+
     LaunchedEffect(bangumiInfo) {
         if (dynamicColorScheme != null) return@LaunchedEffect
         val info = bangumiInfo?.info
@@ -188,7 +191,7 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
             isColorExtracted = true
         }
     }
-    
+
     MaterialTheme(colorScheme = dynamicColorScheme ?: defaultColorScheme) {
     Dialog(
         visible = showEpisodeDialogForCache,
@@ -223,48 +226,74 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                         targetEpisodeForCache = ep
                         showEpisodeDialogForCache = false
                         showCacheDialog = true
-                        
+
                         isFetchingQualities = true
                         viewModel.viewModelScope.launch {
-                            val info = bangumiInfo?.info
-                            if (info != null) {
-                                val pd = PlayerApi.getBangumi(PlayerData(
-                                    aid = ep.aid, 
-                                    cid = ep.cid, 
-                                    qn = 112, 
-                                    type = PlayerData.TYPE_BANGUMI, 
-                                    epid = ep.id, 
-                                    sid = info.season_id
-                                ))
-                                val names = pd.qnStrList
-                                val vals = pd.qnValueList
-                                if (names != null && vals != null && names.size == vals.size) {
-                                    cacheQualities = names.zip(vals.toTypedArray())
-                                }
-                                val audioList = mutableListOf<Pair<String, Int>>()
-                                pd.dashData?.let { dash ->
-                                    dash.audioStreams.forEach {
-                                        val aname = when(it.id) {
-                                            30216 -> "64K"
-                                            30232 -> "132K"
-                                            30280 -> "192K"
-                                            else -> "${it.id}"
-                                        }
-                                        audioList.add(aname to it.id)
+                            cacheQualities = emptyList()
+                            cacheAudioQualities = emptyList()
+                            try {
+                                val info = bangumiInfo?.info
+                                if (info != null) {
+                                    val pd = PlayerApi.getBangumi(PlayerData(
+                                        aid = ep.aid,
+                                        cid = ep.cid,
+                                        qn = 112,
+                                        type = PlayerData.TYPE_BANGUMI,
+                                        epid = ep.id,
+                                        sid = info.season_id,
+                                        seasonType = info.type
+                                    ))
+                                    val names = pd.qnStrList
+                                    val vals = pd.qnValueList
+                                    if (names != null && vals != null && names.size == vals.size) {
+                                        cacheQualities = names.zip(vals.toTypedArray())
                                     }
-                                    if (dash.dolbyAudio != null) audioList.add("杜比全景声" to 30250)
-                                    if (dash.flacAudio != null) audioList.add("Hi-Res无损" to 30251)
+                                    val audioList = mutableListOf<Pair<String, Int>>()
+                                    pd.dashData?.let { dash ->
+                                        dash.audioStreams.forEach {
+                                            val aname = when(it.id) {
+                                                30216 -> "64K"
+                                                30232 -> "132K"
+                                                30280 -> "192K"
+                                                else -> "${it.id}"
+                                            }
+                                            audioList.add(aname to it.id)
+                                        }
+                                        if (dash.dolbyAudio != null) audioList.add("杜比全景声" to 30250)
+                                        if (dash.flacAudio != null) audioList.add("Hi-Res无损" to 30251)
+                                    }
+                                    cacheAudioQualities = audioList
+                                    if (cacheQualities.isEmpty()) {
+                                        showCacheDialog = false
+                                        RoundToast.show(context, "无法获取可缓存的清晰度，请重试")
+                                    }
                                 }
-                                cacheAudioQualities = audioList
+                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                throw cancelled
+                            } catch (error: Exception) {
+                                showCacheDialog = false
+                                RoundToast.show(context, error.message ?: "获取缓存信息失败，请重试")
+                            } finally {
+                                isFetchingQualities = false
                             }
-                            isFetchingQualities = false
                         }
                     },
                     colors = ButtonDefaults.filledTonalButtonColors(),
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = name, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = name,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (ep.isVipExclusive) EpisodeVipBadge()
+                    }
                 }
             }
             item { Spacer(modifier = Modifier.height(32.dp)) }
@@ -273,7 +302,7 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
 
     Dialog(
         visible = showCacheDialog,
-        onDismissRequest = { 
+        onDismissRequest = {
             showCacheDialog = false
             showAudioQualitiesInCacheDialog = false
         }
@@ -321,6 +350,9 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                                         qn = qn,
                                         type = "AUDIO_AND_SUBTITLE",
                                         mediaType = PlayerData.TYPE_BANGUMI,
+                                        epid = targetEpisodeForCache?.id ?: 0L,
+                                        sid = info.season_id,
+                                        seasonType = info.type,
                                         coverUrl = targetEpisodeForCache?.cover?.ifEmpty { info.cover }?.replace("http://", "https://") ?: "",
                                         duration = 0
                                     )
@@ -365,6 +397,9 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                                         qn = qn,
                                         type = "MP4",
                                         mediaType = PlayerData.TYPE_BANGUMI,
+                                        epid = targetEpisodeForCache?.id ?: 0L,
+                                        sid = info.season_id,
+                                        seasonType = info.type,
                                         coverUrl = targetEpisodeForCache?.cover?.ifEmpty { info.cover }?.replace("http://", "https://") ?: "",
                                         duration = 0
                                     )
@@ -443,7 +478,7 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                     HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
                         when (page) {
                             0 -> BangumiInfoPage(
-                                bangumi = bangumiInfo, 
+                                bangumi = bangumiInfo,
                                 focusRequester = focusRequesters[0],
                                 onBackClick = { navController.popBackStack() },
                                 onEpisodeClick = { ep, initialProgress ->
@@ -451,7 +486,7 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                                     val qn = NetworkQuality.effectiveQn(context)
                                     val allEpisodes = bangumiInfo?.sectionList?.flatMap { it.episodes } ?: listOf(ep)
                                     val selectedIndex = allEpisodes.indexOfFirst { it.id == ep.id }.coerceAtLeast(0)
-                                    
+
                                     val epLongTitle = ep.title_long
                                     val epTitle = ep.title
                                     val playerData = PlayerData(
@@ -466,6 +501,7 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                                         type = PlayerData.TYPE_BANGUMI,
                                         epid = ep.id,
                                         sid = info.season_id,
+                                        seasonType = info.type,
                                         qn = qn,
                                         progress = initialProgress,
                                         bvid = "",
@@ -489,11 +525,21 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                                     )
                                     PlayerApi.jumpToPlayer(context, navController, playerData)
                                 },
-                                onFollowClick = { viewModel.toggleFollow() },
+                                onFollowClick = {
+                                    viewModel.toggleFollow(
+                                        onSuccess = { navController.previousBackStackEntry?.savedStateHandle?.set("followListChanged", true) },
+                                        onError = { RoundToast.show(context, it) }
+                                    )
+                                },
+                                isFollowLoading = isFollowLoading,
+                                onSeasonClick = { season ->
+                                    val route = if (bangumiInfo?.info?.isCinema == true) "cinema_detail" else "bangumi_detail"
+                                    navController.navigate("$route/${season.season_id}")
+                                },
                                 onCacheClick = { showEpisodeDialogForCache = true }
                             )
                             1 -> VideoCommentsPage(
-                                replies = replies, 
+                                replies = replies,
                                 replyCount = replyCount,
                                 replyErrorMessage = replyErrorMessage,
                                 focusRequester = focusRequesters[1],
@@ -522,7 +568,7 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                             )
                         }
                     }
-                    
+
                     HorizontalPageIndicator(
                         pagerState = pagerState,
                         modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp)
@@ -531,9 +577,9 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
             }
         }
     }
-    
+
     }
-    
+
     WriteReplyScreen(
         visible = showWriteReply,
         targetName = replyTarget?.sender?.name,
@@ -556,18 +602,20 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
 
 @Composable
 fun BangumiInfoPage(
-    bangumi: Bangumi?, 
+    bangumi: Bangumi?,
     focusRequester: FocusRequester,
     onBackClick: () -> Unit,
     onEpisodeClick: (Bangumi.Episode, Int) -> Unit,
     onFollowClick: () -> Unit,
     onCacheClick: () -> Unit,
+    isFollowLoading: Boolean = false,
+    onSeasonClick: (Bangumi.Season) -> Unit = {},
 ) {
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
     val isRound = LocalScreenRound.current
     var isDescExpanded by remember { mutableStateOf(false) }
-    
+
     val info = bangumi?.info
     val rawCover = info?.cover ?: ""
     val secureCover = rawCover.replace("http://", "https://")
@@ -620,15 +668,15 @@ fun BangumiInfoPage(
                 rotaryScrollableBehavior = rememberSafeRotaryScrollableBehavior(listState),
                 overscrollEffect = null,
             ) {
-                item { 
+                item {
                     Spacer(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(10.dp)
                             .clickable { onBackClick() }
-                    ) 
+                    )
                 }
-            
+
             if (info != null) {
                 item {
 
@@ -647,7 +695,7 @@ fun BangumiInfoPage(
                             .clip(RoundedCornerShape(8.dp))
                     )
                 }
-                
+
                 item {
                     Text(
                         text = bangumi.info.title,
@@ -680,11 +728,11 @@ fun BangumiInfoPage(
 
                 val evaluateText = bangumi.info.evaluate
                 val progress = bangumi.info.user_status?.progress
-                
+
                 if (progress != null && progress.last_ep_id > 0L) {
                     item {
                         Button(
-                            onClick = { 
+                            onClick = {
                                 val ep = bangumi.sectionList.flatMap { it.episodes }.find { it.id == progress.last_ep_id }
                                 if (ep != null) {
                                     onEpisodeClick(ep, progress.last_time.toInt())
@@ -704,28 +752,29 @@ fun BangumiInfoPage(
                         }
                     }
                 }
-                
+
                 item {
                     val isFollowed = (bangumi.info.user_status?.follow ?: 0) > 0
                     Button(
                         onClick = onFollowClick,
+                        enabled = !isFollowLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .adaptiveTransformedHeight(this, transformationSpec),
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                        icon = { 
+                        icon = {
                             Icon(
-                                if (isFollowed) Icons.Default.Favorite else Icons.Default.FavoriteBorder, 
+                                if (isFollowed) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                 contentDescription = null,
                                 tint = if (isFollowed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
-                            ) 
+                            )
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (isFollowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
                             contentColor = if (isFollowed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                         )
                     ) {
-                        Text(if (isFollowed) "已追番" else "追番", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (isFollowLoading) "处理中" else if (isFollowed) "已${bangumi.info.followLabel}" else bangumi.info.followLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
 
@@ -750,7 +799,7 @@ fun BangumiInfoPage(
 
                 if (evaluateText.isNotEmpty()) {
                     item {
-                        Box(
+                        SelectionContainer(
                             modifier = Modifier
                                 .adaptiveTransformedHeight(this, transformationSpec)
                                 .graphicsLayer { if (isRound) { with(transformationSpec) { applyContainerTransformation(scrollProgress) } } }
@@ -763,6 +812,7 @@ fun BangumiInfoPage(
                         ) {
                             Text(
                                 text = evaluateText,
+                                modifier = Modifier.fillMaxWidth(),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = if (isDescExpanded) Int.MAX_VALUE else 3,
@@ -781,88 +831,132 @@ fun BangumiInfoPage(
                             Text("选集")
                         }
                     }
-                    
-                    val episodes = bangumi.sectionList.firstOrNull()?.episodes ?: emptyList()
-                    var lastEpIndex = -1
-                    if (progress != null && progress.last_ep_id > 0L) {
-                        lastEpIndex = episodes.indexOfFirst { it.id == progress.last_ep_id }
-                    }
 
-                    items(episodes.size) { i ->
-                        val ep = episodes[i]
-                        val isLastWatched = ep.id == progress?.last_ep_id
-                        val epProgress = if (isLastWatched) progress.last_time.toInt() else 0
-                        val isWatched = lastEpIndex != -1 && i < lastEpIndex
-                        val hasDistinctLongTitle = ep.title_long.isNotEmpty() && ep.title_long != ep.title
-                        Button(
-                            onClick = { onEpisodeClick(ep, epProgress) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .adaptiveTransformedHeight(this, transformationSpec),
-                            transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer, 
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            ),
-                            icon = if (hasDistinctLongTitle) {
-                                {
-                                    Text(
-                                        text = ep.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            } else {
-                                null
-                            },
-                            label = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    val longTitle = ep.title_long
-                                    Text(
-                                        text = longTitle.takeIf { it.isNotEmpty() } ?: ep.title,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Normal,
-                                        maxLines = 1,
-                                        modifier = Modifier.basicMarquee(
-                                            iterations = Int.MAX_VALUE,
-                                            initialDelayMillis = 2000
-                                        )
-                                    )
-                                }
-                            },
-                            secondaryLabel = if (isLastWatched || isWatched) {
-                                {
-                                    if (isLastWatched && progress != null) {
-                                        val timeStr = if (progress.last_time > 0) {
-                                            val minutes = progress.last_time / 60
-                                            val seconds = progress.last_time % 60
-                                            "看到 %02d:%02d".format(minutes, seconds)
-                                        } else "刚刚开始"
+                    bangumi.sectionList.forEachIndexed { sectionIndex, section ->
+                        if (section.title.isNotBlank() && (bangumi.sectionList.size > 1 || sectionIndex > 0)) {
+                            item {
+                                ListHeader(
+                                    modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
+                                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
+                                ) { Text(section.title) }
+                            }
+                        }
+                        val episodes = section.episodes
+                        var lastEpIndex = -1
+                        if (progress != null && progress.last_ep_id > 0L) {
+                            lastEpIndex = episodes.indexOfFirst { it.id == progress.last_ep_id }
+                        }
+
+                        items(episodes.size) { i ->
+                            val ep = episodes[i]
+                            val isLastWatched = ep.id == progress?.last_ep_id
+                            val epProgress = if (isLastWatched) progress.last_time.toInt() else 0
+                            val isWatched = lastEpIndex != -1 && i < lastEpIndex
+                            val hasDistinctLongTitle = ep.title_long.isNotEmpty() && ep.title_long != ep.title
+                            Button(
+                                onClick = { onEpisodeClick(ep, epProgress) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .adaptiveTransformedHeight(this, transformationSpec),
+                                transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSurface
+                                ),
+                                icon = if (hasDistinctLongTitle) {
+                                    {
                                         Text(
-                                            text = timeStr,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    } else if (isWatched) {
-                                        Text(
-                                            text = "已看完",
-                                            style = MaterialTheme.typography.labelSmall,
+                                            text = ep.title,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                }
-                            } else null
-                        )
+                                } else {
+                                    null
+                                },
+                                label = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        val longTitle = ep.title_long
+                                        Text(
+                                            text = longTitle.takeIf { it.isNotEmpty() } ?: ep.title,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Normal,
+                                            maxLines = 1,
+                                            modifier = Modifier.weight(1f, fill = false).basicMarquee(
+                                                iterations = Int.MAX_VALUE,
+                                                initialDelayMillis = 2000
+                                            )
+                                        )
+                                        if (ep.isVipExclusive) EpisodeVipBadge()
+                                    }
+                                },
+                                secondaryLabel = if (isLastWatched || isWatched) {
+                                    {
+                                        if (isLastWatched && progress != null) {
+                                            val timeStr = if (progress.last_time > 0) {
+                                                val minutes = progress.last_time / 60
+                                                val seconds = progress.last_time % 60
+                                                "看到 %02d:%02d".format(minutes, seconds)
+                                            } else "刚刚开始"
+                                            Text(
+                                                text = timeStr,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        } else if (isWatched) {
+                                            Text(
+                                                text = "已看完",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                } else null
+                            )
+                        }
                     }
                 }
-                
+
+                if (info.seasons.size > 1) {
+                    item {
+                        ListHeader(
+                            modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
+                            transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
+                        ) { Text("系列") }
+                    }
+                    items(info.seasons.size) { index ->
+                        val season = info.seasons[index]
+                        Button(
+                            onClick = { onSeasonClick(season) },
+                            enabled = season.season_id != info.season_id,
+                            modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec),
+                            transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            )
+                        ) {
+                            Text(season.season_title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+
                 item { Spacer(modifier = Modifier.height(40.dp)) }
             }
         }
         }
     }
+}
+
+@Composable
+private fun EpisodeVipBadge() {
+    Image(
+        painter = painterResource(R.drawable.icon_vip_badge_normal),
+        contentDescription = "大会员专属",
+        modifier = Modifier.padding(start = 4.dp).size(16.dp)
+    )
 }

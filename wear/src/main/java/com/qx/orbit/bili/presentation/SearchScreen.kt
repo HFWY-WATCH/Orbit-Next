@@ -233,7 +233,12 @@ fun SearchInputScreen(navController: NavHostController, viewModel: SearchViewMod
             
             if (suggestions.isNotEmpty()) {
                 item {
-                    ListHeader(modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec)) {
+                    ListHeader(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .adaptiveTransformedHeight(this, transformationSpec),
+                        transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
+                    ) {
                         Text("搜索建议", color = MaterialTheme.colorScheme.primary)
                     }
                 }
@@ -242,9 +247,17 @@ fun SearchInputScreen(navController: NavHostController, viewModel: SearchViewMod
                         onClick = { performSearch(suggestion) },
                         modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec),
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
                     ) {
-                        Text(suggestion, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            text = suggestion,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
@@ -291,9 +304,17 @@ fun SearchInputScreen(navController: NavHostController, viewModel: SearchViewMod
                             onClick = { performSearch(history) },
                             modifier = Modifier.fillMaxWidth(),
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            )
                         ) {
-                            Text(text = history, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                text = history,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }
@@ -442,7 +463,9 @@ fun SearchResultScreen(viewModel: SearchViewModel, query: String, navController:
                                 is VideoCard -> RecommendVideoCard(
                                     item = item, 
                                     onClick = {
-                                        if (item.type == "bangumi") {
+                                        if (item.type == "cinema") {
+                                            navController.navigate("cinema_detail/${item.seasonId.takeIf { it > 0 } ?: item.aid}")
+                                        } else if (item.type == "bangumi") {
                                             navController.navigate("bangumi_detail/${item.aid}")
                                         } else if (item.bvid.isNotEmpty() || item.aid > 0) {
                                             navController.navigateToVideoDetail(item.bvid, item.aid, item.toPreview())
@@ -483,13 +506,23 @@ fun SearchResultScreen(viewModel: SearchViewModel, query: String, navController:
                         }
                     }
 
-                    if (errorMessage != null && results.isEmpty()) {
+                    if (errorMessage != null) {
                         item {
-                            Text(text = errorMessage, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
+                            Button(
+                                onClick = { viewModel.retry(tab) },
+                                modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec),
+                                transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSurface
+                                )
+                            ) {
+                                Text("$errorMessage\n点击重试", textAlign = TextAlign.Center)
+                            }
                         }
                     }
                     
-                    if (results.isEmpty() && !isLoading) {
+                    if (results.isEmpty() && !isLoading && errorMessage == null) {
                         item {
                             Text(text = "没有找到相关结果", color = Color.Gray, modifier = Modifier.padding(16.dp))
                         }

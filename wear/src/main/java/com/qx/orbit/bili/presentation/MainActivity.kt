@@ -48,7 +48,8 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Mail
-import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.SmartDisplay
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Recommend
@@ -86,6 +87,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -133,6 +136,9 @@ import com.qx.orbit.bili.data.announce.AnnouncementRepository
 import com.qx.orbit.bili.data.api.EmoteRepository
 import com.qx.orbit.bili.presentation.FollowListScreen
 import com.qx.orbit.bili.presentation.viewmodel.FollowListViewModel
+import com.qx.orbit.bili.presentation.viewmodel.BangumiDetailViewModel
+import com.qx.orbit.bili.presentation.viewmodel.CinemaViewModel
+import com.qx.orbit.bili.data.api.BangumiApi
 import com.qx.orbit.bili.presentation.player.PlayerScreen
 import com.qx.orbit.bili.presentation.settings.SettingLoginStatusScreen
 import com.qx.orbit.bili.presentation.settings.AccountManagementScreen
@@ -527,6 +533,25 @@ fun WearApp(viewModel: MainViewModel = viewModel()) {
                 val mediaId = backStackEntry.arguments?.getLong("media_id") ?: 0L
                 BangumiDetailScreen(navController = navController, mediaId = mediaId)
             }
+                composable("cinema") {
+                    val cinemaViewModel: CinemaViewModel = viewModel()
+                    CinemaScreen(viewModel = cinemaViewModel, navController = navController)
+                }
+                composable(
+                    "cinema_detail/{season_id}",
+                    arguments = listOf(navArgument("season_id") { type = NavType.LongType })
+                ) { entry ->
+                    val seasonId = entry.arguments?.getLong("season_id") ?: 0L
+                    val detailViewModel: BangumiDetailViewModel = viewModel(factory = viewModelFactory {
+                        initializer {
+                            BangumiDetailViewModel(
+                                loadBangumi = { BangumiApi.getBangumi(it, seasonIdOnly = true) },
+                                contentLabel = "影视"
+                            )
+                        }
+                    })
+                    BangumiDetailScreen(navController = navController, mediaId = seasonId, viewModel = detailViewModel)
+                }
                 composable("search") {
                     // 输入页和结果页共用同一个 ViewModel（绑在 search 这个栈条目上），
                     // 这样在输入页调好的筛选能一路带到结果页
@@ -542,6 +567,12 @@ fun WearApp(viewModel: MainViewModel = viewModel()) {
                 }
                 composable("follow_list") {
                     val followListViewModel: FollowListViewModel = viewModel()
+                    FollowListScreen(viewModel = followListViewModel, navController = navController)
+                }
+                composable("follow_cinema") {
+                    val followListViewModel: FollowListViewModel = viewModel(factory = viewModelFactory {
+                        initializer { FollowListViewModel(followType = 2) }
+                    })
                     FollowListScreen(viewModel = followListViewModel, navController = navController)
                 }
                 composable(
@@ -574,8 +605,14 @@ fun WearApp(viewModel: MainViewModel = viewModel()) {
                 MessageCenterScreen(navController = navController)
             }
             composable(
-                "notification/{type}",
-                arguments = listOf(navArgument("type") { type = NavType.StringType })
+                "notification/{type}?replyBatchId={replyBatchId}",
+                arguments = listOf(
+                    navArgument("type") { type = NavType.StringType },
+                    navArgument("replyBatchId") {
+                        type = NavType.LongType
+                        defaultValue = 0L
+                    }
+                )
             ) { backStackEntry ->
                 NotificationScreen(
                     typeValue = backStackEntry.arguments?.getString("type").orEmpty(),
@@ -967,6 +1004,7 @@ fun HomeScreen(viewModel: MainViewModel, navController: NavHostController) {
                                             MenuEntry.TAB_POPULAR -> viewModel.switchTab(TabMode.POPULAR)
                                             MenuEntry.TAB_DYNAMIC -> viewModel.switchTab(TabMode.DYNAMIC)
                                             MenuEntry.BANGUMI -> navController.navigate("follow_list")
+                                            MenuEntry.CINEMA -> navController.navigate("follow_cinema")
                                             MenuEntry.FAVORITE -> navController.navigate("favorite_folders")
                                             MenuEntry.HISTORY -> navController.navigate("history")
                                             MenuEntry.WATCH_LATER -> navController.navigate("watch_later")

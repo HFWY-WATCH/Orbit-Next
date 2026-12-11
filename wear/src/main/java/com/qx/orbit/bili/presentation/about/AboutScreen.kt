@@ -1,5 +1,8 @@
 package com.qx.orbit.bili.presentation.about
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.wear.compose.material3.AlertDialog
+import androidx.wear.compose.material3.EdgeButton
 import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -57,6 +60,8 @@ import androidx.wear.compose.material3.TitleCard
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.compose.foundation.text.ClickableText
 import com.qx.orbit.bili.R
+import com.qx.orbit.bili.core.api.OrbitContributorId
+import com.qx.orbit.bili.core.api.orbitContributors
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.ui.components.RoundToast
 import com.qx.orbit.bili.presentation.ui.components.WysAlertDialog
@@ -72,6 +77,8 @@ import androidx.wear.compose.material3.SurfaceTransformation
 
 @Composable
 fun AboutScreen(navController: NavController) {
+    var showLicense by rememberSaveable { mutableStateOf(false) }
+    if (showLicense) CnWearOverlayLicenseDialog { showLicense = false }
     val context = LocalContext.current
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
@@ -317,12 +324,17 @@ fun AboutScreen(navController: NavController) {
                 )
             }
 
-            val developers = listOf(
-                Triple("琴弦上的小医生", R.drawable.qinxian, "开发者"),
-                Triple("iamRJ", R.drawable.iam_rj, "贡献者")
-            )
-
-            items(developers) { (name, iconRes, desc) ->
+            items(orbitContributors) { contributor ->
+                val iconRes = when (contributor.id) {
+                    OrbitContributorId.QINXIAN -> R.drawable.qinxian
+                    OrbitContributorId.IAM_RJ -> R.drawable.iam_rj
+                    OrbitContributorId.YOUSHEN2 -> R.drawable.contributor_youshen2
+                    OrbitContributorId.HAICHUAN_WANG1 -> R.drawable.contributor_haichuan_wang1
+                    OrbitContributorId.RECHOILLES -> R.drawable.contributor_rechoilles
+                    OrbitContributorId.GFHDHYTGHD -> R.drawable.contributor_gfhdhytghd
+                    OrbitContributorId.STAR_ZER0 -> R.drawable.contributor_star_zer0
+                    OrbitContributorId.TY -> R.drawable.contributor_ty
+                }
                 Button(
                     onClick = { showDonationDialog = true },
                     modifier = Modifier
@@ -337,7 +349,7 @@ fun AboutScreen(navController: NavController) {
                     icon = {
                         Image(
                             painter = painterResource(id = iconRes),
-                            contentDescription = name,
+                            contentDescription = contributor.displayName,
                             modifier = Modifier
                                 .size(32.dp)
                                 .clip(RoundedCornerShape(8.dp))
@@ -345,7 +357,7 @@ fun AboutScreen(navController: NavController) {
                     },
                     label = {
                         Text(
-                            text = name,
+                            text = contributor.displayName,
                             style = MaterialTheme.typography.titleSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -353,7 +365,7 @@ fun AboutScreen(navController: NavController) {
                     },
                     secondaryLabel = {
                         Text(
-                            text = desc,
+                            text = contributor.role.label,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
@@ -362,7 +374,20 @@ fun AboutScreen(navController: NavController) {
                     }
                 )
             }
-
+            item(key = "cnwearoverlay") {
+                TitleCard(
+                    onClick = { showLicense = true },
+                    title = { Text("开源许可证") },
+                    modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec),
+                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
+                ) {
+                    Text(
+                        text = "CN Wear Overlay 1.2.2 · Star_ZER0\nApache-2.0 WITH LLVM-exception",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             // 捐赠按钮
             item {
                 Button(
@@ -544,5 +569,24 @@ private fun VersionBox(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+    }
+}
+
+@Composable
+private fun CnWearOverlayLicenseDialog(onDismiss: () -> Unit) {
+    val assets = LocalContext.current.assets
+    val paragraphs = remember(assets) {
+        assets.open("licenses/cnwearoverlay/LICENSE.txt").bufferedReader().use { it.readText() }
+            .trim().split("\n\n").map { paragraph -> paragraph.lineSequence().joinToString(" ") { it.trim() } }
+    }
+    AlertDialog(
+        visible = true,
+        onDismissRequest = onDismiss,
+        title = { Text("CN Wear Overlay") },
+        edgeButton = { EdgeButton(onClick = onDismiss) { Text("返回") } },
+    ) {
+        paragraphs.forEach { paragraph ->
+            item { Text(paragraph, style = MaterialTheme.typography.bodySmall) }
+        }
     }
 }

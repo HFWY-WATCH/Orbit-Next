@@ -13,6 +13,7 @@ import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
 import android.view.Surface
@@ -107,7 +108,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
@@ -173,7 +173,6 @@ import com.qx.orbit.bili.util.danmaku.base.createProtobufParser
 import com.qx.orbit.bili.util.danmaku.base.createXmlParser
 import com.qx.orbit.bili.util.player.OrbitPlayer
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -214,6 +213,8 @@ fun PlayerScreen(
     var liveWebSocket by remember { mutableStateOf<WebSocket?>(null) }
     var liveClientListener by remember { mutableStateOf<PlayerDanmuClientListener?>(null) }
     var liveReconnectTrigger by remember { mutableIntStateOf(0) }
+    var liveReconnectNeeded by remember { mutableStateOf(false) }
+    var liveDanmuHostIndex by remember { mutableIntStateOf(0) }
 
     val interactionScreenState = remember(viewModel) {
         viewModel.interaction.state.map { state ->
@@ -371,18 +372,18 @@ fun PlayerScreen(
     var showControls by remember { mutableStateOf(true) }
     var interactionCounter by remember { mutableIntStateOf(0) }
     var currentProgress by remember { mutableLongStateOf(viewModel.currentProgress.value) }
+    val currentProgressProvider = remember { { currentProgress } }
     val vmCurrentProgress by viewModel.currentProgress.collectAsState()
     val totalDuration by viewModel.totalDuration.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
-    val bufferSpeed by viewModel.bufferSpeed.collectAsState()
     val subtitles by viewModel.subtitles.collectAsState()
     val currentSubtitleId by viewModel.currentSubtitleId.collectAsState()
-    val currentSubtitle by viewModel.currentSubtitle.collectAsState()
     val videoWidth by viewModel.videoWidth.collectAsState()
     val videoHeight by viewModel.videoHeight.collectAsState()
 
     var dragProgress by remember { mutableFloatStateOf(-1f) }
     var seekSession by remember { mutableStateOf<DistanceSeekSession?>(null) }
+    var seekPreview by remember { mutableStateOf(PlayerSeekPreview(0L, 0L)) }
     var playerCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var seekBarCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val density = LocalDensity.current.density
@@ -408,7 +409,6 @@ fun PlayerScreen(
     val isLongPressSpeedUp by viewModel.isLongPressSpeedUp.collectAsState()
     val playbackSpeed by viewModel.playbackSpeed.collectAsState()
     val effectiveSpeed by viewModel.effectiveSpeed.collectAsState()
-    val liveElapsedSeconds by viewModel.liveElapsedSeconds.collectAsState()
 
     LaunchedEffect(isLive, playerData.timeStamp) {
         if (isLive) viewModel.startLiveElapsedTimer(playerData.timeStamp)
@@ -416,6 +416,7 @@ fun PlayerScreen(
 
     val mediaPlayer = viewModel.player
     val danmakuPlayer = remember { createDanmakuPlayer(context) }
+    val playerLoadCoordinator = remember(scope) { PlayerLoadCoordinator(scope) }
     var danmakuConfig by remember { mutableStateOf<DanmakuConfig?>(null) }
 
     DisposableEffect(simulatedRotaryHost, volumeState, rotaryVolumeEnabled, interactionBlocked) {
@@ -578,18 +579,29 @@ fun PlayerScreen(
         }
     }
 
-    LaunchedEffect(vmCurrentProgress, isPrepared, isPlaying, effectiveSpeed, interactionBlocked, interactionState.blocksEpisodes) {
-        if (isPrepared) {
-            val state = if (isPlaying) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED
-            val sessionPosition = try { viewModel.player.currentPosition } catch (_: Exception) { vmCurrentProgress }
-            var actions = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE
-            if (!interactionState.blocksEpisodes) actions = actions or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS
-            if (!interactionBlocked) actions = actions or PlaybackState.ACTION_SEEK_TO
+    LaunchedEffect(isPrepared, isPlaying, effectiveSpeed, interactionBlocked, interactionState.blocksEpisodes) {
+        if (!isPrepared) return@LaunchedEffect
+        suspend fun publishPlaybackState() {
+            val sessionPosition = try { viewModel.player.currentPosition } catch (_: Exception) { viewModel.currentProgress.value }
+            val spec = playerPlaybackStateSpec(
+                positionMs = sessionPosition,
+                isPlaying = isPlaying,
+                speed = effectiveSpeed,
+                canSeek = !interactionBlocked,
+                canSkipEpisodes = !interactionState.blocksEpisodes
+            )
             val playbackState = PlaybackState.Builder()
-                .setActions(actions)
-                .setState(state, sessionPosition, effectiveSpeed)
+                .setActions(spec.actions)
+                .setState(spec.state, spec.positionMs, spec.speed, SystemClock.elapsedRealtime())
                 .build()
             mediaSession.setPlaybackState(playbackState)
+        }
+        publishPlaybackState()
+        if (isPlaying) {
+            while (isActive) {
+                delay(1000)
+                publishPlaybackState()
+            }
         }
     }
 
@@ -627,7 +639,7 @@ fun PlayerScreen(
         if (showDanmaku && foregroundVideo) danmakuPlayer.show() else danmakuPlayer.hide()
         if (latestDanmakuGate()) {
             danmakuPlayer.setSpeed(viewModel.effectiveSpeed.value)
-            val position = viewModel.savePosition()
+            val position = viewModel.readPosition()
             if (!danmakuStarted) {
                 danmakuPlayer.start(position)
                 danmakuStarted = true
@@ -647,7 +659,8 @@ fun PlayerScreen(
     LaunchedEffect(isPlaying, isPrepared, isForeground, showControls, isAudioPlayer, subtitles, runDanmaku, effectiveSpeed) {
         if (isPrepared && isForeground && (showControls || isAudioPlayer || subtitles.isNotEmpty() || runDanmaku)) {
             do {
-                val position = viewModel.savePosition()
+                val position = viewModel.readPosition()
+                viewModel.recordLocalProgress(position)
                 if (showControls || isAudioPlayer) currentProgress = position
                 if (subtitles.isNotEmpty()) viewModel.updateCurrentSubtitle(position)
                 val now = System.currentTimeMillis()
@@ -703,11 +716,13 @@ fun PlayerScreen(
         val generation = ++mediaLoadGeneration
         val request = if (playerData.type == PlayerData.TYPE_VIDEO) interactionRequest else null
         val playerData = request?.data ?: playerData
-        fun currentLoad() = generation == mediaLoadGeneration && (request == null || viewModel.interaction.accepts(request))
+        fun currentLoad() = !isExiting && generation == mediaLoadGeneration &&
+            (request == null || viewModel.interaction.accepts(request))
         val loadId = Pair(currentVideoKey, isAudioOnlyMode)
         if (isPrepared && lastLoadId == loadId) return@LaunchedEffect
+        playerLoadCoordinator.cancel()
         val reloading = isPrepared && lastLoadId?.first == currentVideoKey
-        if (reloading) viewModel.pendingSeekTo(viewModel.savePosition())
+        if (reloading) viewModel.pendingSeekTo(viewModel.readPosition())
         dragProgress = -1f
         seekSession = null
         danmakuReady = false
@@ -721,14 +736,61 @@ fun PlayerScreen(
         viewModel.beginPlaybackPreparation()
         danmakuPlayer.setOnReadyListener { if (currentLoad()) danmakuReady = true }
         lastLoadId = loadId
+
+        val danmakuTextScale = SharedPreferencesUtil.getFloat("player_danmaku_textsize", 1.0f) * 0.8f
+        val resolvedLocalPath = if (isLocal) {
+            val file = File(playerData.videoUrl)
+            if (!file.exists()) {
+                val alt1 = File(playerData.videoUrl.replace(" ", "+"))
+                val alt2 = File(playerData.videoUrl.replace("+", " "))
+                if (alt1.exists()) alt1.absolutePath
+                else if (alt2.exists()) alt2.absolutePath
+                else playerData.videoUrl
+            } else playerData.videoUrl
+        } else playerData.videoUrl
+        val timedVideoDanmaku = !isAudioPlayer && !isLive
+        val config = createDanmakuConfig().apply {
+            val duplicateMergingEnabled = if (timedVideoDanmaku) {
+                SharedPreferencesUtil.getBoolean("player_danmaku_mergeduplicate", false)
+            } else {
+                true
+            }
+            setDuplicateMerging(duplicateMergingEnabled)
+            setSpecialDanmakuVisibility(SharedPreferencesUtil.getBoolean("player_danmaku_advanced_enable", true))
+            if (timedVideoDanmaku) {
+                val allowOverlap = SharedPreferencesUtil.getBoolean("player_danmaku_allowoverlap", true)
+                if (!allowOverlap) {
+                    preventOverlapping(mapOf(1 to true, 5 to true, 4 to true, 6 to true))
+                }
+                val maxLines = SharedPreferencesUtil.getInt("player_danmaku_maxline", 0)
+                if (maxLines > 0) {
+                    setMaximumLines(mapOf(1 to maxLines, 5 to maxLines, 4 to maxLines, 6 to maxLines))
+                }
+            }
+            setScaleTextSize(danmakuTextScale)
+            setDanmakuTransparency(0.4f)
+        }
+        danmakuConfig = config
+        danmakuPlayer.enableDrawingCache(false)
+
         try {
-            
             if (!isLocal && !CookieManager.getCookie().contains("buvid3")) {
                 CookiesApi.checkCookies()
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (e: Exception) {
+            if (currentLoad()) {
+                request?.let { viewModel.interaction.mediaFailed(it, "网络请求失败，请重试") }
+                viewModel.setError("网络请求失败")
+                viewModel.setLoading(false)
+            }
+            return@LaunchedEffect
+        }
 
-            val playbackData = async {
-                if (isLive || isLocal) {
+        playerLoadCoordinator.load(
+            media = {
+                val result = if (isLive || isLocal) {
                     playerData
                 } else {
                     val isInteractive = requiresInteractivePlayback(playerData, interactionState.interactive, request?.token != null)
@@ -744,133 +806,33 @@ fun PlayerScreen(
                         PlayerApi.getVideo(playerData)
                     }
                 }
-            }
+                if (!currentLoad()) return@load
+                if (!isLive && !isLocal) viewModel.setData(result)
 
-            val danmakuTextScale = SharedPreferencesUtil.getFloat("player_danmaku_textsize", 1.0f) * 0.8f
-            val resolvedLocalPath = if (isLocal) {
-                val file = File(playerData.videoUrl)
-                if (!file.exists()) {
-                    val alt1 = File(playerData.videoUrl.replace(" ", "+"))
-                    val alt2 = File(playerData.videoUrl.replace("+", " "))
-                    if (alt1.exists()) alt1.absolutePath
-                    else if (alt2.exists()) alt2.absolutePath
-                    else playerData.videoUrl
-                } else playerData.videoUrl
-            } else playerData.videoUrl
-
-            if (!isLive && !isLocal) {
-                val danmakuSegments = DanmakuApi.getVideoDanmakuSegments(playerData.aid, playerData.cid)
-                if (!currentLoad()) return@LaunchedEffect
-                val parser = createProtobufParser()
-                if (danmakuSegments.isNotEmpty()) {
-                    parser.setDanmakuSegments(danmakuSegments)
-                }
-                val config = createDanmakuConfig().apply {
-                    val mergeDuplicates = SharedPreferencesUtil.getBoolean("player_danmaku_mergeduplicate", false)
-                    val allowOverlap = SharedPreferencesUtil.getBoolean("player_danmaku_allowoverlap", true)
-                    val maxLines = SharedPreferencesUtil.getInt("player_danmaku_maxline", 0)
-                    val enableAdvanced = SharedPreferencesUtil.getBoolean("player_danmaku_advanced_enable", true)
-
-                    setDuplicateMerging(mergeDuplicates)
-                    setSpecialDanmakuVisibility(enableAdvanced)
-
-                    if (!allowOverlap) {
-                        val overlappingPairs = mapOf(1 to true, 5 to true, 4 to true, 6 to true)
-                        preventOverlapping(overlappingPairs)
-                    }
-
-                    if (maxLines > 0) {
-                        val maxLinesPair = mapOf(1 to maxLines, 5 to maxLines, 4 to maxLines, 6 to maxLines)
-                        setMaximumLines(maxLinesPair)
-                    }
-
-                    setScaleTextSize(danmakuTextScale)
-                    setDanmakuTransparency(0.4f)
-                }
-                danmakuConfig = config
-                danmakuPlayer.prepare(parser, config)
-                danmakuPlayer.enableDrawingCache(true)
-            } else if (isLocal) {
-                val config = createDanmakuConfig().apply {
-                    val duplicateMergingEnabled = SharedPreferencesUtil.getBoolean("player_danmaku_mergeduplicate", false)
-                    val allowOverlap = SharedPreferencesUtil.getBoolean("player_danmaku_allowoverlap", true)
-                    val maxLines = SharedPreferencesUtil.getInt("player_danmaku_maxline", 0)
-
-                    val enableAdvanced = SharedPreferencesUtil.getBoolean("player_danmaku_advanced_enable", true)
-                    setSpecialDanmakuVisibility(enableAdvanced)
-                    setDuplicateMerging(duplicateMergingEnabled)
-
-                    if (!allowOverlap) {
-                        val overlappingPairs = mapOf(1 to true, 5 to true, 4 to true, 6 to true)
-                        preventOverlapping(overlappingPairs)
-                    }
-
-                    if (maxLines > 0) {
-                        val maxLinesPair = mapOf(1 to maxLines, 5 to maxLines, 4 to maxLines, 6 to maxLines)
-                        setMaximumLines(maxLinesPair)
-                    }
-
-                    setScaleTextSize(danmakuTextScale)
-                    setDanmakuTransparency(0.4f)
-                }
-                danmakuConfig = config
-                var xmlFile = VideoDownloadManager.ensureLocalDanmakuCache(
-                    aid = playerData.aid,
-                    cid = playerData.cid,
-                    videoPath = resolvedLocalPath
-                ) ?: File("$resolvedLocalPath.danmaku.xml")
-                if (!xmlFile.exists()) {
-                    val fallbackPath = resolvedLocalPath.replace(".mp4", ".danmaku.xml").replace(".m4s", ".danmaku.xml")
-                    xmlFile = File(fallbackPath.toUri().path ?: "")
-                }
-                if (xmlFile.exists()) {
-                    val parser = createXmlParser()
-                    parser.load(xmlFile.inputStream())
-                    danmakuPlayer.prepare(parser, config)
-                } else {
-                    danmakuPlayer.prepare(createEmptyParser(), config)
-                }
-                danmakuPlayer.enableDrawingCache(true)
-            } else {
-                val config = createDanmakuConfig().apply {
-                    val enableAdvanced = SharedPreferencesUtil.getBoolean("player_danmaku_advanced_enable", true)
-                    setSpecialDanmakuVisibility(enableAdvanced)
-                    setDuplicateMerging(true)
-                    setScaleTextSize(danmakuTextScale)
-                    setDanmakuTransparency(0.4f)
-                }
-                danmakuConfig = config
-                danmakuPlayer.prepare(createEmptyParser(), config)
-                danmakuPlayer.enableDrawingCache(true)
-            }
-
-            if (!isLive) {
-                launch {
-                    try {
-                        val links = when {
-                            isLocal -> viewModel.discoverLocalSubtitles(resolvedLocalPath)
-                            request?.token != null -> request.metadata.subtitleLinks.toTypedArray()
-                            else -> PlayerApi.getSubtitleLinks(playerData.aid, playerData.cid)
-                        }
-                        if (!currentLoad()) return@launch
-                        viewModel.setSubtitleLinks(links)
-                        if (links.isNotEmpty() && SharedPreferencesUtil.getBoolean("player_subtitle_default_show", false)) {
-                            val link = links.firstOrNull { !it.isAI } ?: links.first()
-                            val subs = viewModel.loadSubtitleFromPath(link.url)
+                if (!isLive) {
+                    launch {
+                        try {
+                            val links = when {
+                                isLocal -> viewModel.discoverLocalSubtitles(resolvedLocalPath)
+                                request?.token != null -> request.metadata.subtitleLinks.toTypedArray()
+                                else -> PlayerApi.getSubtitleLinks(playerData.aid, playerData.cid)
+                            }
                             if (!currentLoad()) return@launch
-                            viewModel.setSubtitles(subs)
-                            viewModel.setCurrentSubtitleId(link.id)
-                        }
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (_: Exception) {}
+                            viewModel.setSubtitleLinks(links)
+                            if (links.isNotEmpty() && SharedPreferencesUtil.getBoolean("player_subtitle_default_show", false)) {
+                                val link = links.firstOrNull { !it.isAI } ?: links.first()
+                                val subs = viewModel.loadSubtitleFromPath(link.url)
+                                if (!currentLoad()) return@launch
+                                viewModel.setSubtitles(subs)
+                                viewModel.setCurrentSubtitleId(link.id)
+                            }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {}
+                    }
                 }
-            }
 
-            val result = playbackData.await()
-            if (!currentLoad()) return@LaunchedEffect
-            if (!isLive && !isLocal) viewModel.setData(result)
-            if (result.videoUrl.isNotEmpty() || result.audioUrl.isNotEmpty()) {
+                if (result.videoUrl.isNotEmpty() || result.audioUrl.isNotEmpty()) {
                 mediaPlayer.reset()
                 val useAudioOnlySource = !isLocal && isAudioOnlyMode && result.audioUrl.isNotEmpty()
                 if (useAudioOnlySource) {
@@ -899,6 +861,15 @@ fun PlayerScreen(
                 }
                 if (BuildConfig.HAS_IJK) {
                     mediaPlayer.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "vn", if (useAudioOnlySource) 1 else 0)
+                    val useMediaCodec = SharedPreferencesUtil.getBoolean("player_mediacodec", true)
+                    if (!useAudioOnlySource && useMediaCodec) {
+                        mediaPlayer.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 1)
+                        mediaPlayer.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "mediacodec-auto-rotate", 1)
+                        mediaPlayer.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "mediacodec-handle-resolution-change", 1)
+                        mediaPlayer.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "framedrop", 1)
+                    } else if (!useAudioOnlySource) {
+                        mediaPlayer.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 0)
+                    }
                 }
                 if (useAudioOnlySource) {
                     mediaPlayer.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "max-buffer-size", 1024 * 1024)
@@ -964,23 +935,74 @@ fun PlayerScreen(
                 viewModel.setError("无法获取视频地址")
                 viewModel.setLoading(false)
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            if (currentLoad()) {
-                request?.let { viewModel.interaction.mediaFailed(it, "网络请求失败，请重试") }
-                viewModel.setError("网络请求失败")
-                viewModel.setLoading(false)
+            },
+            danmaku = {
+                when {
+                    !isAudioPlayer && !isLive && !isLocal -> {
+                        val segments = DanmakuApi.getVideoDanmakuSegments(playerData.aid, playerData.cid)
+                        if (!currentLoad()) return@load
+                        val parser = createProtobufParser().apply { setDanmakuSegments(segments) }
+                        danmakuReady = false
+                        danmakuStarted = false
+                        danmakuPlayer.prepare(parser, config)
+                    }
+                    !isAudioPlayer && isLocal -> {
+                        var xmlFile = VideoDownloadManager.localDanmakuFileFor(resolvedLocalPath)
+                        if (xmlFile == null) {
+                            VideoDownloadManager.ensureLocalDanmakuCache(
+                                aid = playerData.aid,
+                                cid = playerData.cid,
+                                videoPath = resolvedLocalPath
+                            )
+                            xmlFile = VideoDownloadManager.localDanmakuFileFor(resolvedLocalPath)
+                        }
+                        if (!currentLoad()) return@load
+                        val parser = if (xmlFile != null) {
+                            createXmlParser().apply { load(xmlFile.inputStream()) }
+                        } else {
+                            createEmptyParser()
+                        }
+                        danmakuReady = false
+                        danmakuStarted = false
+                        danmakuPlayer.prepare(parser, config)
+                    }
+                    else -> {
+                        danmakuReady = false
+                        danmakuStarted = false
+                        danmakuPlayer.prepare(createEmptyParser(), config)
+                    }
+                }
+            },
+            onMediaFailure = {
+                if (currentLoad()) {
+                    request?.let { request -> viewModel.interaction.mediaFailed(request, "网络请求失败，请重试") }
+                    viewModel.setError("网络请求失败")
+                    viewModel.setLoading(false)
+                }
+            },
+            onDanmakuFailure = {
+                if (currentLoad()) {
+                    danmakuReady = false
+                    danmakuStarted = false
+                    danmakuPlayer.prepare(createEmptyParser(), config)
+                }
             }
-        }
+        )
     }
 
     // Live danmaku WebSocket connection
-    LaunchedEffect(isLive, isPrepared, liveReconnectTrigger) {
-        if (isLive && isPrepared) {
+    LaunchedEffect(playerData.aid) { liveDanmuHostIndex = 0 }
+    LaunchedEffect(runDanmaku) {
+        if (runDanmaku && liveReconnectNeeded) {
+            liveReconnectNeeded = false
+            liveReconnectTrigger++
+        }
+    }
+    LaunchedEffect(isLive, isPrepared, runDanmaku, liveReconnectTrigger, playerData.aid) {
+        if (isLive && isPrepared && runDanmaku) {
             try {
                 val danmuInfo = LiveApi.getDanmuInfo(playerData.aid)
-                val host = danmuInfo?.host_list?.firstOrNull()
+                val host = danmuInfo?.host_list?.getOrNull(liveDanmuHostIndex)
                 val token = danmuInfo?.token
                 if (host != null && token != null) {
                     val url = "wss://${host.host}:${host.wss_port}/sub"
@@ -991,39 +1013,48 @@ fun PlayerScreen(
                     val liveDanmakuDensityScale = context.resources.displayMetrics.density - 0.6f
 
                     val callback = object : PlayerCallback {
-                        @SuppressLint("LocalContextResourcesRead")
-                        override fun addDanmaku(text: String, color: Int, textSize: Int, type: Int, borderColor: Int, senderName: String, emotes: Map<String, EmoteInline>?, singleEmote: EmoteInline?, id: String) {
-                            try {
-                                if (isExiting || !latestDanmakuGate()) return
-                                val config = danmakuConfig ?: return
-                                val item = createDanmaku(config, type) ?: return
-                                val displayText = if (!showDanmakuSender && senderName.isNotEmpty()) {
-                                    text.removePrefix("$senderName：")
-                                } else text
-                                item.text = displayText
-                                item.padding = 5
-                                item.priority = 1
-                                item.textColor = color
-                                item.textSize = textSize * liveDanmakuDensityScale
-                                val curTime = danmakuPlayer.getCurrentTime()
-                                item.time = if (curTime > 0) curTime + 100 else 100
-                                item.isLive = true
-                                
-                                if (borderColor != 0) {
-                                    item.borderColor = borderColor
+                        private fun publish(items: List<LiveDanmakuItem>) {
+                            if (isExiting || !latestDanmakuGate()) return
+                            val config = danmakuConfig ?: return
+                            val currentTime = danmakuPlayer.getCurrentTime()
+                            val itemTime = if (currentTime > 0) currentTime + 100 else 100
+                            val renderedItems = items.mapNotNull { item ->
+                                try {
+                                    val rendered = createDanmaku(config, item.type) ?: return@mapNotNull null
+                                    val displayText = if (!showDanmakuSender && item.senderName.isNotEmpty()) {
+                                        item.text.removePrefix("${item.senderName}：")
+                                    } else item.text
+                                    rendered.text = displayText
+                                    rendered.padding = 5
+                                    rendered.priority = 1
+                                    rendered.textColor = item.color
+                                    rendered.textSize = item.textSize * liveDanmakuDensityScale
+                                    rendered.time = itemTime
+                                    rendered.isLive = true
+                                    if (item.borderColor != 0) rendered.borderColor = item.borderColor
+                                    if (item.id.isNotEmpty()) rendered.userHash = item.id
+                                    if (item.singleEmote != null) rendered.obj = item.singleEmote
+                                    else if (item.emotes != null) rendered.obj = item.emotes
+                                    rendered
+                                } catch (_: Exception) {
+                                    null
                                 }
-                                if (id.isNotEmpty()) {
-                                    item.userHash = id
-                                }
-                                if (singleEmote != null) {
-                                    item.obj = singleEmote
-                                } else if (emotes != null) {
-                                    item.obj = emotes
-                                }
-                                
-                                danmakuPlayer.addDanmaku(item)
-                            } catch (_: Exception) {}
+                            }
+                            if (renderedItems.isNotEmpty()) danmakuPlayer.addDanmakuBatch(renderedItems)
                         }
+
+                        override fun addDanmaku(text: String, color: Int, textSize: Int, type: Int, borderColor: Int, senderName: String, emotes: Map<String, EmoteInline>?, singleEmote: EmoteInline?, id: String) {
+                            publish(listOf(LiveDanmakuItem(
+                                text, color, textSize, type, borderColor, senderName,
+                                emotes?.mapValues { (_, emote) -> LiveDanmakuEmote(emote.url, emote.width, emote.height) },
+                                singleEmote?.let { LiveDanmakuEmote(it.url, it.width, it.height) }, id,
+                            )))
+                        }
+
+                        override fun addDanmakuBatch(items: List<LiveDanmakuItem>) {
+                            publish(items)
+                        }
+
                         override var onlineNumber: String = ""
                         override fun updateTitle(title: String) {}
                     }
@@ -1034,16 +1065,21 @@ fun PlayerScreen(
                         buvid = buvid,
                         key = token,
                         callback = callback,
-                        onReconnectRequest = {
-                            if (!isExiting) {
-                                scope.launch {
-                                    delay(3000)
-                                    if (!isExiting) {
-                                        liveReconnectTrigger++
-                                    }
+                        onReconnectRequest = { delayMillis ->
+                            liveReconnectNeeded = false
+                            scope.launch {
+                                delay(delayMillis)
+                                if (latestDanmakuGate()) {
+                                    val hostCount = danmuInfo.host_list?.size ?: 0
+                                    if (hostCount > 1) liveDanmuHostIndex = (liveDanmuHostIndex + 1) % hostCount
+                                    liveReconnectTrigger++
+                                } else {
+                                    liveReconnectNeeded = true
                                 }
                             }
-                        }
+                        },
+                        onAuthenticated = { liveDanmuHostIndex = 0 },
+                        advancedEnabled = SharedPreferencesUtil.getBoolean("player_danmaku_advanced_enable", true),
                     )
 
                     val request = Request.Builder()
@@ -1055,10 +1091,17 @@ fun PlayerScreen(
                     liveClientListener?.close()
                     liveClientListener = listener
                     liveWebSocket?.cancel()
+                    liveReconnectNeeded = false
                     liveWebSocket = HttpClient.client.newWebSocket(request, listener)
                     Log.d("BiliApi", "PlayerScreen danmaku WS connecting to $url, uid=$mid, roomid=${playerData.aid}")
                 }
             } catch (_: Exception) {}
+            finally {
+                liveClientListener?.close()
+                liveWebSocket?.cancel()
+                liveClientListener = null
+                liveWebSocket = null
+            }
         }
     }
 
@@ -1143,6 +1186,8 @@ fun PlayerScreen(
     DisposableEffect(Unit) {
         onDispose {
             isExiting = true
+            mediaLoadGeneration++
+            playerLoadCoordinator.cancel()
             viewModel.interaction.close(viewModel.savePosition())
             viewModel.setLongPressSpeedUp(false)
             view.keepScreenOn = false
@@ -1153,7 +1198,8 @@ fun PlayerScreen(
                     cid = playerData.cid,
                     localUri = playerData.videoUrl,
                     progressMs = currentPosMs,
-                    durationMs = totalDuration
+                    durationMs = totalDuration,
+                    force = true,
                 )
             } else if (!isLive) {
                 val currentPosSeconds = currentPosMs / 1000
@@ -1192,9 +1238,8 @@ fun PlayerScreen(
             mediaPlayer = mediaPlayer,
             audioManager = audioManager,
             isPlaying = isPlaying,
-            currentProgress = currentProgress,
+            currentProgressProvider = currentProgressProvider,
             totalDuration = totalDuration,
-            currentSubtitle = currentSubtitle,
             currentSubtitleId = currentSubtitleId,
             playbackSpeed = playbackSpeed,
             subtitleLinks = subtitleLinks,
@@ -1247,10 +1292,10 @@ fun PlayerScreen(
                 PlayerGestureCallbacks(
                     zoomEnabled = SharedPreferencesUtil.getBoolean("player_scale", true),
                     oneFingerZoomEnabled = SharedPreferencesUtil.getBoolean("player_one_finger_zoom", false),
-                    canPan = scale > 1f && !showControls,
-                    canSeek = showControls && isPrepared && !isLive && totalDuration > 0L,
+                    canPan = scale > 1.05f && !showControls,
+                    canSeek = isPrepared && !isLive && totalDuration > 0L && scale <= 1.05f,
                     canLongPress = foregroundVideo && isPrepared && isPlaying && !showControls && !isLive &&
-                        SharedPreferencesUtil.getBoolean("player_longclick", true),
+                        scale <= 1.05f && SharedPreferencesUtil.getBoolean("player_longclick", true),
                     onTap = {
                         if (showControls) showControls = false else interactionCounter++
                     },
@@ -1272,26 +1317,46 @@ fun PlayerScreen(
                     onSeekStart = {
                         val root = playerCoordinates
                         val bar = seekBarCoordinates
-                        if (root?.isAttached == true && bar?.isAttached == true) {
-                            val bounds = root.localBoundingBoxOf(bar, clipBounds = false)
-                            val position = viewModel.savePosition().coerceIn(0L, totalDuration)
-                            seekSession = DistanceSeekSession(totalDuration, position, bounds.width)
-                            dragProgress = position.toFloat() / totalDuration
-                            danmakuPlayer.pause()
-                            interactionCounter++
+                        val rootWidth = root?.size?.width?.toFloat() ?: (200f * density)
+                        val rootHeight = root?.size?.height?.toFloat() ?: (200f * density)
+                        val barWidth = if (bar?.isAttached == true && root?.isAttached == true) {
+                            root.localBoundingBoxOf(bar, clipBounds = false).width
+                        } else {
+                            (120f * density).coerceAtMost(rootWidth * 0.7f)
                         }
+                        val position = viewModel.readPosition().coerceIn(0L, totalDuration)
+                        seekSession = DistanceSeekSession(totalDuration, position, barWidth).also {
+                            seekPreview = it.preview
+                        }
+                        dragProgress = position.toFloat() / totalDuration
+                        danmakuPlayer.pause()
+                        interactionCounter++
                     },
                     onSeekDrag = { dx, position ->
                         val root = playerCoordinates
                         val bar = seekBarCoordinates
-                        if (root?.isAttached == true && bar?.isAttached == true) {
+                        val distance: Float
+                        if (bar?.isAttached == true && root?.isAttached == true) {
                             val bounds = root.localBoundingBoxOf(bar, clipBounds = false)
                             val distanceX = max(0f, max(bounds.left - position.x, position.x - bounds.right))
                             val distanceY = max(0f, max(bounds.top - position.y, position.y - bounds.bottom))
-                            val distance = sqrt(distanceX * distanceX + distanceY * distanceY) / density
-                            seekSession?.drag(dx, distance)?.let { target ->
-                                dragProgress = target.toFloat() / totalDuration
-                            }
+                            distance = sqrt(distanceX * distanceX + distanceY * distanceY) / density
+                        } else {
+                            val rootWidth = root?.size?.width?.toFloat() ?: (200f * density)
+                            val rootHeight = root?.size?.height?.toFloat() ?: (200f * density)
+                            val barHalfWidth = (60f * density)
+                            val barBottomY = rootHeight - (24f * density)
+                            val barTopY = barBottomY - (6f * density)
+                            val barLeft = (rootWidth / 2f) - barHalfWidth
+                            val barRight = (rootWidth / 2f) + barHalfWidth
+                            val distanceX = max(0f, max(barLeft - position.x, position.x - barRight))
+                            val distanceY = max(0f, max(barTopY - position.y, position.y - barBottomY))
+                            distance = sqrt(distanceX * distanceX + distanceY * distanceY) / density
+                        }
+                        seekSession?.let { session ->
+                            val target = session.drag(dx, distance)
+                            dragProgress = (target.toFloat() / totalDuration).coerceIn(0f, 1f)
+                            seekPreview = session.preview
                         }
                     },
                     onSeekEnd = { commit ->
@@ -1460,22 +1525,10 @@ fun PlayerScreen(
                 }
         )
 
-        if (isLoading) {
-            Column(
-                modifier = Modifier.align(Alignment.Center),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                WearLoadingIndicator(size = 40.dp)
-                if (bufferSpeed.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = bufferSpeed,
-                        color = Color.White.copy(alpha = 0.7f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-        }
+        PlayerLoadingOverlay(
+            viewModel = viewModel,
+            modifier = Modifier.align(Alignment.Center)
+        )
 
         // ===== 片头/片尾跳过 =====
         // 照哔哩终端的做法分三档：关闭 / 手动（按钮）/ 自动跳过一次。
@@ -1561,19 +1614,10 @@ fun PlayerScreen(
             }
         }
 
-        currentSubtitle?.let { text ->
-            Text(
-                text = text,
-                color = Color.White,
-                fontSize = 12.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 40.dp, start = 8.dp, end = 8.dp)
-                    .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
-            )
-        }
+        PlayerSubtitleOverlay(
+            viewModel = viewModel,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
 
         errorMessage?.let {
             Text(
@@ -1814,55 +1858,59 @@ fun PlayerScreen(
                         }
                     }
                 }
+            }
+        }
 
-                val formatTime = { timeMs: Long ->
-                    val totalSeconds = timeMs / 1000
-                    val h = totalSeconds / 3600
-                    val m = (totalSeconds % 3600) / 60
-                    val s = totalSeconds % 60
-                    if (h > 0) "${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
-                    else "${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
-                }
+        AnimatedVisibility(
+            visible = (showControls || dragProgress >= 0f) && !interactionBlocked,
+            enter = fadeIn(tween(200)),
+            exit = fadeOut(tween(200)),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
+            PlayerBottomProgressBar(
+                isLive = isLive,
+                timeStamp = playerData.timeStamp,
+                dragProgress = dragProgress,
+                totalDuration = totalDuration,
+                currentProgressProvider = currentProgressProvider,
+                viewModel = viewModel,
+                onPositioned = { seekBarCoordinates = it },
+                modifier = Modifier
+            )
+        }
 
+        AnimatedVisibility(
+            visible = dragProgress >= 0f && !isLive && totalDuration > 0L,
+            enter = fadeIn(tween(150)),
+            exit = fadeOut(tween(150)),
+            modifier = Modifier.align(Alignment.Center)
+        ) {
+            // The last valid preview remains visible while this overlay fades out.
+            val targetMs = seekPreview.targetMs
+            val deltaSec = seekPreview.deltaMs / 1000
+            val deltaText = if (deltaSec >= 0) "+${deltaSec}s" else "${deltaSec}s"
+
+            Box(
+                modifier = Modifier
+                    .background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+            ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 16.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    if (isLive) {
-                        Text(
-                            text = if (playerData.timeStamp > 0) "直播 ${formatTime(liveElapsedSeconds * 1000)}"
-                            else "直播中",
-                            color = Color.White,
-                            fontSize = 12.sp
-                        )
-                    } else {
-                        val displayProgress = if (dragProgress >= 0f) dragProgress else (currentProgress.toFloat() / totalDuration.coerceAtLeast(1L)).coerceIn(0f, 1f)
-                        val displayTimeMs = if (dragProgress >= 0f) (dragProgress * totalDuration).toLong() else currentProgress
-
-                        Box(
-                            modifier = Modifier
-                                .width(120.dp)
-                                .height(6.dp)
-                                .onGloballyPositioned { seekBarCoordinates = it }
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(Color.White.copy(alpha = 0.3f))
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(displayProgress)
-                                    .fillMaxHeight()
-                                    .background(Color.White)
-                            )
-                        }
-                        Text(
-                            text = "${formatTime(displayTimeMs)} / ${formatTime(totalDuration)}",
-                            color = Color.White,
-                            fontSize = 12.sp
-                        )
-                    }
+                    Text(
+                        text = "${formatPlayerTime(targetMs)} / ${formatPlayerTime(totalDuration)}",
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = deltaText,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
             }
         }
@@ -2364,6 +2412,113 @@ private fun calculatePlayerScaleMultiplier(
             } else {
                 1f
             }
+        }
+    }
+}
+
+internal fun formatPlayerTime(timeMs: Long): String {
+    val totalSeconds = (timeMs / 1000).coerceAtLeast(0L)
+    val h = totalSeconds / 3600
+    val m = (totalSeconds % 3600) / 60
+    val s = totalSeconds % 60
+    return if (h > 0) "${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
+    else "${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
+}
+
+@Composable
+private fun PlayerLoadingOverlay(
+    viewModel: PlayerViewModel,
+    modifier: Modifier = Modifier
+) {
+    val isLoading by viewModel.isLoading.collectAsState()
+    val bufferSpeed by viewModel.bufferSpeed.collectAsState()
+    if (isLoading) {
+        Column(
+            modifier = modifier,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            CircularProgressIndicator()
+            if (bufferSpeed.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = bufferSpeed,
+                    color = Color.White.copy(alpha = 0.7f),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerSubtitleOverlay(
+    viewModel: PlayerViewModel,
+    modifier: Modifier = Modifier
+) {
+    val currentSubtitle by viewModel.currentSubtitle.collectAsState()
+    currentSubtitle?.let { text ->
+        Text(
+            text = text,
+            color = Color.White,
+            fontSize = 12.sp,
+            textAlign = TextAlign.Center,
+            modifier = modifier
+                .padding(bottom = 40.dp, start = 8.dp, end = 8.dp)
+                .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+        )
+    }
+}
+
+@Composable
+private fun PlayerBottomProgressBar(
+    isLive: Boolean,
+    timeStamp: Long,
+    dragProgress: Float,
+    totalDuration: Long,
+    currentProgressProvider: () -> Long,
+    viewModel: PlayerViewModel,
+    onPositioned: (LayoutCoordinates) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = modifier.padding(bottom = 16.dp)
+    ) {
+        if (isLive) {
+            val liveElapsedSeconds by viewModel.liveElapsedSeconds.collectAsState()
+            Text(
+                text = if (timeStamp > 0) "直播 ${formatPlayerTime(liveElapsedSeconds * 1000)}"
+                else "直播中",
+                color = Color.White,
+                fontSize = 12.sp
+            )
+        } else {
+            val currentProgress = currentProgressProvider()
+            val displayProgress = if (dragProgress >= 0f) dragProgress else (currentProgress.toFloat() / totalDuration.coerceAtLeast(1L)).coerceIn(0f, 1f)
+            val displayTimeMs = if (dragProgress >= 0f) (dragProgress * totalDuration).toLong() else currentProgress
+
+            Box(
+                modifier = Modifier
+                    .width(120.dp)
+                    .height(6.dp)
+                    .onGloballyPositioned { onPositioned(it) }
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(Color.White.copy(alpha = 0.3f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(displayProgress)
+                        .fillMaxHeight()
+                        .background(Color.White)
+                )
+            }
+            Text(
+                text = "${formatPlayerTime(displayTimeMs)} / ${formatPlayerTime(totalDuration)}",
+                color = Color.White,
+                fontSize = 12.sp
+            )
         }
     }
 }

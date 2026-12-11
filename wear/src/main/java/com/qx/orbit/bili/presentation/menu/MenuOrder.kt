@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.Movie
@@ -48,6 +49,7 @@ enum class MenuEntry(
     TAB_POPULAR("tab_popular", "热门", Icons.Default.LocalFireDepartment),
     TAB_DYNAMIC("tab_dynamic", "动态", Icons.AutoMirrored.Filled.Article),
     BANGUMI("bangumi", "追番", Icons.Default.Movie),
+    CINEMA("cinema", "追剧", Icons.Default.LiveTv),
     FAVORITE("favorite", "收藏", Icons.Default.Favorite),
     HISTORY("history", "历史", Icons.Default.History),
     WATCH_LATER("watch_later", "稍后再看", Icons.Default.Schedule),

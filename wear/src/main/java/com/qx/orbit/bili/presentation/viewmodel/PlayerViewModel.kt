@@ -21,6 +21,7 @@ import com.qx.orbit.bili.data.interaction.InteractionProgressStore
 import com.qx.orbit.bili.data.model.SubtitleLink
 import com.qx.orbit.bili.data.remote.CookieManager
 import com.qx.orbit.bili.presentation.player.effectivePlaybackSpeed
+import com.qx.orbit.bili.util.SharedPreferencesUtil
 import com.qx.orbit.bili.util.player.OrbitPlayer
 import com.qx.orbit.bili.util.player.DelegatingOrbitPlayer
 import com.qx.orbit.bili.util.player.createOrbitPlayer
@@ -255,19 +256,38 @@ class PlayerViewModel(
      * Read position directly from player, bypassing the currentProgress flow
      * which may be zeroed by heartbeat loop during player reset.
      */
-    fun savePosition(): Long {
-        val pos = if (::_player.isInitialized && _isPrepared.value) {
+    fun readPosition(): Long {
+        return if (::_player.isInitialized && _isPrepared.value) {
             try { _player.currentPosition } catch (_: Exception) { 0L }
         } else _currentProgress.value
-        if (isLocal && pos > 0L) {
-            val data = _playerData.value
-            com.qx.orbit.bili.util.LocalPlaybackHistoryStore.saveProgress(
-                cid = data.cid,
-                localUri = data.videoUrl,
-                progressMs = pos,
-                durationMs = _totalDuration.value
-            )
-        }
+    }
+
+    fun recordLocalProgress(progressMs: Long = readPosition()) {
+        if (!isLocal || progressMs <= 0L) return
+        val data = _playerData.value
+        com.qx.orbit.bili.util.LocalPlaybackHistoryStore.saveProgress(
+            cid = data.cid,
+            localUri = data.videoUrl,
+            progressMs = progressMs,
+            durationMs = _totalDuration.value,
+        )
+    }
+
+    private fun flushLocalProgress(progressMs: Long) {
+        if (!isLocal) return
+        val data = _playerData.value
+        com.qx.orbit.bili.util.LocalPlaybackHistoryStore.saveProgress(
+            cid = data.cid,
+            localUri = data.videoUrl,
+            progressMs = progressMs,
+            durationMs = _totalDuration.value,
+            force = true,
+        )
+    }
+
+    fun savePosition(): Long {
+        val pos = readPosition()
+        flushLocalProgress(pos)
         return pos
     }
 
@@ -375,7 +395,7 @@ class PlayerViewModel(
                 aid = data.aid, bvid = data.bvid, cid = data.cid,
                 playedTime = position, startTs = started,
                 type = if (bangumi) "4" else "3",
-                subType = if (bangumi) "1" else null,
+                subType = if (bangumi) data.seasonType.toString() else null,
                 epid = if (bangumi) data.epid else null,
                 sid = if (bangumi) data.sid else null,
                 videoDuration = duration
@@ -470,6 +490,15 @@ class PlayerViewModel(
         }
         if (BuildConfig.HAS_IJK) {
             _player.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "vn", if (isAudioOnlyMode) 1 else 0)
+            val useMediaCodec = SharedPreferencesUtil.getBoolean("player_mediacodec", true)
+            if (!isAudioOnlyMode && useMediaCodec) {
+                _player.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 1)
+                _player.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "mediacodec-auto-rotate", 1)
+                _player.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "mediacodec-handle-resolution-change", 1)
+                _player.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "framedrop", 1)
+            } else if (!isAudioOnlyMode) {
+                _player.setOption(OrbitPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 0)
+            }
         }
         if (isAudioOnlyMode) {
             // Power-saving: disable video decode (IJK only), minimize buffer
@@ -554,12 +583,7 @@ class PlayerViewModel(
             return
         }
         if (isLocal) {
-            com.qx.orbit.bili.util.LocalPlaybackHistoryStore.saveProgress(
-                cid = data.cid,
-                localUri = data.videoUrl,
-                progressMs = _totalDuration.value,
-                durationMs = _totalDuration.value
-            )
+            flushLocalProgress(_totalDuration.value)
         } else if (!isLive) {
             viewModelScope.launch(Dispatchers.IO) {
                 try {
@@ -568,7 +592,7 @@ class PlayerViewModel(
                         playedTime = _totalDuration.value / 1000,
                         startTs = startTs,
                         type = if (isBangumi) "4" else "3",
-                        subType = if (isBangumi) "1" else null,
+                        subType = if (isBangumi) data.seasonType.toString() else null,
                         epid = if (isBangumi) data.epid else null,
                         sid = if (isBangumi) data.sid else null,
                         videoDuration = (_totalDuration.value / 1000).coerceAtLeast(0)
@@ -641,6 +665,7 @@ class PlayerViewModel(
         val target = ms.coerceIn(0L, _totalDuration.value)
         _player.seekTo(target)
         _currentProgress.value = target
+        flushLocalProgress(target)
         playbackEnded = false
         if (interaction.state.value.interactive) {
             interaction.observe(target, _totalDuration.value, false, monotonicMs(), false, discontinuity = true)
@@ -651,7 +676,7 @@ class PlayerViewModel(
         if (released || !_isPrepared.value || isLive || _totalDuration.value <= 0L || !deltaMs.isFinite()) return null
         val now = System.nanoTime()
         val position = relativeSeekTargetMs?.takeIf { now - lastRelativeSeekNanos < 500_000_000L }
-            ?: savePosition()
+            ?: readPosition()
         val target = (position.toDouble() + deltaMs).coerceIn(0.0, _totalDuration.value.toDouble()).toLong()
         seekTo(target)
         relativeSeekTargetMs = target
@@ -792,13 +817,7 @@ class PlayerViewModel(
                 if (!isLocal) {
                     reportProgress()
                 } else {
-                    val data = _playerData.value
-                    com.qx.orbit.bili.util.LocalPlaybackHistoryStore.saveProgress(
-                        cid = data.cid,
-                        localUri = data.videoUrl,
-                        progressMs = _currentProgress.value,
-                        durationMs = _totalDuration.value
-                    )
+                    recordLocalProgress(_currentProgress.value)
                 }
             }
         }

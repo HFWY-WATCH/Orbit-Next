@@ -45,12 +45,16 @@ class MessageCenterViewModel : ViewModel() {
                     val sessionRequest = async { PrivateMsgApi.getSessionsList(30) }
                     unreadRequest.await() to sessionRequest.await()
                 }
+                val sortedSessions = sessions.sortedWith(
+                    compareByDescending<PrivateMsgSession> { if (it.unread > 0) 1 else 0 }
+                        .thenByDescending(PrivateMsgSession::timestamp)
+                )
                 val users = runCatching {
-                    PrivateMsgApi.getUsersInfo(sessions.map(PrivateMsgSession::talkerUid))
+                    PrivateMsgApi.getUsersInfo(sortedSessions.map(PrivateMsgSession::talkerUid))
                 }.getOrDefault(emptyMap())
                 _state.value = MessageCenterUiState(
                     unread = unread,
-                    sessions = sortSessions(sessions),
+                    sessions = sortedSessions,
                     users = users
                 )
             } catch (error: Exception) {

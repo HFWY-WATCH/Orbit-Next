@@ -134,6 +134,7 @@ import com.qx.orbit.bili.data.model.Collection
 import com.qx.orbit.bili.presentation.theme.ActiveDynamicTheme
 import com.qx.orbit.bili.presentation.theme.extractSeedColorFromBitmap
 import com.qx.orbit.bili.presentation.theme.generateWearColorSchemeFromSeed
+import com.qx.orbit.bili.presentation.ui.components.CopyContentButton
 import com.qx.orbit.bili.presentation.ui.components.RecommendVideoCard
 import com.qx.orbit.bili.presentation.ui.components.ReplyCard
 import com.qx.orbit.bili.presentation.ui.components.RoundToast
@@ -142,6 +143,7 @@ import com.qx.orbit.bili.presentation.ui.components.staggeredEntrance
 import com.qx.orbit.bili.presentation.ui.components.UserAvatar
 import com.qx.orbit.bili.presentation.ui.components.UserNameText
 import com.qx.orbit.bili.presentation.ui.components.WysTimeText
+import com.qx.orbit.bili.presentation.util.currentCachePageIndex
 import com.qx.orbit.bili.presentation.util.navigateToVideoDetail
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import com.qx.orbit.bili.presentation.util.toPreview
@@ -816,6 +818,42 @@ fun VideoDetailScreen(
                             Text("仅音频+字幕")
                         }
                     }
+                    // 换目标：默认缓存当前这集，需要别的分P/合集集数时从这里进
+                    val cacheDialogInfo = videoInfo
+                    if (cacheDialogInfo != null) {
+                        if (cacheDialogInfo.cids.size > 1) {
+                            item {
+                                Button(
+                                    onClick = {
+                                        showCacheDialog = false
+                                        selectedCachePageIndices = emptySet()
+                                        isPageMultiSelect = false
+                                        showCachePageDialog = true
+                                    },
+                                    modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec),
+                                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                                    colors = ButtonDefaults.filledTonalButtonColors()
+                                ) {
+                                    Text("缓存其他分P")
+                                }
+                            }
+                        }
+                        if ((cacheDialogInfo.collection?.sections?.flatMap { it.episodes } ?: emptyList()).size > 1) {
+                            item {
+                                Button(
+                                    onClick = {
+                                        showCacheDialog = false
+                                        showCacheCollectionDialog = true
+                                    },
+                                    modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec),
+                                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                                    colors = ButtonDefaults.filledTonalButtonColors()
+                                ) {
+                                    Text("缓存合集其他集")
+                                }
+                            }
+                        }
+                    }
                 }
                 item { Spacer(Modifier.height(20.dp)) }
             }
@@ -1299,17 +1337,12 @@ fun VideoDetailScreen(
                             },
                             onCacheClick = {
                                 val info = videoInfo ?: return@VideoInfoPage
-                                val collectionEpisodes = info.collection?.sections?.flatMap { it.episodes } ?: emptyList()
                                 isPageMultiSelect = false
                                 selectedCachePageIndices = emptySet()
-                                if (info.cids.size > 1) {
-                                    showCachePageDialog = true
-                                } else if (collectionEpisodes.size > 1) {
-                                    showCacheCollectionDialog = true
-                                } else {
-                                    targetCollectionEpisodeForCache = null
-                                    openCacheDialogForPage(0)
-                                }
+                                // 直接缓存当前这集；想换成别的分P/合集其他集，在清晰度弹窗里再切
+                                openCacheDialogForPage(
+                                    currentCachePageIndex(info.cids, info.history?.cid)
+                                )
                             }
                         )
                         1 -> VideoCommentsPage(
@@ -1909,11 +1942,7 @@ fun VideoInfoPage(
                 // 5.5 Description
                 item {
                     if (videoInfo.description.isNotEmpty() || tags.isNotEmpty()) {
-                        val linkColor = MaterialTheme.colorScheme.primary
-                        val clipboard = LocalClipboardManager.current
-                        // 简介里的 <a> 转成真正的可点链接；长按整段复制。
-                        // 之前用的是 ClickableText，它只有 onClick，接不了长按。
-                        val fullDesc = buildAnnotatedString {
+                        val description = buildAnnotatedString {
                             if (videoInfo.description.isNotEmpty()) {
                                 val htmlRegex = "<a\\s+(?:[^>]*?\\s+)?href=([\"'])(.*?)\\1[^>]*>(.*?)</a>".toRegex(RegexOption.IGNORE_CASE)
                                 var lastIndex = 0
@@ -1950,47 +1979,49 @@ fun VideoInfoPage(
                                     append(videoInfo.description.substring(lastIndex))
                                 }
                             }
-                            if (tags.isNotEmpty()) {
-                                if (videoInfo.description.isNotEmpty()) {
-                                    append("\n")
-                                }
-                                val formattedTags = tags.split("/").joinToString(" ") { "#${it.trim()}" }
-                                withStyle(style = SpanStyle(color = linkColor)) {
-                                    append(formattedTags)
-                                }
+                        }
+                        val fullDesc = if (tags.isEmpty()) description else buildAnnotatedString {
+                            append(description)
+                            if (description.isNotEmpty()) append("\n")
+                            val formattedTags = tags.split("/").joinToString(" ") { "#${it.trim()}" }
+                            withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) {
+                                append(formattedTags)
                             }
                         }
-
-                        Text(
-                            text = fullDesc,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp
-                            ),
-                            maxLines = if (isDescExpanded) Int.MAX_VALUE else 1,
-                            overflow = TextOverflow.Ellipsis,
+                        
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .adaptiveTransformedHeight(this, transformationSpec)
                                 .graphicsLayer { if (isRound) { with(transformationSpec) { applyContainerTransformation(scrollProgress) } } }
                                 .fillMaxWidth()
-                                .combinedClickable(
-                                    onClick = { isDescExpanded = !isDescExpanded },
-                                    onLongClick = {
-                                        // 长按复制：正文 + 标签，标签原本是拼在简介尾巴上的
-                                        val copyText = buildString {
-                                            append(videoInfo.description)
-                                            if (tags.isNotEmpty()) {
-                                                if (videoInfo.description.isNotEmpty()) append("\n")
-                                                append(tags.split("/").joinToString(" ") { "#${it.trim()}" })
-                                            }
-                                        }
-                                        clipboard.setText(AnnotatedString(copyText.trim()))
-                                        RoundToast.show(context, "简介已复制")
-                                    }
-                                )
                                 .staggeredEntrance(4, enabled = entranceActive)
-                        )
+                        ) {
+                            ClickableText(
+                                text = fullDesc,
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp
+                                ),
+                                maxLines = if (isDescExpanded) Int.MAX_VALUE else 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                                onClick = { offset ->
+                                    val urlAnnotations = fullDesc.getStringAnnotations(tag = "URL", start = offset, end = offset)
+                                    if (urlAnnotations.isNotEmpty()) {
+                                        val url = urlAnnotations.first().item
+                                        try {
+                                            val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+                                            context.startActivity(intent)
+                                        } catch (e: Exception) {}
+                                    } else {
+                                        isDescExpanded = !isDescExpanded
+                                    }
+                                }
+                            )
+                            CopyContentButton("简介", description.text)
+                        }
                     }
                 }
                 item { Spacer(modifier = Modifier.height(4.dp)) }

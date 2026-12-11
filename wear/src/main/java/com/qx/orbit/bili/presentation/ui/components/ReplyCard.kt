@@ -3,6 +3,7 @@ package com.qx.orbit.bili.presentation.ui.components
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -128,7 +129,7 @@ fun ReplyCard(
         }
     }
     val coroutineScope = rememberCoroutineScope()
-    var showActionMenu by remember { mutableStateOf(false) }
+    var showActionMenu by remember(reply.rpid) { mutableStateOf(false) }
     var pendingAction by remember { mutableStateOf<ReplyDestructiveAction?>(null) }
 
     val currentMid = remember { CookieManager.getInfoFromCookie("DedeUserID").toLongOrNull() ?: 0 }
@@ -197,6 +198,7 @@ fun ReplyCard(
     }
 
     val actionItems = buildList {
+        if (reply.message.isNotBlank()) add(context.copyContentAction("评论", reply.message))
         if (allowPinAction && reply.canPin) {
             add(
                 WysActionMenuItem(
@@ -309,8 +311,8 @@ fun ReplyCard(
                 inlineContent = inlineContent,
                 style = MaterialTheme.typography.bodySmall.copy(lineHeight = TextUnit.Unspecified),
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.pointerInput(richText, navController, context) {
-                    detectTapGestures { offset ->
+                modifier = Modifier.pointerInput(reply.rpid, richText, navController, context) {
+                    detectTapGestures(onLongPress = { showActionMenu = true }) { offset ->
                         val pos = textLayoutResult.value?.getOffsetForPosition(offset) ?: -1
                         if (pos >= 0) {
                             richText.getStringAnnotations(tag = "URL", start = pos, end = pos).firstOrNull()?.let { annotation ->
@@ -522,7 +524,15 @@ fun ReplyCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(bottom = if (index != previewList.lastIndex) 4.dp else 0.dp)
+                            modifier = Modifier
+                                .combinedClickable(
+                                    onClick = onClick,
+                                    onLongClickLabel = "复制回复",
+                                    onLongClick = if (child.message.isNotBlank()) {
+                                        { context.copyContent("回复", child.message) }
+                                    } else null
+                                )
+                                .padding(bottom = if (index != previewList.lastIndex) 4.dp else 0.dp)
                         )
                     }
                 }

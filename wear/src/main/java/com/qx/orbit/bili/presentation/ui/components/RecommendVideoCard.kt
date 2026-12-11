@@ -55,13 +55,16 @@ fun RecommendVideoCard(
         transformation = transformation
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            // Append Bilibili image processing suffix for 16:9
-            val coverUrl = item.cover.biliImage(800, 450, quality = 88)
+            // Append Bilibili image processing suffix for 16:9 on wearable screen
+            val rawCover = if (item.cover.startsWith("http://")) item.cover.replaceFirst("http://", "https://") else item.cover
+            val coverUrl = if (rawCover.contains("@")) rawCover else "${rawCover}@320w_180h_1c.webp"
             
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(coverUrl)
-                    .crossfade(true)
+                    .crossfade(150)
+                    .diskCachePolicy(coil.request.CachePolicy.ENABLED)
+                    .memoryCachePolicy(coil.request.CachePolicy.ENABLED)
                     .build(),
                 contentDescription = item.title,
                 contentScale = ContentScale.Crop,
@@ -146,7 +149,7 @@ fun RecommendVideoCard(
                     Spacer(modifier = Modifier.width(4.dp))
                     if (item.view.isNotEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (item.type != "bangumi") {
+                            if (item.type != "bangumi" && item.type != "cinema") {
                                 Box {
                                     Icon(
                                         imageVector = Icons.Default.PlayArrow,

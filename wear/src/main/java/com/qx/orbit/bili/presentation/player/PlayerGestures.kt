@@ -11,10 +11,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import kotlin.math.abs
 
 internal data class PlayerGestureCallbacks(
@@ -36,13 +36,15 @@ internal data class PlayerGestureCallbacks(
 internal fun Modifier.playerGestures(callbacks: PlayerGestureCallbacks): Modifier {
     val latest by rememberUpdatedState(callbacks)
     val density = LocalDensity.current.density
+    val view = LocalView.current
     return pointerInput(density) {
         awaitEachGesture {
+            val parent = view.parent
             var seeking = false
             var holding = false
             suspend fun AwaitPointerEventScope.track(down: PointerInputChange, secondTap: Boolean): Boolean {
-                if (awaitPointerEvent(PointerEventPass.Final).changes.any { it.isConsumed }) return false
                 var gesture = PlayerDragGesture.None
+                val holdWait = PlayerHoldWaitState()
                 val pointers = PlayerPointerSequence(down.id.value)
                 var transforming = false
                 var transformPan = Offset.Zero
@@ -51,20 +53,17 @@ internal fun Modifier.playerGestures(callbacks: PlayerGestureCallbacks): Modifie
                 val deadline = down.uptimeMillis + viewConfiguration.longPressTimeoutMillis
                 while (true) {
                     val remaining = deadline - currentEvent.changes.maxOf { it.uptimeMillis }
-                    val waitingForHold = !secondTap && !holding && gesture == PlayerDragGesture.None
+                    val waitingForHold = holdWait.shouldWait(secondTap, holding, gesture)
                     val event = if (waitingForHold) {
                         if (remaining <= 0L) null else withTimeoutOrNull(remaining) { awaitPointerEvent() }
                     } else awaitPointerEvent()
                     if (event == null) {
-                        if (latest.canLongPress) {
+                        if (holdWait.timeout(latest.canLongPress) == HoldTimeoutAction.StartLongPress) {
                             holding = true
                             latest.onLongPress(true)
-                        } else {
-                            gesture = PlayerDragGesture.Cancel
                         }
                         continue
                     }
-                    if (event.changes.any { it.isConsumed }) return false
                     val pressedIds = event.changes.filter { it.pressed }.map { it.id.value }
                     pointers.update(pressedIds)
                     val pressed = pressedIds.size
@@ -89,8 +88,6 @@ internal fun Modifier.playerGestures(callbacks: PlayerGestureCallbacks): Modifie
                         if (latest.zoomEnabled && transforming) {
                             latest.onTransform(pan, zoom)
                             event.changes.forEach { it.consume() }
-                        } else if (awaitPointerEvent(PointerEventPass.Final).changes.any { it.isConsumed }) {
-                            return false
                         }
                         continue
                     }
@@ -99,8 +96,6 @@ internal fun Modifier.playerGestures(callbacks: PlayerGestureCallbacks): Modifie
                         if (latest.zoomEnabled && transforming) {
                             latest.onTransform(event.calculatePan(), 1f)
                             event.changes.forEach { it.consume() }
-                        } else if (awaitPointerEvent(PointerEventPass.Final).changes.any { it.isConsumed }) {
-                            return false
                         }
                         continue
                     }
@@ -115,8 +110,12 @@ internal fun Modifier.playerGestures(callbacks: PlayerGestureCallbacks): Modifie
                             latest.onSeekEnd(true)
                             seeking = false
                         }
-                        if (tap) pointer.consume()
-                        return tap
+                        val consumedByChild = pointer.isConsumed
+                        if (tap && !consumedByChild) {
+                            pointer.consume()
+                            return true
+                        }
+                        return false
                     }
                     if (holding && displacement.getDistance() > viewConfiguration.touchSlop) return false
                     if (gesture == PlayerDragGesture.None && !holding) {
@@ -127,7 +126,10 @@ internal fun Modifier.playerGestures(callbacks: PlayerGestureCallbacks): Modifie
                         )
                         if (gesture == PlayerDragGesture.Seek) {
                             seeking = true
+                            parent?.requestDisallowInterceptTouchEvent(true)
                             latest.onSeekStart()
+                        } else if (gesture == PlayerDragGesture.Pan || gesture == PlayerDragGesture.Zoom) {
+                            parent?.requestDisallowInterceptTouchEvent(true)
                         }
                     }
                     val delta = pointer.position - lastPosition
@@ -147,17 +149,14 @@ internal fun Modifier.playerGestures(callbacks: PlayerGestureCallbacks): Modifie
                         else -> if (holding) pointer.consume()
                     }
                     lastPosition = pointer.position
-                    if (!pointer.isConsumed && awaitPointerEvent(PointerEventPass.Final).changes.any { it.isConsumed }) {
-                        return false
-                    }
                 }
             }
             try {
-                val first = awaitFirstDown()
+                val first = awaitFirstDown(requireUnconsumed = false)
                 if (track(first, false)) {
-                    val firstUp = currentEvent.changes.first { it.id == first.id }
+                    val firstUp = currentEvent.changes.firstOrNull { it.id == first.id } ?: first
                     val second = withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) {
-                        awaitFirstDown()
+                        awaitFirstDown(requireUnconsumed = false)
                     }
                     if (second == null) {
                         latest.onTap()
@@ -173,7 +172,8 @@ internal fun Modifier.playerGestures(callbacks: PlayerGestureCallbacks): Modifie
                 }
             } finally {
                 if (seeking) latest.onSeekEnd(false)
-                latest.onLongPress(false)
+                if (holding) latest.onLongPress(false)
+                parent?.requestDisallowInterceptTouchEvent(false)
             }
         }
     }
