@@ -1,12 +1,12 @@
 {
-  "version_name": "0.6.0.12.8",
-  "version_code": 6001208,
-  "changelog": "# 0.6.0.12.8\n\n**修好评论区 BV 号进视频不能播；弹窗回到上游 0.6.0 原版；数据总览对齐设置页**\n\n## 评论区 BV 号\n\n- 修复：从评论里的 `BV` 号点进详情页后，点播放提示加载失败。\n  原因是详情页的播放入口用的是路由参数 `aid`，而评论跳转只有 BV 号、`aid` 是 0，\n  播放器拿着 0 去请求当然拿不到流。\n  现在播放入口、长按选清晰度、清晰度列表三处都改用详情接口返回的真实 `aid`。\n- 顺带覆盖同类入口：b23 短链、动态里的 BV 跳转也走同一条路径，一并修好。\n\n## 提示弹窗\n\n- 通用提示弹窗 `WysAlertDialog` 直接改回**上游 0.6.0 的源码**：\n  官方 `AlertDialog`（Expressive 圆角、自带滚动、官方确认/取消按钮），\n  不再铺自定义背景图、不再手写阴影。\n- 「支持开发」捐赠弹窗复用同一个组件，版式随之回到上游 0.6.0。\n- 公告与存储清理的正文改为通过 `content` 传入，组件签名与上游保持一致。\n\n## 创作中心\n\n- 「数据总览」每一行从 `Card` 换成设置页同款的 `Button`：\n  默认 `contentPadding`、默认圆角与高度，和「设置」里的条目宽高完全对齐，\n  不再一行胖一行瘦。\n\n## 发布信息\n\n- 版本 `0.6.0.12.8`，`versionCode` 6001208，可直接覆盖 0.6.0.12.7。\n- 签名不变，仍为 `233661ee…95ed4e`。",
-  "published_at": "2026-12-12T14:33:09Z",
+  "version_name": "0.6.0.12.9",
+  "version_code": 6001209,
+  "changelog": "# 0.6.0.12.9\n\n**评论可翻译；圆底加载条跟随主题；下载恢复波浪圆环**\n\n## 评论翻译\n\n- 别人的评论下面多了一个「翻译」小按钮，和点赞 / 回复同一行、同一套小字号样式，\n  不抢原文的位置。\n- 点击后调用 B 站官方的 `bilibili.main.community.reply.v1.Reply/TranslateReply`，\n  和 App 里「翻译」按钮是同一条链路：游客可用，不需要额外登录，也不用第三方翻译服务。\n- 译文以浅底小块显示在原文下方，原文保留不动；翻过之后按钮变成「收起译文 / 译文」，可以来回折。\n- 自己的评论、空评论不显示按钮；子评论会映射回父级主题类型再请求。\n\n## 加载动画\n\n- 圆底加载条的底座颜色改为跟随 Wear 主题的 `surfaceContainerHigh`。\n  之前用的是官方组件默认值，取的是手机版 M3 的浅紫配色，在深色表盘上就是一块发白的圆。\n- 圆底版本只保留在三处：**检查更新**、**存储空间**、**下拉刷新**。\n  文章详情、历史记录、稍后再看恢复成无底座的多边形加载器。\n\n## 下载更新\n\n- 下载弹窗恢复原来的**波浪圆环**（`CircularWavyProgressIndicator`），\n  带波形起伏、随进度收拢，底下有 24% 透明度的轨道环；不再用多边形变形指示器代替。\n\n## 发布信息\n\n- 版本 `0.6.0.12.9`，`versionCode` 6001209，可直接覆盖 0.6.0.12.8。\n- 签名不变，仍为 `233661ee…95ed4e`。",
+  "published_at": "2026-12-12T14:50:08Z",
   "abi": "universal",
-  "apk_url": "https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.6.0.12.8/Orbit-Next-0.6.0.12.8-full-universal-release.apk",
+  "apk_url": "https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.6.0.12.9/Orbit-Next-0.6.0.12.9-full-universal-release.apk",
   "apk_size": 46249472,
-  "sha256": "b07c0a582babe496984f314a6d4ea435eff3a596b3096219caa515f37b14f7b7",
+  "sha256": "1444061d965c988d72c8be532791fb44cca29fd0025f2d1aad10d0808d0347c7",
   "force": false,
   "mirrors": [],
   "gitee_url": ""
