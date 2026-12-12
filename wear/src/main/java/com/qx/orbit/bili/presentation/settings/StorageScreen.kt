@@ -122,8 +122,9 @@ fun SettingStorageScreen() {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         WearLoadingIndicator(
-                            size = 44.dp,
-                            color = MaterialTheme.colorScheme.primary
+                            size = 48.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                            contained = true
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(

@@ -123,7 +123,7 @@ fun UpdateScreen(
                             Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            WearLoadingIndicator(size = 40.dp, strokeWidth = 4.dp)
+                            WearLoadingIndicator(size = 48.dp, contained = true)
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 text = if (state.phase == UpdatePhase.CHECKING) "正在检查更新…" else "准备检查更新…",

@@ -107,7 +107,7 @@ fun ArticleDetailScreen(
         when (article) {
             null if errorMsg == null -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    WearLoadingIndicator(size = 40.dp)
+                    WearLoadingIndicator(size = 48.dp, contained = true)
                 }
             }
             null -> {

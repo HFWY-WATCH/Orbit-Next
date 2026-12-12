@@ -154,7 +154,7 @@ fun WatchLaterScreen(
                             .adaptiveTransformedHeight(this, transformationSpec),
                         contentAlignment = Alignment.Center
                     ) {
-                        WearLoadingIndicator(size = 32.dp)
+                        WearLoadingIndicator(size = 44.dp, contained = true)
                     }
                 }
             }

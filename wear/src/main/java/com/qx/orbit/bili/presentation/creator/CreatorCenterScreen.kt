@@ -169,11 +169,11 @@ fun CreatorCenterScreen(navController: NavHostController) {
                                 val stats = state.stats!!
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    OverviewCell("粉丝", stats.fans.total, stats.fans.delta)
-                                    OverviewCell("播放", stats.click.total, stats.click.delta)
-                                    OverviewCell("点赞", stats.like.total, stats.like.delta)
+                                    OverviewCell("粉丝", stats.fans.total, stats.fans.delta, Modifier.weight(1f))
+                                    OverviewCell("播放", stats.click.total, stats.click.delta, Modifier.weight(1f))
+                                    OverviewCell("点赞", stats.like.total, stats.like.delta, Modifier.weight(1f))
                                 }
                                 Spacer(Modifier.height(4.dp))
                                 Text(
@@ -235,12 +235,20 @@ fun CreatorCenterScreen(navController: NavHostController) {
 
 /** 总览卡里的一格：大号总数 + 小号名称 + 较昨日增量。 */
 @Composable
-private fun OverviewCell(label: String, total: Long?, delta: Long?) {
-    Column(horizontalAlignment = Alignment.Start) {
+private fun OverviewCell(
+    label: String,
+    total: Long?,
+    delta: Long?,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Text(
             text = formatCountLong(total ?: -1L),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1
         )
@@ -289,25 +297,26 @@ fun CreatorEntry(
             secondaryContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),
         transformation = transformation,
-        modifier = modifier
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = MaterialTheme.colorScheme.primary
-        )
-        Spacer(Modifier.width(8.dp))
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center
-        ) {
+        modifier = modifier,
+        // 图标 / 标题 / 副标题各走官方插槽，字号、行高、内边距都由 Button 自己算，
+        // 和设置页、菜单排序页的条目保持同一套规格。
+        icon = {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        label = {
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+        },
+        secondaryLabel = {
             Text(
                 text = description,
                 style = MaterialTheme.typography.labelSmall,
@@ -316,11 +325,5 @@ fun CreatorEntry(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            modifier = Modifier.size(12.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    )
 }

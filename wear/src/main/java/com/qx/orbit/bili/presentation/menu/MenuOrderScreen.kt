@@ -1,12 +1,8 @@
 package com.qx.orbit.bili.presentation.menu
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.runtime.Composable
@@ -61,18 +56,16 @@ import kotlin.math.abs
  * 交互：**长按**某个条目把它「拎起来」，上下拖动换位置；松手落盘。
  * 拖到列表上下边缘时列表自动滚动，从第一项拖到最后一项不用松手重来。
  *
- * 版式按 Wear Compose M3 的规范来，不再自造条目：
+ * 版式按 Wear Compose M3 的规范来：
  *  - `ScreenScaffold` 负责时间栏与圆屏安全边距；
  *  - 标题用 `ListHeader`；
  *  - 每个条目就是标准 `Button`，图标走 `icon` 槽，标题走 `label` 槽，
- *    「第 N 位 · 长按拖动」走 `secondaryLabel` 槽 —— 不手写 Row、不写死高度，
- *    字号、内边距、圆角全交给组件自己算，跟设置页、创作中心的条目是同一套规格；
- *  - 被拎起的条目像按下的按钮：抬到上层、投影、放大 4%、换 primaryContainer；
- *  - 重排时其余条目用弹簧滑到新位置，松手后也有回弹，不再瞬移。
+ *    「第 N 位 · 长按拖动」走 `secondaryLabel` 槽，字号 / 内边距 / 圆角全交给组件自己算。
  *
- * 用普通 LazyColumn 而不是 TransformingLazyColumn：
- * 滚动缩放会把正在拖的条目一起缩小、命中区跟着变，拖动位移会漂。
- * 排序页要的是精确行高，普通列表更稳；圆屏留白由 contentPadding 统一给。
+ * 这里**不用** `TransformingLazyColumn`：它的边角条目会随滚动压扁成矩形，
+ * 拖动时行高和命中区也跟着变，换位阈值会漂，观感很怪。
+ * 排序页要的是稳定行高 + 稳定圆角，所以用普通 `LazyColumn`，
+ * 位移交给 `Modifier.animateItem()` 做弹簧补间，条目始终保持胶囊形状。
  */
 @Composable
 fun MenuOrderScreen() {
@@ -89,8 +82,9 @@ fun MenuOrderScreen() {
     var dragOffset by remember { mutableFloatStateOf(0f) }
     var autoScrollDir by remember { mutableIntStateOf(0) }
 
-    val shape = remember { RoundedCornerShape(26.dp) }
+    val buttonShape = ButtonDefaults.shape
     val edgePx = with(density) { 30.dp.toPx() }
+    val liftPx = with(density) { 6.dp.toPx() }
 
     /** 松手时把残余位移弹簧归零，条目不会「啪」地弹回原位。 */
     val settle = remember { Animatable(0f) }
@@ -98,8 +92,7 @@ fun MenuOrderScreen() {
     /**
      * 行距（行高 + 间隙）。
      *
-     * 以前写死 52dp + 2dp，一旦 Button 因为 secondaryLabel 变高，换位阈值就错位，
-     * 拖动会「一格一格跳」。现在直接从布局里量**正在拖的这一项**和它邻居的 offset 差：
+     * 直接从布局里量**正在拖的这一项**和它邻居的 offset 差：
      * 列表头、重置按钮高度都不一样，不能拿第一对可见项来算。
      * 量不到（比如拖到最后一项且只露出它自己）才退回 66dp。
      */
@@ -221,26 +214,18 @@ fun MenuOrderScreen() {
 
             itemsIndexed(order, key = { _, entry -> entry.key }) { index, entry ->
                 val dragging = draggingKey == entry.key
-
-                // 让位动画：重排后其它条目从「旧位置的偏移」弹到 0。
-                val place by animateDpAsState(
-                    targetValue = 0.dp,
-                    animationSpec = spring(
-                        dampingRatio = 0.72f,
-                        stiffness = Spring.StiffnessMediumLow
-                    ),
-                    label = "menuPlace"
-                )
-                val scale by animateFloatAsState(
-                    targetValue = if (dragging) 1.04f else 1f,
-                    animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
-                    label = "menuScale"
-                )
-                val elevation by animateDpAsState(
-                    targetValue = if (dragging) 8.dp else 0.dp,
-                    animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
-                    label = "menuElevation"
-                )
+                // 换位时其余条目弹簧滑到新位置；拖着的那个靠 translationY 跟手，
+                // 不能再叠一层 placement 动画，否则会和手指位移打架。
+                val placement = if (dragging) {
+                    Modifier
+                } else {
+                    Modifier.animateItem(
+                        placementSpec = spring(
+                            dampingRatio = 0.8f,
+                            stiffness = Spring.StiffnessMediumLow
+                        )
+                    )
+                }
 
                 Button(
                     onClick = { },
@@ -263,13 +248,15 @@ fun MenuOrderScreen() {
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .then(placement)
                         .then(if (dragging) Modifier.zIndex(1f) else Modifier)
                         .graphicsLayer {
-                            translationY = if (dragging) dragOffset + settle.value else place.toPx()
-                            scaleX = scale
-                            scaleY = scale
-                            shadowElevation = elevation.toPx()
-                            this.shape = shape
+                            // 拖动中跟手，松手后由 settle 把残余位移弹回 0
+                            translationY = if (dragging) dragOffset else settle.value
+                            // 用 Button 自己的胶囊形状投影，不再临时塞一个矩形 shape，
+                            // 否则抬起来的一瞬间会看到一块长方形阴影。
+                            shape = buttonShape
+                            shadowElevation = if (dragging) liftPx else 0f
                             clip = false
                         }
                         .pointerInput(entry.key) {
@@ -299,17 +286,18 @@ fun MenuOrderScreen() {
                                 },
                                 onDragEnd = {
                                     val residual = dragOffset
-                                    draggingKey = null
-                                    dragOffset = 0f
                                     autoScrollDir = 0
                                     MenuOrder.save(order)
+                                    // 先 snap 到残余位移再放开拖动态，视觉上不会闪一下
                                     scope.launch {
                                         settle.snapTo(residual)
+                                        draggingKey = null
+                                        dragOffset = 0f
                                         settle.animateTo(
                                             0f,
                                             spring(
-                                                dampingRatio = 0.62f,
-                                                stiffness = Spring.StiffnessMedium
+                                                dampingRatio = 0.7f,
+                                                stiffness = Spring.StiffnessMediumLow
                                             )
                                         )
                                     }
