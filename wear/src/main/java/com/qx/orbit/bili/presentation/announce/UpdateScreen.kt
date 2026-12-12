@@ -18,6 +18,8 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -354,6 +356,7 @@ fun UpdateScreen(
  *
  * 安装按钮只在 [UpdatePhase.READY] 时出现，下载中和暂停时都只有暂停/继续。
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DownloadDialog(
     state: UpdateUiState,
@@ -407,9 +410,9 @@ private fun DownloadDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // 波浪进度环：不是空心细圆环，而是带波形起伏、随进度逐渐收拢的实心带
-                WearLoadingIndicator(
+                CircularWavyProgressIndicator(
                     progress = { animatedProgress },
-                    size = 56.dp,
+                    modifier = Modifier.size(56.dp),
                     color = scheme.primary,
                     trackColor = scheme.primary.copy(alpha = 0.24f)
                 )

@@ -1106,8 +1106,10 @@ fun RecommendScreen(
                             }
                     ) {
                         WearLoadingIndicator(
-                            size = 36.dp,
-                            color = MaterialTheme.colorScheme.primary
+                            size = 40.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                            // 下拉刷新是整块等待态，用圆底版本；底座颜色跟随 Wear 主题
+                            contained = true
                         )
                     }
                 }

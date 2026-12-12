@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,6 +68,7 @@ import coil.request.ImageRequest
 import com.qx.orbit.bili.R
 import com.qx.orbit.bili.data.api.BilibiliIDConverter
 import com.qx.orbit.bili.data.api.ReplyApi
+import com.qx.orbit.bili.data.api.ReplyTranslateApi
 import com.qx.orbit.bili.data.api.UserInfoApi
 import com.qx.orbit.bili.data.model.Reply
 import com.qx.orbit.bili.data.remote.CookieManager
@@ -134,6 +136,11 @@ fun ReplyCard(
 
     val currentMid = remember { CookieManager.getInfoFromCookie("DedeUserID").toLongOrNull() ?: 0 }
     val isOwnComment = reply.sender?.mid != null && reply.sender.mid == currentMid
+
+    // 译文状态按评论缓存：滚动出屏幕再回来不用重新请求
+    var translatedText by remember(reply.rpid) { mutableStateOf<String?>(null) }
+    var showTranslation by remember(reply.rpid) { mutableStateOf(true) }
+    var translating by remember(reply.rpid) { mutableStateOf(false) }
 
     val deleteComment = {
         coroutineScope.launch {
@@ -360,6 +367,23 @@ fun ReplyCard(
                     }
                 }
             )
+            // 译文单独一块浅底，原文保留不动；可以点「收起译文」折叠
+            val translation = translatedText
+            if (translation != null && showTranslation) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = translation,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            MaterialTheme.colorScheme.surfaceContainerHigh,
+                            RoundedCornerShape(6.dp)
+                        )
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                )
+            }
             if (reply.pictureList.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
@@ -446,6 +470,66 @@ fun ReplyCard(
                         color = if (reply.liked) activeColor else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.sp
                     )
+                }
+                if (!isOwnComment && reply.oid > 0L && reply.message.isNotBlank()) {
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clickable(enabled = !translating) {
+                                if (translatedText != null) {
+                                    showTranslation = !showTranslation
+                                } else {
+                                    translating = true
+                                    coroutineScope.launch {
+                                        // 子评论的类型常量（0/11）不是翻译接口认的主题类型，映射回父级
+                                        val translateType = when (replyType) {
+                                            ReplyApi.REPLY_TYPE_VIDEO_CHILD -> ReplyApi.REPLY_TYPE_VIDEO
+                                            ReplyApi.REPLY_TYPE_DYNAMIC_CHILD -> ReplyApi.REPLY_TYPE_DYNAMIC
+                                            else -> replyType
+                                        }
+                                        val text = ReplyTranslateApi.translate(
+                                            type = translateType,
+                                            oid = reply.oid,
+                                            rpid = reply.rpid
+                                        )
+                                        translating = false
+                                        if (text.isNullOrBlank()) {
+                                            RoundToast.show(context, "这条评论暂时无法翻译")
+                                        } else {
+                                            translatedText = text
+                                            showTranslation = true
+                                        }
+                                    }
+                                }
+                            }
+                            .padding(4.dp)
+                    ) {
+                        if (translating) {
+                            WearLoadingIndicator(
+                                size = 12.dp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.Translate,
+                                contentDescription = "翻译",
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = when {
+                                translating -> "翻译中"
+                                translatedText != null -> if (showTranslation) "收起译文" else "译文"
+                                else -> "翻译"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 10.sp
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 // Reply Button
