@@ -1,0 +1,16 @@
+{
+  "version_name": "0.6.0.12.6",
+  "version_code": 6001206,
+  "changelog": "# 0.6.0.12.6\n\n**菜单排序改用 TransformingLazyColumn，按 Wear Compose M3 官方规范对齐**\n\n## 调整\n\n- **菜单排序页换成 `TransformingLazyColumn`**：顶部标题、底部说明随滚动缩放，\n  和设置页、关于页的观感统一。每一项都显式声明 `transformedHeight` +\n  `SurfaceTransformation`，缩放的只有条目本身，列表容器不参与 ——\n  长按拖动时 `layoutInfo` 里的行高依然稳定，换位阈值不会漂。\n- 挂载了官方 `wear-compose-m3` 技能（Google LLC，Apache-2.0），\n  按它的组件清单逐条核对了本项目：`AppScaffold`/`ScreenScaffold` 层级、\n  `EdgeButton` 位置、主题取色、`*Defaults` 使用、环境模式等都符合要求。\n\n## 说明\n\n- 弹窗、加载动画、下载来源、过渡动画均沿用 0.6.0.12.5，没有回退。\n- 版本号 `0.6.0.12.6`，`versionCode` 6001206，可直接覆盖 0.6.0.12.5。签名不变。",
+  "published_at": "2026-12-12T11:46:51Z",
+  "abi": "universal",
+  "apk_url": "https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.6.0.12.6/Orbit-Next-0.6.0.12.6-full-universal-release.apk",
+  "gitee_url": "https://gitee.com/hefengwanye/orbit-next/releases/download/v0.6.0.12.6/Orbit-Next-0.6.0.12.6-full-universal-release.apk",
+  "apk_size": 46233084,
+  "sha256": "8cee5bf8eec7235d5428f87b2ab3ba535916976372da575d5908811cb50c6c1e",
+  "force": false,
+  "mirrors": [
+    "https://gh.acmsz.top/https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.6.0.12.6/Orbit-Next-0.6.0.12.6-full-universal-release.apk",
+    "https://github.xxlab.tech/https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.6.0.12.6/Orbit-Next-0.6.0.12.6-full-universal-release.apk"
+  ]
+}
