@@ -144,9 +144,19 @@ fun AnnouncementDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     )
                 }
+                // 正文按行分段，段间留一点空；整段交给弹窗自带的滚动区，长公告也能读全
+                paragraphs.forEachIndexed { index, line ->
+                    if (index > 0) Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = line,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
-        },
-        paragraphs = paragraphs
+        }
     )
 }
 

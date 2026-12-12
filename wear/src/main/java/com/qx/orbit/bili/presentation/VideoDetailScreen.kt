@@ -902,7 +902,8 @@ fun VideoDetailScreen(
                                 }
                                 val playerData = PlayerData(
                                     title = info.title,
-                                    aid = aid,
+                                    // 评论区 BV 号进来时路由 aid 是 0，这里必须用详情里的真实 aid
+                                    aid = info.aid.takeIf { it > 0L } ?: aid,
                                     cid = cidToPlay,
                                     cids = info.cids,
                                     aids = info.aids,
@@ -1225,7 +1226,7 @@ fun VideoDetailScreen(
                                     }
                                     val playerData = PlayerData(
                                         title = info.title,
-                                        aid = aid,
+                                        aid = info.aid.takeIf { it > 0L } ?: aid,
                                         cid = cidToPlay,
                                         cids = info.cids,
                                     aids = info.aids,
@@ -1248,7 +1249,7 @@ fun VideoDetailScreen(
                                     viewModel.viewModelScope.launch {
                                         val info = videoInfo
                                         if (info != null) {
-                                            val pd = PlayerApi.getVideoDash(PlayerData(aid = aid, cid = info.cids.firstOrNull() ?: 0L, qn = 112))
+                                            val pd = PlayerApi.getVideoDash(PlayerData(aid = info.aid.takeIf { it > 0L } ?: aid, cid = info.cids.firstOrNull() ?: 0L, qn = 112))
                                             val names = pd.qnStrList
                                             val vals = pd.qnValueList
                                             if (names != null && vals != null && names.size == vals.size) {

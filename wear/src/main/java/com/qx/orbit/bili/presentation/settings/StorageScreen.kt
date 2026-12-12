@@ -285,9 +285,15 @@ fun SettingStorageScreen() {
         WysAlertDialog(
             show = true,
             title = "清理${bucketToClear.title}",
-            paragraphs = listOf(
-                "将删除 ${StorageManager.formatSize(bucketToClear.size)} 的文件，此操作不可撤销。"
-            ),
+            content = {
+                Text(
+                    text = "将删除 ${StorageManager.formatSize(bucketToClear.size)} 的文件，此操作不可撤销。",
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
             onDismissRequest = { pendingClear = null },
             onConfirm = {
                 val target = bucketToClear
@@ -309,9 +315,15 @@ fun SettingStorageScreen() {
         WysAlertDialog(
             show = true,
             title = "清理全部缓存",
-            paragraphs = listOf(
-                "图片、临时文件、安装包残留会一并清除，已下载的视频不受影响。"
-            ),
+            content = {
+                Text(
+                    text = "图片、临时文件、安装包残留会一并清除，已下载的视频不受影响。",
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
             onDismissRequest = { confirmClearAll = false },
             onConfirm = {
                 confirmClearAll = false

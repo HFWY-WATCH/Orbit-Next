@@ -3,7 +3,6 @@ package com.qx.orbit.bili.presentation.creator
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
@@ -27,8 +26,6 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.Card
-import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
@@ -181,15 +178,17 @@ private fun StatRow(
     modifier: Modifier = Modifier,
     transformation: SurfaceTransformation? = null
 ) {
-    Card(
+    // 和设置页 SettingEntry 用同一个 Button 规格：默认 contentPadding + 默认形状，
+    // 条目高度、左右留白、圆角都一致，不再出现「设置页胖、数据页瘦」。
+    Button(
         onClick = { },
         modifier = modifier,
         transformation = transformation,
-        colors = CardDefaults.cardColors(
+        colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            secondaryContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
