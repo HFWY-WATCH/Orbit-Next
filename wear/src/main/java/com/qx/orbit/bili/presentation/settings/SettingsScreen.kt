@@ -130,7 +130,13 @@ fun SettingsScreen(navController: NavController) {
                         .adaptiveTransformedHeight(this, transformationSpec),
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
                 ) {
-                    Text(text = "设置", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "设置",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -280,7 +286,13 @@ fun SettingPreferenceScreen(navController: NavController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "偏好设置", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "偏好设置",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -466,7 +478,13 @@ fun SettingApsisPlayerScreen(navController: NavController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "Apsis Player 设置", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "Apsis Player 设置",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
             // 应用图标和名称
@@ -660,7 +678,13 @@ fun SettingApsisPlayerScreen(navController: NavController) {
                             item { Spacer(modifier = Modifier.height(16.dp)) }
                             item {
                                 ListHeader {
-                                    Text(text = "旋转方向", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        text = "旋转方向",
+                                        color = MaterialTheme.colorScheme.primary,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        textAlign = TextAlign.Center
+                                    )
                                 }
                             }
                             itemsIndexed(rotateSteps) { _, (label, value) ->
@@ -866,7 +890,13 @@ fun SettingUIScreen(navController: NavController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "界面设置", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "界面设置",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -1076,7 +1106,13 @@ fun SettingLoginStatusScreen(navController: NavController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "登录状态管理", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "登录状态管理",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -1220,7 +1256,13 @@ fun SettingVideoRenderScreen(navController: NavController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "视频渲染", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "视频渲染",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -1334,7 +1376,13 @@ fun SettingDanmakuEngineScreen(navController: NavController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "弹幕引擎", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "弹幕引擎",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -1412,7 +1460,13 @@ fun SettingPlayerEngineScreen(navController: NavController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "播放引擎", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "播放引擎",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -1564,7 +1618,13 @@ fun SettingCacheLocationScreen(navController: NavController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "视频缓存位置", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "视频缓存位置",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -1728,7 +1788,13 @@ fun SettingPlayerChooseScreen(navController: NavController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "默认播放器", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "默认播放器",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -1905,7 +1971,13 @@ fun SettingVideoQualityScreen(navController: NavController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "视频清晰度", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "视频清晰度",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -2043,7 +2115,13 @@ fun SettingNetworkQualityScreen(navController: NavController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "按网络设置画质", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "按网络设置画质",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 

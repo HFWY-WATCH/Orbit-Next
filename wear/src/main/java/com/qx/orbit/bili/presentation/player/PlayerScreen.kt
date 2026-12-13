@@ -1292,9 +1292,11 @@ fun PlayerScreen(
                     zoomEnabled = SharedPreferencesUtil.getBoolean("player_scale", true),
                     oneFingerZoomEnabled = SharedPreferencesUtil.getBoolean("player_one_finger_zoom", false),
                     canPan = scale > 1.05f && !showControls,
-                    canSeek = isPrepared && !isLive && totalDuration > 0L && scale <= 1.05f,
+                    // 放大后仍要能拖进度：横向拖动优先 seek，纵向才平移画面
+                    canSeek = isPrepared && !isLive && totalDuration > 0L,
+                    // 长按快进与缩放互不影响
                     canLongPress = foregroundVideo && isPrepared && isPlaying && !showControls && !isLive &&
-                        scale <= 1.05f && SharedPreferencesUtil.getBoolean("player_longclick", true),
+                        SharedPreferencesUtil.getBoolean("player_longclick", true),
                     onTap = {
                         if (showControls) showControls = false else interactionCounter++
                     },

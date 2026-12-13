@@ -47,6 +47,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
@@ -1990,36 +1992,88 @@ fun VideoInfoPage(
                             }
                         }
                         
-                        Text(
-                            text = fullDesc,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp
-                            ),
-                            maxLines = if (isDescExpanded) Int.MAX_VALUE else 1,
-                            overflow = TextOverflow.Ellipsis,
+                        // 简介区：标题 + 明确的展开/收起，正文默认折两行。
+                        // 不再靠「点正文」当唯一入口，页面上能一眼看出这里可以展开。
+                        var descOverflow by remember(videoInfo.description, tags) { mutableStateOf(false) }
+
+                        Column(
                             modifier = Modifier
                                 .adaptiveTransformedHeight(this, transformationSpec)
                                 .graphicsLayer { if (isRound) { with(transformationSpec) { applyContainerTransformation(scrollProgress) } } }
                                 .fillMaxWidth()
-                                .combinedClickable(
-                                    onClick = { isDescExpanded = !isDescExpanded },
-                                    onLongClick = {
-                                        // 长按复制：正文 + 标签，标签原本是拼在简介尾巴上的
-                                        val copyText = buildString {
-                                            append(videoInfo.description)
-                                            if (tags.isNotEmpty()) {
-                                                if (videoInfo.description.isNotEmpty()) append("\n")
-                                                append(tags.split("/").joinToString(" ") { "#${it.trim()}" })
-                                            }
-                                        }
-                                        clipboardManager.setText(AnnotatedString(copyText.trim()))
-                                        RoundToast.show(context, "简介已复制")
-                                    }
-                                )
                                 .staggeredEntrance(4, enabled = entranceActive)
-                        )
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "简介",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.weight(1f))
+                                if (descOverflow || isDescExpanded) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable { isDescExpanded = !isDescExpanded }
+                                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = if (isDescExpanded) "收起" else "展开",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Icon(
+                                            imageVector = if (isDescExpanded) {
+                                                Icons.Filled.KeyboardArrowUp
+                                            } else {
+                                                Icons.Filled.KeyboardArrowDown
+                                            },
+                                            contentDescription = null,
+                                            modifier = Modifier.size(14.dp),
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(2.dp))
+
+                            Text(
+                                text = fullDesc,
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                                    fontSize = 12.sp,
+                                    lineHeight = 17.sp
+                                ),
+                                maxLines = if (isDescExpanded) Int.MAX_VALUE else 2,
+                                overflow = TextOverflow.Ellipsis,
+                                onTextLayout = {
+                                    if (!isDescExpanded) descOverflow = it.hasVisualOverflow
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .combinedClickable(
+                                        onClick = { isDescExpanded = !isDescExpanded },
+                                        onLongClick = {
+                                            // 长按复制：正文 + 标签，标签原本是拼在简介尾巴上的
+                                            val copyText = buildString {
+                                                append(videoInfo.description)
+                                                if (tags.isNotEmpty()) {
+                                                    if (videoInfo.description.isNotEmpty()) append("\n")
+                                                    append(tags.split("/").joinToString(" ") { "#${it.trim()}" })
+                                                }
+                                            }
+                                            clipboardManager.setText(AnnotatedString(copyText.trim()))
+                                            RoundToast.show(context, "简介已复制")
+                                        }
+                                    )
+                            )
+                        }
                     }
                 }
                 item { Spacer(modifier = Modifier.height(4.dp)) }

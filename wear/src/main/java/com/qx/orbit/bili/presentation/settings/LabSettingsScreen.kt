@@ -37,6 +37,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
@@ -90,8 +92,7 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
     // 背景遮罩强度：改了立刻生效，主界面那层 OrbitBackground 会跟着重组
     var maskValue by remember { mutableFloatStateOf(AppConfig.backgroundMaskStrength) }
 
-    // 翻译来源 / 目标语言的选择弹窗
-    var showTranslateProviderDialog by remember { mutableStateOf(false) }
+    // 译文目标语言的选择弹窗
     var showTranslateLangDialog by remember { mutableStateOf(false) }
 
     // 自定义背景：选图前先确认相册权限。Android 13 起是 READ_MEDIA_IMAGES，
@@ -127,7 +128,13 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "实验室", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "实验室",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -164,20 +171,6 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                     description = "长按拖动，调整菜单顺序",
                     iconRes = R.drawable.ic_setting_menu,
                     onClick = { navController.navigate("settings_menu_order") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .adaptiveTransformedHeight(this, transformationSpec),
-                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
-                )
-            }
-
-            // 翻译来源：评论区的「翻译」按钮走哪家服务
-            item {
-                SettingEntry(
-                    title = "翻译来源",
-                    description = "评论翻译 · ${AppConfig.translateProviderLabel()}",
-                    iconRes = R.drawable.ic_setting_reply,
-                    onClick = { showTranslateProviderDialog = true },
                     modifier = Modifier
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec),
@@ -466,48 +459,6 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
 
             item { Spacer(modifier = Modifier.height(16.dp)) }
         }
-
-        // 翻译来源：微软翻译（自动检测语言）/ B 站官方接口
-        AlertDialog(
-            visible = showTranslateProviderDialog,
-            onDismissRequest = { showTranslateProviderDialog = false },
-            title = { Text("翻译来源") },
-            text = {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    TranslateChoice(
-                        title = "微软翻译",
-                        description = "自动检测语言，任意语种互译",
-                        selected = AppConfig.translateProvider == AppConfig.TRANSLATE_PROVIDER_MICROSOFT,
-                        onClick = {
-                            AppConfig.saveTranslateProvider(context, AppConfig.TRANSLATE_PROVIDER_MICROSOFT)
-                            showTranslateProviderDialog = false
-                            RoundToast.show(context, "翻译来源已切换为微软翻译")
-                        }
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    TranslateChoice(
-                        title = "B 站官方",
-                        description = "App 同款接口，仅跨语言时返回",
-                        selected = AppConfig.translateProvider == AppConfig.TRANSLATE_PROVIDER_BILI,
-                        onClick = {
-                            AppConfig.saveTranslateProvider(context, AppConfig.TRANSLATE_PROVIDER_BILI)
-                            showTranslateProviderDialog = false
-                            RoundToast.show(context, "翻译来源已切换为 B 站官方")
-                        }
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = { showTranslateProviderDialog = false },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    label = { Text("关闭") }
-                )
-            }
-        )
 
         // 译文目标语言
         AlertDialog(

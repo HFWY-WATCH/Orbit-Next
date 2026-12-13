@@ -107,7 +107,13 @@ fun SettingStorageScreen() {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Text(text = "存储空间", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "存储空间",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 

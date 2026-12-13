@@ -69,7 +69,6 @@ import com.qx.orbit.bili.R
 import com.qx.orbit.bili.data.api.BilibiliIDConverter
 import com.qx.orbit.bili.data.api.ReplyApi
 import com.qx.orbit.bili.data.api.MicrosoftTranslateApi
-import com.qx.orbit.bili.data.api.ReplyTranslateApi
 import com.qx.orbit.bili.util.AppConfig
 import com.qx.orbit.bili.data.api.UserInfoApi
 import com.qx.orbit.bili.data.model.Reply
@@ -473,11 +472,8 @@ fun ReplyCard(
                         fontSize = 10.sp
                     )
                 }
-                // 微软翻译只需要原文，不依赖 oid；官方接口必须拿到主题 id
-                val usingMicrosoft = AppConfig.translateProvider == AppConfig.TRANSLATE_PROVIDER_MICROSOFT
-                val canTranslate = !isOwnComment && reply.message.isNotBlank() &&
-                    (usingMicrosoft || reply.oid > 0L)
-                if (canTranslate) {
+                // 翻译只走微软：只需要原文，不依赖评论所在主题的 oid
+                if (!isOwnComment && reply.message.isNotBlank()) {
                     Spacer(modifier = Modifier.width(4.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -488,37 +484,15 @@ fun ReplyCard(
                                 } else {
                                     translating = true
                                     coroutineScope.launch {
-                                        // 子评论的类型常量（0/11）不是翻译接口认的主题类型，映射回父级
-                                        val translateType = when (replyType) {
-                                            ReplyApi.REPLY_TYPE_VIDEO_CHILD -> ReplyApi.REPLY_TYPE_VIDEO
-                                            ReplyApi.REPLY_TYPE_DYNAMIC_CHILD -> ReplyApi.REPLY_TYPE_DYNAMIC
-                                            else -> replyType
-                                        }
+                                        // 微软侧自动检测源语言，中文评论也能翻成英/日等目标语言
                                         val target = AppConfig.translateLanguage()
-                                        val text = if (usingMicrosoft) {
-                                            // 微软侧自动检测源语言，中文评论也能翻成英/日等目标语言
-                                            MicrosoftTranslateApi.translate(
-                                                text = reply.message,
-                                                to = target.msCode
-                                            )
-                                        } else {
-                                            ReplyTranslateApi.translate(
-                                                type = translateType,
-                                                oid = reply.oid,
-                                                rpid = reply.rpid,
-                                                language = target.biliCode
-                                            )
-                                        }
+                                        val text = MicrosoftTranslateApi.translate(
+                                            text = reply.message,
+                                            to = target.msCode
+                                        )
                                         translating = false
                                         if (text.isNullOrBlank()) {
-                                            RoundToast.show(
-                                                context,
-                                                if (usingMicrosoft) {
-                                                    "翻译失败，请检查网络后重试"
-                                                } else {
-                                                    "官方接口没有返回译文，可在实验室换成微软翻译"
-                                                }
-                                            )
+                                            RoundToast.show(context, "翻译失败，请检查网络后重试")
                                         } else {
                                             translatedText = text
                                             showTranslation = true

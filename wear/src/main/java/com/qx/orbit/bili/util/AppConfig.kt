@@ -26,7 +26,6 @@ object AppConfig {
     private const val KEY_PLAYER_KEY_COUNT = "player_key_count"
     private const val KEY_CUSTOM_BG = "custom_bg_path"
     private const val KEY_BG_MASK = "bg_mask_strength"
-    private const val KEY_TRANSLATE_PROVIDER = "translate_provider"
     private const val KEY_TRANSLATE_LANG = "translate_target_lang"
 
     /** 当前代码对应的上游 Orbit 版本（PianoEthan/Orbit） */
@@ -59,10 +58,6 @@ object AppConfig {
     var easterEggEnabled by mutableStateOf(true)
     /** 彩蛋是否正在生效（供 Compose 观察，由 refreshEasterEgg 刷新） */
     var easterEggActive by mutableStateOf(false)
-        private set
-
-    /** 评论翻译来源，见 [TRANSLATE_PROVIDER_BILI] / [TRANSLATE_PROVIDER_MICROSOFT] */
-    var translateProvider by mutableIntStateOf(DEFAULT_TRANSLATE_PROVIDER)
         private set
 
     /** 译文目标语言（存 [TranslateLanguage.msCode]） */
@@ -163,17 +158,6 @@ object AppConfig {
     // 评论翻译
     // ------------------------------------------------------------------
 
-    /** 翻译来源：B 站官方 gRPC 接口 */
-    const val TRANSLATE_PROVIDER_BILI = 0
-    /** 翻译来源：微软翻译（Bing 网页版同一条链路，自动检测源语言） */
-    const val TRANSLATE_PROVIDER_MICROSOFT = 1
-
-    /**
-     * 默认走微软：官方接口只对「外文 → 中文」这类跨语言组合返回译文，
-     * 中文评论翻中文一律是空结果，且部分网络下 gRPC 会被拦。
-     */
-    const val DEFAULT_TRANSLATE_PROVIDER = TRANSLATE_PROVIDER_MICROSOFT
-
     /**
      * 一条目标语言。两套代码各记一份：
      *  - [biliCode] 给 B 站 gRPC 的 `x-bili-locale-bin`；
@@ -240,9 +224,6 @@ object AppConfig {
             .takeIf { it.isNotBlank() && java.io.File(it).exists() }
             .orEmpty()
         backgroundMaskStrength = prefs.getFloat(KEY_BG_MASK, DEFAULT_BG_MASK).coerceIn(0f, 1f)
-        translateProvider = prefs.getInt(KEY_TRANSLATE_PROVIDER, DEFAULT_TRANSLATE_PROVIDER)
-            .takeIf { it == TRANSLATE_PROVIDER_BILI || it == TRANSLATE_PROVIDER_MICROSOFT }
-            ?: DEFAULT_TRANSLATE_PROVIDER
         translateTargetLang = prefs.getString(KEY_TRANSLATE_LANG, DEFAULT_TRANSLATE_LANG)
             .takeIf { code -> TRANSLATE_LANGUAGES.any { it.msCode == code } }
             ?: DEFAULT_TRANSLATE_LANG
@@ -355,26 +336,6 @@ object AppConfig {
     fun translateLanguage(): TranslateLanguage =
         TRANSLATE_LANGUAGES.firstOrNull { it.msCode == translateTargetLang }
             ?: TRANSLATE_LANGUAGES.first()
-
-    /** 翻译来源的展示名。 */
-    fun translateProviderLabel(): String = when (translateProvider) {
-        TRANSLATE_PROVIDER_BILI -> "B 站官方"
-        else -> "微软翻译"
-    }
-
-    /** 保存翻译来源。 */
-    fun saveTranslateProvider(context: Context, provider: Int) {
-        val value = if (provider == TRANSLATE_PROVIDER_BILI) {
-            TRANSLATE_PROVIDER_BILI
-        } else {
-            TRANSLATE_PROVIDER_MICROSOFT
-        }
-        translateProvider = value
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().apply {
-            putInt(KEY_TRANSLATE_PROVIDER, value)
-            apply()
-        }
-    }
 
     /** 保存译文目标语言（传 [TranslateLanguage.msCode]）。 */
     fun saveTranslateTargetLang(context: Context, msCode: String) {
