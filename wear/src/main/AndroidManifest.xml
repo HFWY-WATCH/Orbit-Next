@@ -65,6 +65,15 @@
             </intent-filter>
         </activity>
 
+        <!-- 崩溃报告页：独立进程，主进程崩了它也能画出来 -->
+        <activity
+            android:name=".presentation.crash.CrashActivity"
+            android:exported="false"
+            android:process=":crash"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
         <service
             android:name=".service.PlayerForegroundService"
             android:exported="false"

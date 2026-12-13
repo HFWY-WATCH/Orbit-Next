@@ -437,6 +437,33 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                 )
             }
 
+            // 测试崩溃报告：手动抛一个异常，验证崩溃页能否正常拉起
+            item {
+                Button(
+                    onClick = {
+                        throw RuntimeException("测试崩溃报告：由实验室手动触发，用于验证崩溃页")
+                    },
+                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .adaptiveTransformedHeight(this, transformationSpec),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        secondaryContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    label = { Text("测试崩溃报告") },
+                    secondaryLabel = {
+                        Text(
+                            text = "立即触发一次崩溃，检查崩溃页",
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                )
+            }
+
             item { Spacer(modifier = Modifier.height(16.dp)) }
         }
 

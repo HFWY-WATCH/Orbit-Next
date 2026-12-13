@@ -1,7 +1,10 @@
 package com.qx.orbit.bili
 
+import android.app.ActivityManager
 import android.app.Application
+import android.content.Context
 import android.os.Build
+import android.os.Process
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.GifDecoder
@@ -10,12 +13,34 @@ import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import com.qx.orbit.bili.data.remote.HttpClient
 import com.qx.orbit.bili.util.BiliImageInterceptor
+import com.qx.orbit.bili.util.CrashHandler
 import okhttp3.ConnectionPool
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
 class OrbitApp : Application(), ImageLoaderFactory {
+
+    override fun onCreate() {
+        super.onCreate()
+        // 崩溃页跑在 :crash 独立进程，那边再装捕获器会变成「崩溃页崩溃再拉崩溃页」
+        if (!isCrashProcess()) {
+            CrashHandler.install(this)
+        }
+    }
+
+    private fun isCrashProcess(): Boolean {
+        val name = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            Application.getProcessName()
+        } else {
+            val manager = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            manager?.runningAppProcesses
+                ?.firstOrNull { it.pid == Process.myPid() }
+                ?.processName
+        }
+        return name?.endsWith(":crash") == true
+    }
+
     override fun newImageLoader(): ImageLoader {
         val imageOkHttpClient = OkHttpClient.Builder()
             .dispatcher(Dispatcher().apply {
