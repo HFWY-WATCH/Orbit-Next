@@ -68,7 +68,9 @@ import coil.request.ImageRequest
 import com.qx.orbit.bili.R
 import com.qx.orbit.bili.data.api.BilibiliIDConverter
 import com.qx.orbit.bili.data.api.ReplyApi
+import com.qx.orbit.bili.data.api.MicrosoftTranslateApi
 import com.qx.orbit.bili.data.api.ReplyTranslateApi
+import com.qx.orbit.bili.util.AppConfig
 import com.qx.orbit.bili.data.api.UserInfoApi
 import com.qx.orbit.bili.data.model.Reply
 import com.qx.orbit.bili.data.remote.CookieManager
@@ -471,7 +473,11 @@ fun ReplyCard(
                         fontSize = 10.sp
                     )
                 }
-                if (!isOwnComment && reply.oid > 0L && reply.message.isNotBlank()) {
+                // 微软翻译只需要原文，不依赖 oid；官方接口必须拿到主题 id
+                val usingMicrosoft = AppConfig.translateProvider == AppConfig.TRANSLATE_PROVIDER_MICROSOFT
+                val canTranslate = !isOwnComment && reply.message.isNotBlank() &&
+                    (usingMicrosoft || reply.oid > 0L)
+                if (canTranslate) {
                     Spacer(modifier = Modifier.width(4.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -488,14 +494,31 @@ fun ReplyCard(
                                             ReplyApi.REPLY_TYPE_DYNAMIC_CHILD -> ReplyApi.REPLY_TYPE_DYNAMIC
                                             else -> replyType
                                         }
-                                        val text = ReplyTranslateApi.translate(
-                                            type = translateType,
-                                            oid = reply.oid,
-                                            rpid = reply.rpid
-                                        )
+                                        val target = AppConfig.translateLanguage()
+                                        val text = if (usingMicrosoft) {
+                                            // 微软侧自动检测源语言，中文评论也能翻成英/日等目标语言
+                                            MicrosoftTranslateApi.translate(
+                                                text = reply.message,
+                                                to = target.msCode
+                                            )
+                                        } else {
+                                            ReplyTranslateApi.translate(
+                                                type = translateType,
+                                                oid = reply.oid,
+                                                rpid = reply.rpid,
+                                                language = target.biliCode
+                                            )
+                                        }
                                         translating = false
                                         if (text.isNullOrBlank()) {
-                                            RoundToast.show(context, "这条评论暂时无法翻译")
+                                            RoundToast.show(
+                                                context,
+                                                if (usingMicrosoft) {
+                                                    "翻译失败，请检查网络后重试"
+                                                } else {
+                                                    "官方接口没有返回译文，可在实验室换成微软翻译"
+                                                }
+                                            )
                                         } else {
                                             translatedText = text
                                             showTranslation = true

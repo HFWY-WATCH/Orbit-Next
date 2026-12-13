@@ -90,6 +90,10 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
     // 背景遮罩强度：改了立刻生效，主界面那层 OrbitBackground 会跟着重组
     var maskValue by remember { mutableFloatStateOf(AppConfig.backgroundMaskStrength) }
 
+    // 翻译来源 / 目标语言的选择弹窗
+    var showTranslateProviderDialog by remember { mutableStateOf(false) }
+    var showTranslateLangDialog by remember { mutableStateOf(false) }
+
     // 自定义背景：选图前先确认相册权限。Android 13 起是 READ_MEDIA_IMAGES，
     // 12 及以下是 READ_EXTERNAL_STORAGE；已授予「所有文件访问」的机器直接放行。
     var showBackgroundPicker by remember { mutableStateOf(false) }
@@ -160,6 +164,34 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                     description = "长按拖动，调整菜单顺序",
                     iconRes = R.drawable.ic_setting_menu,
                     onClick = { navController.navigate("settings_menu_order") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .adaptiveTransformedHeight(this, transformationSpec),
+                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
+                )
+            }
+
+            // 翻译来源：评论区的「翻译」按钮走哪家服务
+            item {
+                SettingEntry(
+                    title = "翻译来源",
+                    description = "评论翻译 · ${AppConfig.translateProviderLabel()}",
+                    iconRes = R.drawable.ic_setting_reply,
+                    onClick = { showTranslateProviderDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .adaptiveTransformedHeight(this, transformationSpec),
+                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
+                )
+            }
+
+            // 译文目标语言：官方与微软两套代码在 AppConfig 里各记一份
+            item {
+                SettingEntry(
+                    title = "翻译语言",
+                    description = "译文目标 · ${AppConfig.translateLanguage().label}",
+                    iconRes = R.drawable.ic_setting_reply,
+                    onClick = { showTranslateLangDialog = true },
                     modifier = Modifier
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec),
@@ -408,6 +440,81 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
             item { Spacer(modifier = Modifier.height(16.dp)) }
         }
 
+        // 翻译来源：微软翻译（自动检测语言）/ B 站官方接口
+        AlertDialog(
+            visible = showTranslateProviderDialog,
+            onDismissRequest = { showTranslateProviderDialog = false },
+            title = { Text("翻译来源") },
+            text = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    TranslateChoice(
+                        title = "微软翻译",
+                        description = "自动检测语言，任意语种互译",
+                        selected = AppConfig.translateProvider == AppConfig.TRANSLATE_PROVIDER_MICROSOFT,
+                        onClick = {
+                            AppConfig.saveTranslateProvider(context, AppConfig.TRANSLATE_PROVIDER_MICROSOFT)
+                            showTranslateProviderDialog = false
+                            RoundToast.show(context, "翻译来源已切换为微软翻译")
+                        }
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    TranslateChoice(
+                        title = "B 站官方",
+                        description = "App 同款接口，仅跨语言时返回",
+                        selected = AppConfig.translateProvider == AppConfig.TRANSLATE_PROVIDER_BILI,
+                        onClick = {
+                            AppConfig.saveTranslateProvider(context, AppConfig.TRANSLATE_PROVIDER_BILI)
+                            showTranslateProviderDialog = false
+                            RoundToast.show(context, "翻译来源已切换为 B 站官方")
+                        }
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { showTranslateProviderDialog = false },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    label = { Text("关闭") }
+                )
+            }
+        )
+
+        // 译文目标语言
+        AlertDialog(
+            visible = showTranslateLangDialog,
+            onDismissRequest = { showTranslateLangDialog = false },
+            title = { Text("翻译语言") },
+            text = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    AppConfig.TRANSLATE_LANGUAGES.forEachIndexed { index, language ->
+                        if (index > 0) Spacer(modifier = Modifier.height(4.dp))
+                        TranslateChoice(
+                            title = language.label,
+                            selected = AppConfig.translateLanguage().msCode == language.msCode,
+                            onClick = {
+                                AppConfig.saveTranslateTargetLang(context, language.msCode)
+                                showTranslateLangDialog = false
+                                RoundToast.show(context, "译文语言已设为${language.label}")
+                            }
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { showTranslateLangDialog = false },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    label = { Text("关闭") }
+                )
+            }
+        )
+
         // 相册权限说明：先解释用途，再由用户决定是否授权
         AlertDialog(
             visible = showMediaPermissionDialog,
@@ -501,4 +608,49 @@ private fun maskLabel(strength: Float): String {
         percent >= 100 -> "100% · 纯黑"
         else -> "$percent% · 默认 ${(AppConfig.DEFAULT_BG_MASK * 100).roundToInt()}%"
     }
+}
+
+/**
+ * 弹窗里的单选条目：选中时用主题色填充，未选中用 surfaceContainer，
+ * 高度和设置页的 Button 条目一致，圆屏上也能整行点。
+ */
+@Composable
+private fun TranslateChoice(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    description: String? = null
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            },
+            contentColor = if (selected) {
+                MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            secondaryContentColor = if (selected) {
+                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        ),
+        label = { Text(title, maxLines = 1) },
+        secondaryLabel = description?.let { text ->
+            {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    )
 }
