@@ -1,12 +1,12 @@
 {
-  "version_name": "0.6.0.12.11",
-  "version_code": 6001211,
-  "changelog": "## 崩溃报告\n\n- 应用崩溃时不再直接消失：会拉起一个独立的崩溃页，显示崩溃原因、版本、设备和完整堆栈。\n- 崩溃内容放在一个可滚动的卡片里，**长按整段复制**，复制后顶部提示「已复制到剪贴板」。\n- 底部一颗「重启应用」，点一下直接回到主界面。\n- 崩溃页跑在独立进程，主进程崩了也能正常显示；页面本身用的是 Wear Compose Material 3 组件。\n\n## 其他\n\n- 实验室最下面新增「测试崩溃报告」，点一下会手动触发一次崩溃，用来验证崩溃页是否正常。",
-  "published_at": "2026-12-13T02:38:26Z",
+  "version_name": "0.6.0.12.12",
+  "version_code": 6001212,
+  "changelog": "## 播放器\n\n- 放大画面后，长按快进和横向拖动进度仍然可用；横向拖动优先拖进度，纵向拖动才平移画面。\n\n## 翻译\n\n- 移除「B 站官方」翻译来源，评论区翻译统一走微软，自动检测源语言。\n- 实验室保留「翻译语言」，目标语言仍然可选。\n\n## 设置\n\n- 统一一级、二级、三级设置页的标题：字号、字重、居中方式一致，滚动到边缘时的形变也一致。\n- 涉及：设置、偏好设置、账号管理、实验室、存储空间、主题取色、番剧片头片尾、Apsis Player、界面设置、登录状态、视频渲染、弹幕引擎、播放引擎、缓存位置、默认播放器、视频清晰度、按网络设置画质、播放器按钮设置。\n\n## 简介\n\n- 简介区增加「简介」标题和明确的「展开 / 收起」按钮，不再只靠点正文。\n- 正文默认折两行，展开后显示全文；长按仍可复制正文和标签。",
+  "published_at": "2026-12-13T02:57:50Z",
   "abi": "universal",
-  "apk_url": "https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.6.0.12.11/Orbit-Next-0.6.0.12.11-full-universal-release.apk",
+  "apk_url": "https://github.com/HFWY-WATCH/Orbit-Next/releases/download/v0.6.0.12.12/Orbit-Next-0.6.0.12.12-full-universal-release.apk",
   "apk_size": 46265968,
-  "sha256": "0defec9bf9872cc38f9ddb74759fc8b7d628bac48d9541ae5cc766d2144cf336",
+  "sha256": "3902c14a56e53886605756ad400d9f4a2e255573568b3f440e7726b34cf44f54",
   "force": false,
   "mirrors": [],
   "gitee_url": ""
