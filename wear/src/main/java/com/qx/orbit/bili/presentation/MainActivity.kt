@@ -152,7 +152,6 @@ import com.qx.orbit.bili.presentation.settings.SettingNetworkQualityScreen
 import com.qx.orbit.bili.presentation.settings.SettingStorageScreen
 import com.qx.orbit.bili.presentation.settings.OneFingerZoomTutorialScreen
 import com.qx.orbit.bili.presentation.settings.SettingsScreen
-import com.qx.orbit.bili.presentation.settings.ThemeColorScreen
 import com.qx.orbit.bili.presentation.settings.SettingPlayerChooseScreen
 import com.qx.orbit.bili.presentation.settings.SettingVideoQualityScreen
 import com.qx.orbit.bili.presentation.settings.PlayerCustomizationScreen
@@ -728,9 +727,6 @@ fun WearApp(viewModel: MainViewModel = viewModel()) {
             }
             composable("settings_ui") {
                 SettingUIScreen(navController = navController)
-            }
-            composable("settings_theme") {
-                ThemeColorScreen(navController = navController)
             }
             composable("settings_preference") {
                 SettingPreferenceScreen(navController = navController)

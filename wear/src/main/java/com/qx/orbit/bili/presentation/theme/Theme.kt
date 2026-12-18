@@ -11,11 +11,20 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.Shapes
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.dynamicColorScheme
 import com.qx.orbit.bili.util.AppConfig
 import com.qx.orbit.bili.util.ScreenMode
 
 val LocalScreenRound = staticCompositionLocalOf { false }
+
+/**
+ * miuix 的圆角规格：卡片统一 32dp（和 miuix-wear 的 XwListItem 一致，64dp 行高正好是胶囊），
+ * 其余层级沿用 Wear 默认值。
+ */
+private val MiuixShapes = Shapes(large = RoundedCornerShape(32.dp))
 
 @Composable
 fun OrbitTheme(
@@ -44,6 +53,7 @@ fun OrbitTheme(
     ) {
         MaterialTheme(
             colorScheme = finalScheme,
+            shapes = MiuixShapes,
             content = content
         )
     }

@@ -96,7 +96,6 @@ import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import com.qx.orbit.bili.util.AppConfig
 import com.qx.orbit.bili.util.ScreenMode
-import com.qx.orbit.bili.util.ThemePresets
 import com.qx.orbit.bili.BuildConfig
 import com.qx.orbit.bili.util.PlayerConfig
 import com.qx.orbit.bili.util.NetworkQuality
@@ -994,52 +993,6 @@ fun SettingUIScreen(navController: NavController) {
                                 inactiveTickColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
                             ),
                             modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-            }
-
-            // —— 主题取色入口 ——
-            item {
-                Card(
-                    onClick = { navController.navigate("settings_theme") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .adaptiveTransformedHeight(this, transformationSpec),
-                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (AppConfig.settingsIconsEnabled) {
-                            SettingIconBadge(R.drawable.ic_setting_ui)
-                            Spacer(modifier = Modifier.width(8.dp))
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("主题取色", style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                            Text(
-                                text = when {
-                                    AppConfig.easterEggActive -> "彩蛋生效中 · 绿色"
-                                    AppConfig.themePreset == ThemePresets.CUSTOM_ID ->
-                                        "自定义 #%06X".format(0xFFFFFF and AppConfig.themeSeed)
-                                    else -> ThemePresets.byId(AppConfig.themePreset)?.label ?: "跟随系统"
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = "打开主题取色",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }

@@ -1,61 +1,44 @@
 package com.qx.orbit.bili.presentation.onboarding
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.items
-import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import com.qx.orbit.bili.presentation.LoginPager
-import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.ui.components.WysTimeText
-import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
-import com.qx.orbit.bili.util.AppConfig
-import com.qx.orbit.bili.util.ThemePresets
 import kotlinx.coroutines.delay
 
 /**
  * 首次启动引导。
  *
- * 五步：
+ * 四步（配色统一由 miuix-wear 色板决定，不再让用户在引导里选主题色）：
  *   0. 欢迎使用 Orbit-Next —— 标题在上、圆形应用图标居中、底部标准 EdgeButton「开始」
  *   1. 登录 —— 复用登录页那三页（扫码 / 手机号 / Cookie），底下给一个「不登录，继续」
  *   2. 用户协议 —— 正文懒加载，底部 EdgeButton 停 10 秒后可点
- *   3. 声明 —— GPL-3.0 开源 + AI 辅助制作，底部 EdgeButton 停 3 秒后可点
- *   4. 选择主题色 —— 八个预设，选完点底部 EdgeButton「开始」进主界面
+ *   3. 声明 —— GPL-3.0 开源 + AI 辅助制作，底部 EdgeButton 停 3 秒后可点，点完直接进主界面
  *
  * 按钮一律用官方 EdgeButton：钉在屏幕底部那条弧上，上下滚动时随弧度拉伸，
  * 不自己量尺寸、拼形状。正文都走 EdgeButtonScrollPage，
@@ -92,8 +75,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                 0 -> WelcomeStep(onNext = { step = 1 })
                 1 -> LoginStep(onDone = { step = 2 })
                 2 -> AgreementStep(onNext = { step = 3 })
-                3 -> StatementStep(onNext = { step = 4 })
-                else -> ThemeStep(onFinished = onFinished)
+                3 -> StatementStep(onNext = onFinished)
             }
         }
     }
@@ -168,124 +150,6 @@ private fun StatementStep(onNext: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
-            }
-        }
-    }
-}
-
-/* ---------------- 第 4 步：选择主题色 ---------------- */
-
-@Composable
-private fun ThemeStep(onFinished: () -> Unit) {
-    val context = LocalContext.current
-    var selectedId by remember { mutableStateOf(AppConfig.themePreset) }
-    val spec = rememberTransformationSpec()
-    // 圆屏才需要额外的水平收缩：色块行贴边时按弧度内收
-    val isRound = LocalScreenRound.current
-
-    EdgeButtonScrollPage(
-        buttonText = "开始",
-        onButtonClick = onFinished
-    ) {
-        // 标题不再走 OnboardingHeader：那一版挂了 transformedHeight，
-        // 而 EdgeButton 的高度随滚动位置变化，两者在圆屏上会算出重叠区域 ——
-        // 「选择主题色」的副标题会被按钮压住，这就是一直没修掉的穿模。
-        // 这里改成不参与形变的普通 item，同时把整页内容压到可视区内，
-        // 让第二排色块与底部按钮之间始终留出安全距离。
-        item(key = "theme-title") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 2.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "选择主题色",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = "之后可在「设置 → 主题取色」随时更换",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        // 两排色块 = 两个独立 item，各自按圆屏弧度缩放。
-        // 之前八颗全塞在同一个 item 里且没挂 transformedHeight，
-        // 滚到上下边缘时不跟着缩，直接被圆形屏幕切掉。
-        val rows = ThemePresets.list.chunked(4)
-        rows.forEachIndexed { rowIndex, rowItems ->
-            item(key = "theme-row-$rowIndex") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            start = 4.dp,
-                            end = 4.dp,
-                            top = 2.dp,
-                            // 最后一排下方留 18dp：滚到底时这一间距仍然存在，
-                            // 色块名字不会贴到 EdgeButton 上。
-                            bottom = if (rowIndex == rows.lastIndex) 18.dp else 2.dp
-                        )
-                        .adaptiveTransformedHeight(this, spec),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    rowItems.forEach { preset ->
-                        val isSelected = selectedId == preset.id
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .background(
-                                        if (preset.seed == 0) MaterialTheme.colorScheme.primary
-                                        else Color(preset.seed),
-                                        CircleShape
-                                    )
-                                    .border(
-                                        width = if (isSelected) 3.dp else 1.dp,
-                                        color = if (isSelected) MaterialTheme.colorScheme.onSurface
-                                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
-                                        shape = CircleShape
-                                    )
-                                    .clickable {
-                                        selectedId = preset.id
-                                        AppConfig.saveTheme(context, preset.id, preset.seed)
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Default.Check,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
-                                        tint = if (preset.seed == 0) MaterialTheme.colorScheme.onPrimary
-                                        else Color.White
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = preset.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                    repeat(4 - rowItems.size) { Spacer(Modifier.width(34.dp)) }
-                }
             }
         }
     }
