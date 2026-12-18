@@ -27,6 +27,7 @@ import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.*
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import coil.compose.AsyncImage
@@ -152,7 +153,7 @@ fun WriteReplyScreen(
         }
 
 
-        ScreenScaffold(
+        MiuixScaffold(
             scrollState = listState,
             modifier = Modifier.focusRequester(focusRequester)
         ) {

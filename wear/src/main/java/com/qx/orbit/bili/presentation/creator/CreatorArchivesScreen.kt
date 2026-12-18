@@ -38,7 +38,7 @@ import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -71,7 +71,7 @@ fun CreatorArchivesScreen(navController: NavHostController) {
 
     LaunchedEffect(Unit) { viewModel.load(reset = true) }
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         timeText = { WysTimeText() }
     ) { contentPadding ->

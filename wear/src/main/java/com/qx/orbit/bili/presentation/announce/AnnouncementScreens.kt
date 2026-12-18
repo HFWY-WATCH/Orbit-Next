@@ -41,7 +41,7 @@ import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -176,7 +176,7 @@ private fun AnnouncementList(
     val transformationSpec = rememberTransformationSpec()
     val isRound = LocalScreenRound.current
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         timeText = { WysTimeText() },
         modifier = Modifier.fillMaxSize()

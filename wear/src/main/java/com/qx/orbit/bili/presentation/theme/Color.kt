@@ -3,36 +3,45 @@ package com.qx.orbit.bili.presentation.theme
 import androidx.compose.ui.graphics.Color
 import androidx.wear.compose.material3.ColorScheme
 
+/**
+ * miuix-wear 重构版的全局色板，取自 miuix-wear 库里的常量：
+ * 纯黑底、#222222 卡片、#404040 轨道、#999999 次级文字、#277AF7 高亮蓝。
+ */
+val MiuixBlue = Color(0xFF277AF7)
+val MiuixCard = Color(0xFF222222)
+val MiuixTrack = Color(0xFF404040)
+val MiuixSecondary = Color(0xFF999999)
+
 val wearColorScheme: ColorScheme =
     ColorScheme(
-        primary = Color(0xFFFFB1C6),
-        primaryDim = Color(0xFFFFB1C6),
-        onPrimary = Color(0xFF551D31),
-        primaryContainer = Color(0xFF703347),
-        onPrimaryContainer = Color(0xFFFFD9E1),
-        secondary = Color(0xFFE3BDC6),
-        secondaryDim = Color(0xFFE3BDC6),
-        onSecondary = Color(0xFF422930),
-        secondaryContainer = Color(0xFF5B3F47),
-        onSecondaryContainer = Color(0xFFFFD9E1),
-        tertiary = Color(0xFFEEBD93),
-        tertiaryDim = Color(0xFFEEBD93),
-        onTertiary = Color(0xFF47290B),
-        tertiaryContainer = Color(0xFF613F1F),
-        onTertiaryContainer = Color(0xFFFFDCC0),
-        error = Color(0xFFFFB4AB),
-        onError = Color(0xFF690005),
-        errorContainer = Color(0xFF93000A),
+        primary = MiuixBlue,
+        primaryDim = MiuixBlue,
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFF1E3A66),
+        onPrimaryContainer = Color(0xFFDCE8FF),
+        secondary = Color(0xFFB8B8B8),
+        secondaryDim = Color(0xFFB8B8B8),
+        onSecondary = Color(0xFF111111),
+        secondaryContainer = Color(0xFF2C2C2C),
+        onSecondaryContainer = Color(0xFFFFFFFF),
+        tertiary = Color(0xFF7FB2FF),
+        tertiaryDim = Color(0xFF7FB2FF),
+        onTertiary = Color(0xFF0B1E3A),
+        tertiaryContainer = Color(0xFF24354F),
+        onTertiaryContainer = Color(0xFFDCE8FF),
+        error = Color(0xFFFF5C5C),
+        onError = Color(0xFF3A0000),
+        errorContainer = Color(0xFF5C1B1B),
         onErrorContainer = Color(0xFFFFDAD6),
         background = Color(0xFF000000),
-        onBackground = Color(0xFFEFDFE1),
-        onSurface = Color(0xFFEFDFE1),
-        onSurfaceVariant = Color(0xFFD6C2C5),
-        outline = Color(0xFF9E8C90),
-        outlineVariant = Color(0xFF514346),
-        surfaceContainerLow = Color(0xFF22191B),
-        surfaceContainer = Color(0xFF261D1F),
-        surfaceContainerHigh = Color(0xFF31282A),
+        onBackground = Color(0xFFFFFFFF),
+        onSurface = Color(0xFFFFFFFF),
+        onSurfaceVariant = MiuixSecondary,
+        outline = Color(0xFF5A5A5A),
+        outlineVariant = Color(0xFF333333),
+        surfaceContainerLow = Color(0xFF121212),
+        surfaceContainer = MiuixCard,
+        surfaceContainerHigh = Color(0xFF2C2C2C),
     )
 
 val BiliPink = Color(0xFFFB7299)

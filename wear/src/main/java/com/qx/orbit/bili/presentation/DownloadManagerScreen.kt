@@ -24,6 +24,7 @@ import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.*
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import com.google.gson.Gson
 import com.qx.orbit.bili.R
@@ -136,7 +137,7 @@ fun DownloadManagerScreen(navController: NavController) {
     val transformationSpec = rememberTransformationSpec()
     val isRound = LocalScreenRound.current
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState
     ) { it ->
         Box(modifier = Modifier.fillMaxSize()) {

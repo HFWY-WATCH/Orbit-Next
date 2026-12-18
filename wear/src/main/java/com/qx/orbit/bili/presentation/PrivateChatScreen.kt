@@ -65,7 +65,7 @@ import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import coil.compose.AsyncImage
@@ -155,7 +155,7 @@ fun PrivateChatScreen(
         )
     }
 
-    ScreenScaffold(
+    MiuixScaffold(
         timeText = { WysTimeText() },
         scrollState = listState,
         edgeButton = {

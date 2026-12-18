@@ -24,7 +24,7 @@ import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.Dialog
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -84,7 +84,7 @@ internal fun RepostDynamicDialog(
         val isRound = LocalScreenRound.current
         val focusManager = LocalFocusManager.current
 
-        ScreenScaffold(scrollState = listState) {
+        MiuixScaffold(scrollState = listState) {
             TransformingLazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),

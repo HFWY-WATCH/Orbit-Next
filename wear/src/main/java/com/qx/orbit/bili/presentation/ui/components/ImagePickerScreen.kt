@@ -33,7 +33,7 @@ import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -115,7 +115,7 @@ fun ImagePickerScreen(
         }
     }
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
     ) { contentPadding ->
         Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {

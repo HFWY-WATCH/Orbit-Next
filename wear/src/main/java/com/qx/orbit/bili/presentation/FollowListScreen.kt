@@ -35,7 +35,7 @@ import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SwipeToReveal
 import androidx.wear.compose.material3.SwipeToRevealDefaults
 import androidx.wear.compose.material3.Text
@@ -79,7 +79,7 @@ fun FollowListScreen(
         }
     }
 
-    ScreenScaffold(
+    MiuixScaffold(
         timeText = { WysTimeText() },
         scrollState = listState,
         modifier = Modifier.fillMaxSize()

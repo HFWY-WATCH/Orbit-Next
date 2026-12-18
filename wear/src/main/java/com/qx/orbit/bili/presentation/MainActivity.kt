@@ -109,7 +109,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.wear.compose.material3.PullToRefreshBox
 import androidx.wear.compose.material3.PullToRefreshState
 import androidx.wear.compose.material3.RevealValue
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SwipeToReveal
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -900,7 +900,7 @@ fun HomeScreen(viewModel: MainViewModel, navController: NavHostController) {
                         }
                     }
 
-                    ScreenScaffold(
+                    MiuixScaffold(
                         scrollState = menuListState,
                         modifier = Modifier.focusRequester(menuFocusRequester)
                     ) { contentPadding ->
@@ -1115,7 +1115,7 @@ fun RecommendScreen(
                 }
             }
         ) {
-            ScreenScaffold(
+            MiuixScaffold(
                 scrollState = listState,
                 modifier = Modifier.focusRequester(focusRequester)
             ) { contentPadding ->

@@ -1,0 +1,130 @@
+uniform vec4 originRadiusArr; //原生外半径
+uniform vec2 uResolution; //全屏尺寸
+//stroke
+uniform float uStrokeWidth;
+uniform vec4 uStrokeColor;
+uniform vec4 uContentColor;
+//inner shadow
+uniform float uInnerBlurRadius;
+//normal light
+uniform vec3 uLightDir1;
+uniform vec3 uLightDir2;
+uniform vec4 uLightColor1;
+uniform vec4 uLightColor2;
+
+uniform vec2 uGeoOffset;
+uniform vec4 uPointCoord;
+uniform int uHorizontalMirror;
+
+half4 blendLight(half4 light, half4 base) {
+    half4 res;
+    res.rgb = 1.0 - (1.0 - base.rgb) * (1.0 - light.rgb);
+    res.a = base.a;
+    return res;
+}
+
+half4 blendOver(half4 src, half4 dst) {
+    half4 res;
+    res.rgb = src.rgb + dst.rgb * (1.0 - src.a);
+    res.a   = src.a   + dst.a   * (1.0 - src.a);
+    return res;
+}
+
+float roundedBoxSDF(vec2 pos, vec2 size, float radius) {
+    radius = min(radius, min(size.x, size.y));
+    vec2 d = abs(pos) - size + radius;
+    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - radius;
+}
+
+vec3 getNormal(vec2 fragcoord, vec2 halfView, float sdf, float R) {
+    vec2 xy = fragcoord - floor(halfView);
+    vec2 xy_a = abs(xy);
+    sdf = smoothstep( -uInnerBlurRadius, 0.0, sdf);
+    float z = sqrt( uInnerBlurRadius * uInnerBlurRadius - sdf * sdf);
+    vec3 coord = vec3(xy_a, -z);
+
+    vec2 corner = halfView - R;
+    corner.x = min(corner.x, xy_a.x);
+    corner.y = min(corner.y, xy_a.y);
+
+    vec2 dir = normalize(coord.xy - corner.xy);
+    corner += (dir * (R - uInnerBlurRadius));
+
+    if(any(lessThan(xy_a, corner))){
+        return vec3(0,0,-1);
+    }
+
+    vec2 signal = xy_a/xy;
+    vec3 n = normalize(coord - vec3(corner,0));
+    n.xy *= signal;
+    return n;
+}
+
+half4 main(vec2 fragcoord) {
+    if (uHorizontalMirror != 0) {
+        fragcoord.x = uResolution.x - fragcoord.x;
+    }
+    vec2 halfView = uResolution / 2;
+    half4 blurBg = half4(uContentColor);
+    blurBg.rgb *= blurBg.a;
+
+    float originRadius;
+    if (fragcoord.y < originRadiusArr.x && fragcoord.x < halfView.x) {
+        halfView.y = originRadiusArr.x;
+        originRadius = originRadiusArr.x;
+    } else if (fragcoord.x < uPointCoord.x && fragcoord.y < uPointCoord.y) {
+        halfView.x = originRadiusArr.x;
+        halfView.y = originRadiusArr.x;
+        originRadius = originRadiusArr.x;
+    } else if (fragcoord.y < originRadiusArr.y && fragcoord.x > halfView.x) {
+        halfView.y = originRadiusArr.y;
+        originRadius = originRadiusArr.y;
+    } else if (fragcoord.x > uResolution.x - originRadiusArr.w) {
+        originRadius = originRadiusArr.w;
+    } else if (fragcoord.x > uPointCoord.z && fragcoord.y > uPointCoord.w) {
+        halfView.x = originRadiusArr.w;
+        halfView.y = originRadiusArr.w;
+        originRadius = originRadiusArr.w;
+        fragcoord.x -= uResolution.x - originRadiusArr.w * 2;
+        fragcoord.y -= uResolution.y - originRadiusArr.w * 2;
+    } else {
+        halfView.x = originRadiusArr.z;
+        halfView.y = originRadiusArr.z;
+        fragcoord += uGeoOffset;
+        originRadius = originRadiusArr.z;
+    }
+
+    //skip center area
+    float R = max(originRadius, uInnerBlurRadius);
+    vec2 centerRect = halfView - R;
+    vec2 xy = abs(fragcoord - halfView);
+
+    //get corner mask
+    float sdf = roundedBoxSDF(xy, halfView, originRadius);
+    half outMask = smoothstep(0.0, -1.0, sdf);
+    half strokeAlpha = smoothstep(-uStrokeWidth, -uStrokeWidth + 1.0, sdf);
+
+    half4 stroke = uStrokeColor;
+    stroke.rbg *= stroke.a;
+    stroke *= strokeAlpha;
+    blurBg = blendOver(stroke, blurBg);
+
+    vec3 n = getNormal(fragcoord, halfView, sdf, R);
+
+    float falloff1 = dot(vec3(0.0, -1.0, 0.0), n);
+    float light1 = dot(n, uLightDir1);
+    light1 = clamp(light1 * falloff1, 0.0, 1.0);
+    half4 c1 = half4(light1);
+    c1.rgb *= uLightColor1.rgb * uLightColor1.a;
+    blurBg = blendLight(c1, blurBg);
+
+    float falloff2 = dot(vec3(0.0, 1.0, 0.0), n);
+    float light2 = dot(n, uLightDir2);
+    light2 = clamp(light2 * falloff2, 0.0, 1.0);
+    half4 c2 = half4(light2);
+    c2.rgb *= uLightColor2.rgb * uLightColor2.a;
+    blurBg = blendLight(c2, blurBg);
+
+    blurBg *= outMask;
+    return blurBg;
+}

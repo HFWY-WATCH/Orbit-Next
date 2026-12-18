@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.*
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import com.qx.orbit.bili.data.model.FavoriteFolder
 import com.qx.orbit.bili.presentation.ui.components.WysTimeText
@@ -55,7 +56,7 @@ internal fun FavoriteFolderEditor(
             focusedBorderColor = MaterialTheme.colorScheme.background,
             unfocusedBorderColor = MaterialTheme.colorScheme.background
         )
-        ScreenScaffold(
+        MiuixScaffold(
             timeText = { WysTimeText() },
             scrollState = listState,
             modifier = Modifier.fillMaxSize()

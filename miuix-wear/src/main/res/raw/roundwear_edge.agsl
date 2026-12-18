@@ -1,0 +1,215 @@
+uniform vec2 uViewSize;
+uniform vec2 uDrawableSize;
+uniform float uRectRatio;
+uniform float uStrokeWidth;
+uniform vec4 uStrokeColor;
+uniform float uInnerBlurRadius;
+uniform vec3 uLightDir1;
+uniform vec3 uLightDir2;
+uniform vec4 uLightColor1;
+uniform vec4 uLightColor2;
+uniform vec4 uContentColor;
+uniform float uStretchHeight;
+uniform float uMaxHeightD;
+uniform float uRectStretchRatio;
+
+float ellipseSDF(vec2 pos, vec2 radius) {
+    vec2 p = pos / radius;
+    return (length(p) - 1.0) * min(radius.x, radius.y);
+}
+
+float ellipseSDFInigo(vec2 p, vec2 r) {
+    p = abs(p);
+    if (p.x > p.y) {
+        p = p.yx;
+        r = r.yx;
+    }
+
+    float l = r.y * r.y - r.x * r.x;
+    float m = r.x * p.x / l;
+    float n = r.y * p.y/l;
+    float m2 = m * m;
+    float n2 = n * n;
+
+    float c = (m2 + n2 - 1.0) / 3.0;
+    float c3 = c * c * c;
+
+    float q = c3 + m2 * n2 * 2.0;
+    float d = c3 + m2 * n2;
+
+    float g = m + m * n2;
+
+    float co;
+
+    if (d < 0.0) {
+        float h = acos(q / c3) / 3.0;
+        float s = cos(h);
+        float t = sin(h) * sqrt(3.0);
+        float rx = sqrt(-c * (s + t + 2.0) + m2);
+        float ry = sqrt(-c * (s - t + 2.0) + m2);
+        co = (ry + sign(l) * rx + abs(g) / (rx * ry) - m) / 2.0;
+    } else {
+        float h = 2.0 * m * n * sqrt(d);
+        float s = sign(q + h) * pow(abs(q + h), 1.0 / 3.0);
+        float u = sign(q - h) * pow(abs(q - h), 1.0 / 3.0);
+        float rx = -s - u - c * 4.0 + 2.0 * m2;
+        float ry = (s - u) * sqrt(3.0);
+        float rm = sqrt(rx * rx + ry * ry);
+        co = (ry / sqrt(rm - rx) + 2.0 * g / rm - m) / 2.0;
+    }
+
+    vec2 r2 = r * vec2(co, sqrt(1.0 - co * co));
+    return length(r2 - p) * sign(p.y - r2.y);
+}
+
+vec3 getNormal(vec2 fragcoord, vec2 halfView, float sdf, float R, float innerRdius) {
+    vec2 xy = fragcoord - floor(halfView) + 0.0000001; // 精度偏差
+    vec2 xy_a = abs(xy);
+    sdf = smoothstep(-innerRdius, 0.0, sdf);
+    float z = sqrt(innerRdius * innerRdius - sdf * sdf);
+    vec3 coord = vec3(xy_a, -z);
+
+    vec2 corner = halfView - R;
+    corner.x = min(corner.x, xy_a.x);
+    corner.y = min(corner.y, xy_a.y);
+
+    vec2 dir = normalize(coord.xy - corner.xy);
+    corner += (dir * (R - innerRdius));
+
+    if(any(lessThan(xy_a, corner))){
+        return vec3(0, 0, -1);
+    }
+
+    vec2 signal = xy_a / xy;
+    vec3 n = normalize(coord - vec3(corner, 0));
+    n.xy *= signal;
+    return n;
+}
+
+vec3 getEllipseNormal(vec2 fragcoord, vec2 center, vec2 radius, float sdf, float innerRadius) {
+
+    // 1 转换到椭圆坐标系
+    vec2 p = fragcoord - center;
+
+    // 2 椭圆梯度 (边界法线方向)
+    vec2 grad = vec2(
+        p.x / (radius.x * radius.x),
+        p.y / (radius.y * radius.y)
+    );
+
+    vec2 dir = normalize(grad);
+
+    // 3 bevel高度
+    float d = smoothstep(-innerRadius, 0.0, sdf);
+    float z = sqrt(innerRadius * innerRadius - d * d);
+
+    // 4 当前3D点
+    vec3 coord = vec3(p, -z);
+
+    // 5 bevel中心
+    vec2 bevelCenter = p - dir * innerRadius;
+
+    // 6 如果在内部平面
+    if (sdf < -innerRadius) {
+        return vec3(0, 0, -1);
+    }
+
+    // 7 法线
+    vec3 n = normalize(coord - vec3(bevelCenter, 0));
+
+    return n;
+}
+
+float roundedBoxSDF(vec2 pos, vec2 size, float radius) {
+    radius = min(radius, min(size.x, size.y));
+    vec2 d = abs(pos) - size + radius;
+    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - radius;
+}
+
+half4 blendOver(half4 src, half4 dst) {
+    half4 res;
+    res.rgb = src.rgb + dst.rgb * (1.0 - src.a);
+    res.a = src.a + dst.a * (1.0 - src.a);
+    return res;
+}
+
+
+half4 blendLight(half4 light, half4 base) {
+    half4 res;
+    res.rgb = 1.0 - (1.0 - base.rgb) * (1.0 - light.rgb);
+    res.a = base.a;
+    return res;
+}
+
+half4 main(vec2 fragcoord) {
+    float centerViewX = uViewSize.x / 2.0;
+    float centerDrawableX = uDrawableSize.x / 2.0;
+    fragcoord.x -= (centerViewX - centerDrawableX);
+    fragcoord.y -= (uViewSize.y - uDrawableSize.y);
+    if (fragcoord.x < 0 || fragcoord.x > uDrawableSize.x || fragcoord.y < 0 || fragcoord.y > uDrawableSize.y) {
+        return half4(float4(0, 0, 0, 0));
+    }
+
+    half4 outColor = half4(uContentColor);
+    outColor.rgb *= outColor.a;
+
+    vec2 rectSize;
+    vec2 ellipseSize;
+    float viewHeight = uDrawableSize.y;
+    if (viewHeight >= (uStretchHeight + uMaxHeightD)) {
+        viewHeight = uStretchHeight + uMaxHeightD;
+    }
+    if (viewHeight <= uStretchHeight) {
+        rectSize = vec2(float2(uDrawableSize.x, viewHeight * uRectRatio * 2));
+    } else {
+        rectSize = vec2(float2(uDrawableSize.x, (2 * uRectRatio * uStretchHeight) / (uRectRatio + 1) * (1 + (uRectStretchRatio - 1) * (viewHeight - uStretchHeight) / uMaxHeightD)));
+    }
+    ellipseSize = vec2(float2(uDrawableSize.x, viewHeight * 2 - rectSize.y * 2 + rectSize.y));
+
+    vec2 centerPoint = rectSize / 2;
+
+    float sdf;
+    float cornerRaius = centerPoint.y;
+
+    float R = max(cornerRaius, uInnerBlurRadius);
+
+    if (fragcoord.y < centerPoint.y) {
+        vec2 xy = abs(fragcoord - centerPoint);
+        sdf = roundedBoxSDF(xy, centerPoint, cornerRaius);
+    } else {
+        vec2 xy = abs(fragcoord - centerPoint);
+        sdf = ellipseSDFInigo(xy, ellipseSize / 2);
+    }
+    float mask = smoothstep(0, -1, sdf);
+
+    half strokeAlpha = smoothstep(-uStrokeWidth, -uStrokeWidth + 1.0, sdf);
+    half4 stroke = uStrokeColor;
+    stroke.rbg *= stroke.a;
+    stroke *= strokeAlpha;
+    outColor = blendOver(stroke, outColor);
+
+    vec3 n;
+    if (fragcoord.y < centerPoint.y) {
+        n = getNormal(fragcoord, centerPoint, sdf, R, uInnerBlurRadius);
+    } else {
+        n = getEllipseNormal(fragcoord, centerPoint, ellipseSize / 2, sdf, uInnerBlurRadius);
+    }
+
+    float falloff1 = dot(vec3(0.0, -1.0, 0.0), n);
+    float light1 = dot(n, uLightDir1);
+    light1 = clamp(light1 * falloff1, 0.0, 1.0);
+    half4 c1 = half4(light1);
+    c1.rgb *= uLightColor1.rgb * uLightColor1.a;
+    outColor = blendLight(c1, outColor);
+
+    float falloff2 = dot(vec3(0.0, 1.0, 0.0), n);
+    float light2 = dot(n, uLightDir2);
+    light2 = clamp(light2 * falloff2, 0.0, 1.0);
+    half4 c2 = half4(light2);
+    c2.rgb *= uLightColor2.rgb * uLightColor2.a;
+    outColor = blendLight(c2, outColor);
+
+    outColor *= mask;
+
+    return outColor;
+}

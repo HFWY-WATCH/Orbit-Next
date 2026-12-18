@@ -49,7 +49,7 @@ import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.CompactButton
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
 import com.qx.orbit.bili.R
 import com.qx.orbit.bili.presentation.theme.OrbitTheme
@@ -134,7 +134,7 @@ private fun CrashScreen(
         copied = true
     }
 
-    ScreenScaffold(
+    MiuixScaffold(
         // 崩溃页不显示时间，把顶部空间留给报告本身
         timeText = {}
     ) { contentPadding ->

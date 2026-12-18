@@ -23,7 +23,7 @@ import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import com.qx.orbit.bili.presentation.ui.components.WearLoadingIndicator
@@ -56,7 +56,7 @@ fun HistoryScreen(
     val transformationSpec = rememberTransformationSpec()
     val isRound = LocalScreenRound.current
 
-    ScreenScaffold(
+    MiuixScaffold(
         timeText = { WysTimeText() },
         scrollState = listState,
         modifier = Modifier.fillMaxSize()

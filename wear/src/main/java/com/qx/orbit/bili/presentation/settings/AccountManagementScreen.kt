@@ -34,7 +34,7 @@ import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -54,7 +54,7 @@ fun AccountManagementScreen(navController: NavController) {
     val isRound = LocalScreenRound.current
     val context = LocalContext.current
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         edgeButton = {
             val edgeButtonSize = EdgeButtonSize.Medium

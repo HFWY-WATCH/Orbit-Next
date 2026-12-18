@@ -1,5 +1,7 @@
 package com.qx.orbit.bili.presentation
 
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
+
 import android.app.DownloadManager
 import android.content.Context
 import android.content.ContextWrapper
@@ -267,7 +269,7 @@ fun VideoDownloadForegroundScreen(
     val currentScheme = dynamicScheme ?: fallbackScheme
 
     MaterialTheme(colorScheme = currentScheme) {
-        ScreenScaffold {
+        MiuixScaffold {
             Box(
             modifier = Modifier
                 .fillMaxSize()

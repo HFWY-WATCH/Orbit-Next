@@ -13,7 +13,7 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
 import com.qx.orbit.bili.presentation.ui.components.WysTimeText
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
@@ -55,11 +55,10 @@ fun EdgeButtonScrollPage(
 ) {
     val listState = rememberTransformingLazyColumnState()
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         modifier = Modifier.fillMaxSize(),
         timeText = { WysTimeText() },
-        overscrollEffect = null,
         edgeButton = {
             EdgeButton(
                 onClick = { if (buttonEnabled) onButtonClick() },

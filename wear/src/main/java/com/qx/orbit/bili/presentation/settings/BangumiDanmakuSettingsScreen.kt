@@ -22,7 +22,7 @@ import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -51,7 +51,7 @@ fun BangumiDanmakuSettingsScreen(navController: NavController) {
 
     var mode by remember { mutableIntStateOf(skipMode()) }
 
-    ScreenScaffold(
+    MiuixScaffold(
         timeText = { WysTimeText() },
         scrollState = listState
     ) { contentPadding ->

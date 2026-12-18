@@ -68,7 +68,7 @@ import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
@@ -113,7 +113,7 @@ fun SettingsScreen(navController: NavController) {
     val isRound = LocalScreenRound.current
     val isLoggedIn = remember { CookieManager.getCookie().isNotEmpty() }
 
-    ScreenScaffold(
+    MiuixScaffold(
         timeText = { WysTimeText() },
         scrollState = listState
     ) { contentPadding ->
@@ -270,7 +270,7 @@ fun SettingPreferenceScreen(navController: NavController) {
     val transformationSpec = rememberTransformationSpec()
     val isRound = LocalScreenRound.current
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState
     ) { contentPadding ->
         TransformingLazyColumn(
@@ -461,7 +461,7 @@ fun SettingApsisPlayerScreen(navController: NavController) {
         )
     }
 
-    ScreenScaffold(
+    MiuixScaffold(
         timeText = { WysTimeText() },
         scrollState = listState
     ) { contentPadding ->
@@ -873,7 +873,7 @@ fun SettingUIScreen(navController: NavController) {
     val transformationSpec = rememberTransformationSpec()
     val isRound = LocalScreenRound.current
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         timeText = { WysTimeText() }
     ) { contentPadding ->
@@ -1089,7 +1089,7 @@ fun SettingLoginStatusScreen(navController: NavController) {
     val isRound = LocalScreenRound.current
     val context = LocalContext.current
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         timeText = { WysTimeText() }
     ) { contentPadding ->
@@ -1239,7 +1239,7 @@ fun SettingVideoRenderScreen(navController: NavController) {
     val isRound = LocalScreenRound.current
     var useTextureView by remember { mutableStateOf(SharedPreferencesUtil.getBoolean("player_texture_view", true)) }
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         timeText = { WysTimeText() }
     ) { contentPadding ->
@@ -1359,7 +1359,7 @@ fun SettingDanmakuEngineScreen(navController: NavController) {
     val isRound = LocalScreenRound.current
     var currentDanmakuEngine by remember { mutableStateOf(SharedPreferencesUtil.getString("danmaku_engine", "dfmnext")) }
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         timeText = { WysTimeText() }
     ) { contentPadding ->
@@ -1443,7 +1443,7 @@ fun SettingPlayerEngineScreen(navController: NavController) {
     val isRound = LocalScreenRound.current
     var currentEngine by remember { mutableStateOf(SharedPreferencesUtil.getString("player_engine", "ijk")) }
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         timeText = { WysTimeText() }
     ) { contentPadding ->
@@ -1599,7 +1599,7 @@ fun SettingCacheLocationScreen(navController: NavController) {
         )
     }
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         timeText = { WysTimeText() }
     ) { contentPadding ->
@@ -1771,7 +1771,7 @@ fun SettingPlayerChooseScreen(navController: NavController) {
     val isRound = LocalScreenRound.current
     var currentPlayer by remember { mutableStateOf(SharedPreferencesUtil.getString("player", "apsisPlayer")) }
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         timeText = { WysTimeText() }
     ) { contentPadding ->
@@ -1952,7 +1952,7 @@ fun SettingVideoQualityScreen(navController: NavController) {
     // 只列清晰度本身，不再挂「流畅 / 清晰 / 高清」这类介绍
     val qualityOptions = listOf(16, 32, 64, 80)
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         timeText = { WysTimeText() }
     ) { contentPadding ->
@@ -2096,7 +2096,7 @@ fun SettingNetworkQualityScreen(navController: NavController) {
         else -> "移动网络"
     }
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         timeText = { WysTimeText() }
     ) { contentPadding ->
@@ -2344,7 +2344,7 @@ private fun QualityPickerDialog(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            ScreenScaffold(
+            MiuixScaffold(
                 scrollState = listState,
                 timeText = { WysTimeText() }
             ) { contentPadding ->

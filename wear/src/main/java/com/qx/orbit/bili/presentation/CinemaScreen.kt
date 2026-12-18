@@ -45,7 +45,7 @@ import androidx.wear.compose.material3.HorizontalPageIndicator
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -92,7 +92,7 @@ fun CinemaScreen(navController: NavHostController, viewModel: CinemaViewModel = 
 
             LaunchedEffect(state.sort) { listState.scrollToItem(0) }
 
-            ScreenScaffold(
+            MiuixScaffold(
                 timeText = { WysTimeText() },
                 scrollState = listState,
                 modifier = Modifier.fillMaxSize().focusRequester(focusRequesters[page])
@@ -242,7 +242,7 @@ private fun CinemaSelectionDialog(
         val listState = rememberTransformingLazyColumnState()
         val transformationSpec = rememberTransformationSpec()
         val isRound = LocalScreenRound.current
-        ScreenScaffold(timeText = { WysTimeText() }, scrollState = listState) { contentPadding ->
+        MiuixScaffold(timeText = { WysTimeText() }, scrollState = listState) { contentPadding ->
             TransformingLazyColumn(
                 state = listState,
                 contentPadding = contentPadding,

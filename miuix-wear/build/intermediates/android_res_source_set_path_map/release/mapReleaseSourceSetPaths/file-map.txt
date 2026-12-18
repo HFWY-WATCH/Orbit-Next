@@ -1,0 +1,10 @@
+dev.roundwear.widgets.miuix-wear-pngs-0 /root/.codebuddy/artifact/work/Orbit-060-miuix/miuix-wear/build/generated/res/pngs/release
+dev.roundwear.widgets.miuix-wear-resValues-1 /root/.codebuddy/artifact/work/Orbit-060-miuix/miuix-wear/build/generated/res/resValues/release
+dev.roundwear.widgets.miuix-wear-updated_navigation_xml-2 /root/.codebuddy/artifact/work/Orbit-060-miuix/miuix-wear/build/generated/updated_navigation_xml/release
+dev.roundwear.widgets.miuix-wear-mergeReleaseResources-3 /root/.codebuddy/artifact/work/Orbit-060-miuix/miuix-wear/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
+dev.roundwear.widgets.miuix-wear-mergeReleaseResources-4 /root/.codebuddy/artifact/work/Orbit-060-miuix/miuix-wear/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
+dev.roundwear.widgets.miuix-wear-release-5 /root/.codebuddy/artifact/work/Orbit-060-miuix/miuix-wear/build/intermediates/merged_res/release/mergeReleaseResources
+dev.roundwear.widgets.miuix-wear-release-6 /root/.codebuddy/artifact/work/Orbit-060-miuix/miuix-wear/build/intermediates/packaged_res/release/packageReleaseResources
+dev.roundwear.widgets.miuix-wear-main-7 /root/.codebuddy/artifact/work/Orbit-060-miuix/miuix-wear/src/main/res
+dev.roundwear.widgets.miuix-wear-release-8 /root/.codebuddy/artifact/work/Orbit-060-miuix/miuix-wear/src/release/res
+gradleHome-0 /root/.gradle

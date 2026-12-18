@@ -71,7 +71,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.theme.extractSeedColorFromBitmap
 import com.qx.orbit.bili.presentation.theme.generateWearColorSchemeFromSeed
 import com.qx.orbit.bili.presentation.theme.ActiveDynamicTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import coil.compose.AsyncImage
@@ -293,7 +293,7 @@ fun LiveInfoPage(
     val isRound = LocalScreenRound.current
     var isDescExpanded by remember { mutableStateOf(false) }
 
-    ScreenScaffold(scrollState = listState, modifier = Modifier.focusRequester(focusRequester)) { contentPadding ->
+    MiuixScaffold(scrollState = listState, modifier = Modifier.focusRequester(focusRequester)) { contentPadding ->
         TransformingLazyColumn(
             state = listState,
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -498,7 +498,7 @@ fun LiveDanmakuPage(
     val behavior = rememberSafeRotaryScrollableBehavior(listState)
     val isRound = LocalScreenRound.current
 
-    ScreenScaffold(scrollState = listState, modifier = Modifier.focusRequester(focusRequester)) { contentPadding ->
+    MiuixScaffold(scrollState = listState, modifier = Modifier.focusRequester(focusRequester)) { contentPadding ->
         TransformingLazyColumn(
             state = listState,
             modifier = Modifier.rotaryScrollable(behavior, focusRequester),
@@ -701,7 +701,7 @@ fun LiveRecommendPage(
     val isRound = LocalScreenRound.current
     val context = LocalContext.current
 
-    ScreenScaffold(scrollState = listState, modifier = Modifier.focusRequester(focusRequester)) { contentPadding ->
+    MiuixScaffold(scrollState = listState, modifier = Modifier.focusRequester(focusRequester)) { contentPadding ->
         TransformingLazyColumn(
             state = listState,
             contentPadding = contentPadding

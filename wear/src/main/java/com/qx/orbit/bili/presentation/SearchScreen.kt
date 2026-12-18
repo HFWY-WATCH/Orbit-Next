@@ -58,6 +58,7 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import com.qx.orbit.bili.presentation.ui.components.UserAvatar
 import com.qx.orbit.bili.presentation.ui.components.UserNameText
 import androidx.wear.compose.material3.*
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.foundation.pager.HorizontalPager
@@ -154,7 +155,7 @@ fun SearchInputScreen(navController: NavHostController, viewModel: SearchViewMod
         }
     }
 
-    ScreenScaffold(
+    MiuixScaffold(
         timeText = { WysTimeText() },
         scrollState = listState,
         modifier = Modifier.fillMaxSize().focusRequester(focusRequester)
@@ -436,7 +437,7 @@ fun SearchResultScreen(viewModel: SearchViewModel, query: String, navController:
             val listState = rememberTransformingLazyColumnState()
             val transformationSpec = rememberTransformationSpec()
             val isRound = LocalScreenRound.current
-            ScreenScaffold(
+            MiuixScaffold(
                 timeText = { WysTimeText() },
                 scrollState = listState,
                 modifier = Modifier.fillMaxSize().focusRequester(focusRequesters[page])
@@ -622,7 +623,7 @@ fun SearchResultScreen(viewModel: SearchViewModel, query: String, navController:
                     }
                 }
 
-                ScreenScaffold(
+                MiuixScaffold(
                     timeText = { WysTimeText() },
                     scrollState = menuListState,
                     modifier = Modifier.focusRequester(menuFocusRequester)
@@ -900,7 +901,7 @@ private fun SearchFilterDialog(
                 val isRound = LocalScreenRound.current
                 val current = section
 
-                ScreenScaffold(
+                MiuixScaffold(
                     scrollState = listState,
                     timeText = { WysTimeText() }
                 ) { contentPadding ->

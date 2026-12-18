@@ -53,7 +53,7 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.ScreenScaffoldDefaults.contentPadding
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TitleCard
@@ -87,7 +87,7 @@ fun AboutScreen(navController: NavController) {
     var showDonationDialog by remember { mutableStateOf(false) }
     // 二创作者条目点开的说明弹窗：标题是成员名，正文是分工，避免只有一段无标题的正文。
     var memberInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         contentPadding = contentPadding
     ) { it ->

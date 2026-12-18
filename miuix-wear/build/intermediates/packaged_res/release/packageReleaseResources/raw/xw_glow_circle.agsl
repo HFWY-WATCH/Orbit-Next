@@ -1,0 +1,25 @@
+uniform float2 uCenter;
+            uniform float uInvRadius;
+            uniform float4 uColor;
+            uniform float uDither;
+
+            float bayer2(float2 a) {
+                a = floor(a);
+                return fract(a.x * 0.5 + a.y * a.y * 0.75);
+            }
+
+            float bayer8(float2 a) {
+                return (bayer2(a * 0.25) * 0.25 + bayer2(a * 0.5)) * 0.25 + bayer2(a);
+            }
+
+            half4 main(float2 coord) {
+                float t = length(coord - uCenter) * uInvRadius;
+                if (t > 1.0) {
+                    return half4(0.0);
+                }
+                float x2 = t * t;
+                float v = 0.999965 + x2 * (-1.008386 + x2 * (0.241166 + x2 * 0.083759));
+                float4 c = uColor * v;
+                float n = (bayer8(mod(floor(coord), 8.0)) + 0.0078125 - 0.5) * uDither;  // 0.0078125 = 1/128，让均值精确为 0
+                return half4(clamp(c + float4(n), 0.0, 1.0));
+            }

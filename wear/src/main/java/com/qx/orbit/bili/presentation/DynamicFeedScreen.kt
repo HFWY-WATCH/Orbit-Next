@@ -64,7 +64,7 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.compose.material.icons.filled.Edit
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import coil.compose.AsyncImage
@@ -122,7 +122,7 @@ fun DynamicFeedScreen(
     val layoutDirection = LocalLayoutDirection.current
 
     Box(modifier = Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)) {
-        ScreenScaffold(
+        MiuixScaffold(
             scrollState = listState,
             modifier = Modifier.focusRequester(focusRequester)
         ) { contentPadding ->

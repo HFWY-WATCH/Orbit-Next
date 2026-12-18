@@ -41,7 +41,7 @@ import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -89,7 +89,7 @@ fun UpdateScreen(
 
     val listState = rememberTransformingLazyColumnState()
 
-    ScreenScaffold(scrollState = listState, timeText = { WysTimeText() }, modifier = Modifier.fillMaxSize()) { contentPadding ->
+    MiuixScaffold(scrollState = listState, timeText = { WysTimeText() }, modifier = Modifier.fillMaxSize()) { contentPadding ->
         // 圆屏必须逐项声明「高度按弧度缩放」，否则滚到上下边缘的项不会被压扁，
         // 而是直接被屏幕切掉。
         val spec = rememberTransformationSpec()

@@ -25,6 +25,7 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.*
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import com.qx.orbit.bili.presentation.ui.components.WearLoadingIndicator
 import com.qx.orbit.bili.R
@@ -61,7 +62,7 @@ fun FavoriteDetailScreen(
     var searchText by remember { mutableStateOf("") }
     val isRound = LocalScreenRound.current
 
-    ScreenScaffold(
+    MiuixScaffold(
         timeText = { WysTimeText() },
         scrollState = listState,
         modifier = Modifier.fillMaxSize()

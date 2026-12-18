@@ -57,7 +57,7 @@ import androidx.wear.compose.material3.HorizontalPageIndicator
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TextButton
@@ -217,7 +217,7 @@ fun UserDynamicsPage(
     val isRound = LocalScreenRound.current
     val signExpanded = remember { mutableStateOf(false) }
     
-    ScreenScaffold(
+    MiuixScaffold(
         timeText = { WysTimeText() },
         scrollState = listState, 
         modifier = Modifier.fillMaxSize().focusRequester(focusRequester)
@@ -400,7 +400,7 @@ fun UserVideosPage(
     val transformationSpec = rememberTransformationSpec()
     val isRound = LocalScreenRound.current
     var showSearch by remember { mutableStateOf(false) }
-    ScreenScaffold(
+    MiuixScaffold(
         timeText = { WysTimeText() },
         scrollState = listState, 
         modifier = Modifier.fillMaxSize().focusRequester(focusRequester)
@@ -497,7 +497,7 @@ fun UserArticlesPage(
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
     val isRound = LocalScreenRound.current
-    ScreenScaffold(
+    MiuixScaffold(
         timeText = { WysTimeText() },
         scrollState = listState, 
         modifier = Modifier.fillMaxSize().focusRequester(focusRequester)
@@ -620,7 +620,7 @@ fun UserBlacklistPage(
         viewModel.loadBlacklist()
     }
 
-    ScreenScaffold(
+    MiuixScaffold(
         timeText = { WysTimeText() },
         scrollState = listState,
         modifier = Modifier.fillMaxSize().focusRequester(focusRequester)
@@ -800,7 +800,7 @@ private fun UserVideoSearchDialog(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            ScreenScaffold(
+            MiuixScaffold(
                 scrollState = listState,
                 modifier = Modifier.fillMaxSize(),
                 edgeButton = {

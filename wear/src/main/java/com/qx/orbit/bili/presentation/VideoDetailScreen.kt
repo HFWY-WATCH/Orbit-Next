@@ -114,7 +114,7 @@ import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import coil.compose.AsyncImage
@@ -882,7 +882,7 @@ fun VideoDetailScreen(
             val listState = rememberTransformingLazyColumnState()
             val transformationSpec = rememberTransformationSpec()
             val isRound = LocalScreenRound.current
-            ScreenScaffold(
+            MiuixScaffold(
                 scrollState = listState,
                 edgeButton = {
                     EdgeButton(
@@ -1580,7 +1580,7 @@ fun VideoDetailScreen(
             LaunchedEffect(Unit) {
                 try { focusRequester.requestFocus() } catch (e: Exception) {}
             }
-            ScreenScaffold(
+            MiuixScaffold(
                 scrollState = listState,
                 timeText = { WysTimeText() },
                 modifier = Modifier.focusRequester(focusRequester).focusable()
@@ -1713,7 +1713,7 @@ fun VideoInfoPage(
     val collectionEpisodes = remember(collection) {
         collection?.sections?.flatMap { it.episodes } ?: emptyList()
     }
-    ScreenScaffold(scrollState = listState, modifier = Modifier.focusRequester(focusRequester)) { contentPadding ->
+    MiuixScaffold(scrollState = listState, modifier = Modifier.focusRequester(focusRequester)) { contentPadding ->
         TransformingLazyColumn(
             state = listState,
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -2384,7 +2384,7 @@ fun VideoCommentsPage(
         onLoadMore = onLoadMore
     )
 
-    ScreenScaffold(scrollState = listState, modifier = Modifier.focusRequester(focusRequester)) { contentPadding ->
+    MiuixScaffold(scrollState = listState, modifier = Modifier.focusRequester(focusRequester)) { contentPadding ->
         TransformingLazyColumn(
             state = listState,
             contentPadding = contentPadding
@@ -2485,7 +2485,7 @@ fun VideoRelatedPage(
     val context = LocalContext.current
     val entranceActive = rememberEntranceWindow(trigger = relatedVideos.isNotEmpty())
 
-    ScreenScaffold(scrollState = listState, modifier = Modifier.focusRequester(focusRequester)) { contentPadding ->
+    MiuixScaffold(scrollState = listState, modifier = Modifier.focusRequester(focusRequester)) { contentPadding ->
         TransformingLazyColumn(
             state = listState,
             contentPadding = contentPadding
@@ -2531,7 +2531,7 @@ private fun VideoDetailSkeleton(preview: VideoPreview) {
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
     val isRound = LocalScreenRound.current
-    ScreenScaffold(scrollState = listState) { contentPadding ->
+    MiuixScaffold(scrollState = listState) { contentPadding ->
         TransformingLazyColumn(
             state = listState,
             horizontalAlignment = Alignment.CenterHorizontally,

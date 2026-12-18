@@ -23,7 +23,7 @@ import androidx.wear.compose.material3.Dialog
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
@@ -49,7 +49,7 @@ fun WysActionMenu(
         val listState = rememberTransformingLazyColumnState()
         val transformationSpec = rememberTransformationSpec()
 
-        ScreenScaffold(
+        MiuixScaffold(
             timeText = { WysTimeText() },
             scrollState = listState,
             modifier = Modifier.fillMaxSize().background(Color.Black)

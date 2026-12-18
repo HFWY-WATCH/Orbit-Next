@@ -48,7 +48,7 @@ import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
@@ -109,7 +109,7 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
         }
     }
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         timeText = { WysTimeText() }
     ) { contentPadding ->

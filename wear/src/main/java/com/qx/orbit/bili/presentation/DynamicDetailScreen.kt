@@ -35,6 +35,7 @@ import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import androidx.wear.compose.material3.*
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import com.qx.orbit.bili.presentation.ui.components.UserAvatar
 import com.qx.orbit.bili.presentation.ui.components.UserNameText
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -134,7 +135,7 @@ fun DynamicDetailScreen(
         )
     }
 
-    ScreenScaffold(
+    MiuixScaffold(
         scrollState = listState,
         modifier = Modifier.focusRequester(focusRequester)
     ) { contentPadding ->

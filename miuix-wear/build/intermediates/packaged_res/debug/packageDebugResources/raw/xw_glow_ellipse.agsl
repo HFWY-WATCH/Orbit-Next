@@ -1,0 +1,29 @@
+uniform float2 uCenter;
+            uniform float2 uInvRadius;
+            uniform float4 uColor;
+            uniform float uDither;
+
+            // AGSL 不允许位运算，Bayer 矩阵用纯算术的递归构造：bayer2 → bayer4 → bayer8，
+            // 实测输出与标准 8×8 矩阵逐格相同。先把坐标折到 8×8 内，避免 y*y 在低精度浮点上溢出。
+            float bayer2(float2 a) {
+                a = floor(a);
+                return fract(a.x * 0.5 + a.y * a.y * 0.75);
+            }
+
+            float bayer8(float2 a) {
+                return (bayer2(a * 0.25) * 0.25 + bayer2(a * 0.5)) * 0.25 + bayer2(a);
+            }
+
+            half4 main(float2 coord) {
+                // 唯一与正圆版不同的一行：各轴独立归一
+                float t = length((coord - uCenter) * uInvRadius);
+                if (t > 1.0) {
+                    return half4(0.0);
+                }
+                float x2 = t * t;
+                float v = 0.989705 + x2 * (-2.618904 + x2 * (4.488427 + x2 * (-4.075031 + x2 * 1.505221)));
+                v = clamp(v, 0.0, 1.0);
+                float4 c = uColor * v;
+                float n = (bayer8(mod(floor(coord), 8.0)) + 0.0078125 - 0.5) * uDither;  // 0.0078125 = 1/128，让均值精确为 0
+                return half4(clamp(c + float4(n), 0.0, 1.0));
+            }
