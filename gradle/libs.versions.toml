@@ -33,6 +33,7 @@ gson = "2.15.0"
 coroutines = "1.11.0"
 shizuku = "13.1.5"
 materialColorUtilities = "6.0.0"
+miuix = "0.8.8"
 horologist = "0.8.3-alpha"
 media3 = "1.11.1"
 cnwearoverlay = "1.2.2"
@@ -93,6 +94,7 @@ coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
 shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 material-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "materialColorUtilities" }
+miuix = { module = "top.yukonga.miuix.kmp:miuix", version.ref = "miuix" }
 horologist-audio-ui = { module = "com.google.android.horologist:horologist-audio-ui-material3", version.ref = "horologist" }
 horologist-media-ui = { module = "com.google.android.horologist:horologist-media-ui-material3", version.ref = "horologist" }
 media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }

@@ -159,7 +159,7 @@ fun PrivateChatScreen(
         timeText = { WysTimeText() },
         scrollState = listState,
         edgeButton = {
-            val edgeButtonSize = EdgeButtonSize.ExtraSmall
+            val edgeButtonSize = EdgeButtonSize.Small
             EdgeButton(
                 onClick = { showInput = true },
                 buttonSize = edgeButtonSize,

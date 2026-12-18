@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -59,8 +60,11 @@ import dev.roundwear.widgets.EdgeButtonSize as XwEdgeButtonSize
  * 换成本包，就能整页切成 miuix 的胶囊按钮：纯色填充、无 M3 水波纹、按下时 0.92 倍回弹。
  */
 
-/** 当前页面骨架给出的边缘按钮可用高度（像素值以 Dp 形式传入）；不在骨架里时为 null，表示常显。 */
-val LocalMiuixEdgeButtonHeight = compositionLocalOf<Dp?> { null }
+/** 当前页面骨架给出的底键显现进度 0..1；不在骨架里时为 null，表示常显。 */
+val LocalMiuixEdgeButtonReveal = compositionLocalOf<Float?> { null }
+
+/** 列表到底后继续上拉产生的拉伸高度（miuix-wear 的 EdgeButtonMotion.stretch）。 */
+val LocalMiuixEdgeButtonStretch = compositionLocalOf<Dp> { 0.dp }
 
 /** miuix 按压反馈：0.92 倍缩放，按下 90ms、松开 150ms，不画水波纹。 */
 fun Modifier.miuixPress(
@@ -383,11 +387,13 @@ fun FilledIconButton(
 }
 
 /**
- * miuix 底缘按钮：保留 Wear M3 的 [EdgeButtonSize] / 颜色参数，
- * 内部画成 miuix-wear 的胶囊底键：
- * - 在 [MiuixScaffold] 的 edgeButton 槽位里，跟随列表剩余空间从底边伸缩（[LocalMiuixEdgeButtonHeight]）；
- *   外层固定占 45dp / 36dp 的固有高度，保证骨架能测到按钮高度，滚动到底时能正常长出来。
- * - 独立使用（对话框、播放器浮层等）时按 miuix-wear 原始尺寸显示，不被撑满。
+ * miuix 底缘按钮：保留 Wear M3 的 [EdgeButtonSize] / 颜色参数，内部直接用 miuix-wear 的
+ * [XwEdgeButton] 绘制胶囊底键：
+ * - 在 [MiuixScaffold] 的 edgeButton 槽位里，按骨架给的 [LocalMiuixEdgeButtonReveal] 从底边缩放显现；
+ *   外层固定占 45dp / 36dp 固有高度，即使 reveal=0 未绘制也能量到高度，骨架底部留白不会塌成 0；
+ * - 列表到底后继续上拉时，按 [LocalMiuixEdgeButtonStretch] 向上拉伸（最多到 90dp），和 miuix-wear
+ *   的 FisheyeColumn 一样；
+ * - 独立使用（对话框、播放器浮层等）时保持 miuix-wear 原始尺寸，不随容器撑满。
  */
 @Composable
 fun EdgeButton(
@@ -401,9 +407,12 @@ fun EdgeButton(
     content: @Composable RowScope.() -> Unit
 ) {
     val extraSmall = buttonSize == EdgeButtonSize.ExtraSmall
-    val targetHeight = if (extraSmall) 36.dp else 45.dp
-    val available = LocalMiuixEdgeButtonHeight.current
-    val reveal = if (available == null) 1f else (available / targetHeight).coerceIn(0f, 1f)
+    val baseHeight = if (extraSmall) 36.dp else 45.dp
+    val revealLocal = LocalMiuixEdgeButtonReveal.current
+    val inScaffold = revealLocal != null
+    val reveal = (revealLocal ?: 1f).coerceIn(0f, 1f)
+    val stretch = LocalMiuixEdgeButtonStretch.current
+        .coerceIn(0.dp, (90.dp - baseHeight).coerceAtLeast(0.dp))
     val container = if (enabled) colors.containerColor else colors.disabledContainerColor
     val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
     // 深色容器用 Regular 玻璃，高亮蓝用 Highlight；两者都是 miuix 的胶囊底键材质
@@ -412,7 +421,8 @@ fun EdgeButton(
     ) EdgeButtonMaterial.Regular else EdgeButtonMaterial.Highlight
     val motion = EdgeButtonMotion(
         size = if (extraSmall) XwEdgeButtonSize.Mid else XwEdgeButtonSize.Normal,
-        reveal = reveal
+        reveal = reveal,
+        stretch = stretch
     )
     val body: @Composable BoxScope.() -> Unit = {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
@@ -424,7 +434,7 @@ fun EdgeButton(
             }
         }
     }
-    if (available == null) {
+    if (!inScaffold) {
         XwEdgeButton(
             onClick = onClick,
             modifier = modifier,
@@ -438,11 +448,13 @@ fun EdgeButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(modifier)
-                .height(targetHeight),
+                .height(baseHeight),
             contentAlignment = Alignment.BottomCenter
         ) {
             XwEdgeButton(
                 onClick = onClick,
+                // 拉伸时按钮高于外层 45dp，用 unbounded 允许它向上溢出，底边仍贴在屏幕底部
+                modifier = Modifier.wrapContentSize(Alignment.BottomCenter, unbounded = true),
                 motion = motion,
                 material = material,
                 enabled = enabled,

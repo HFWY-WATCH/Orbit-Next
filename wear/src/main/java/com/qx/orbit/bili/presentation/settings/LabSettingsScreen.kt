@@ -23,8 +23,7 @@ import androidx.wear.compose.material3.Icon
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import com.qx.orbit.bili.presentation.miuix.Slider
-import androidx.compose.material3.SliderDefaults
+import com.qx.orbit.bili.presentation.miuix.MiuixSlider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -78,8 +77,7 @@ import kotlin.math.roundToInt
  * 目前有：设置项图标、菜单排序、Toast 显示时长、清除引导、测试崩溃报告。
  * 都是稳定功能，不再是「不保证能用」的试验田。
  *
- * 滑块用 **androidx.compose.material3.Slider**，跟「自定义取色」里那三条是同一个组件 ——
- * Wear 自带的那个是分段条，只能点格子拖不动，手感完全不是一回事。
+ * 滑块直接用官方 Miuix 组件库的 Slider（[MiuixSlider]），不再自己画轨道。
  */
 @Composable
 fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
@@ -202,7 +200,7 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1
                         )
-                        Slider(
+                        MiuixSlider(
                             value = value,
                             onValueChange = {
                                 value = it
@@ -214,13 +212,6 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                             valueRange = AppConfig.MIN_TOAST_DURATION_MS.toFloat()..
                                 AppConfig.MAX_TOAST_DURATION_MS.toFloat(),
                             steps = 21,
-                            colors = SliderDefaults.colors(
-                                thumbColor = MaterialTheme.colorScheme.primary,
-                                activeTrackColor = MaterialTheme.colorScheme.primary,
-                                inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                                activeTickColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f),
-                                inactiveTickColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-                            ),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 2.dp)

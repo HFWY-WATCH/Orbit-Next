@@ -33,8 +33,7 @@ import com.qx.orbit.bili.presentation.miuix.HorizontalDivider
 import androidx.compose.material3.Switch
 import androidx.compose.ui.draw.clip
 import com.qx.orbit.bili.presentation.miuix.Card
-import com.qx.orbit.bili.presentation.miuix.Slider
-import androidx.compose.material3.SliderDefaults
+import com.qx.orbit.bili.presentation.miuix.MiuixSlider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -837,7 +836,7 @@ fun SettingApsisPlayerScreen(navController: NavController) {
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }
-                            Slider(
+                            MiuixSlider(
                                 value = scaleTextSize,
                                 onValueChange = { scaleTextSize = it },
                                 onValueChangeFinished = {
@@ -845,13 +844,6 @@ fun SettingApsisPlayerScreen(navController: NavController) {
                                 },
                                 valueRange = 0.5f..2.0f,
                                 steps = 14,
-                                colors = SliderDefaults.colors(
-                                    thumbColor = MaterialTheme.colorScheme.primary,
-                                    activeTrackColor = MaterialTheme.colorScheme.primary,
-                                    inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                                    activeTickColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f),
-                                    inactiveTickColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-                                ),
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -979,19 +971,12 @@ fun SettingUIScreen(navController: NavController) {
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                        Slider(
+                        MiuixSlider(
                             value = dpiScale,
                             onValueChange = { dpiScale = it },
                             onValueChangeFinished = { AppConfig.saveDpiScale(context, dpiScale) },
                             valueRange = 0.5f..2.0f,
                             steps = 14,
-                            colors = SliderDefaults.colors(
-                                thumbColor = MaterialTheme.colorScheme.primary,
-                                activeTrackColor = MaterialTheme.colorScheme.primary,
-                                inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                                activeTickColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f),
-                                inactiveTickColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-                            ),
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

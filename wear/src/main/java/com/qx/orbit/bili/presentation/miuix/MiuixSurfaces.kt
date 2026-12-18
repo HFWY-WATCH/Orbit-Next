@@ -80,8 +80,6 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.SliderColors
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.TextFieldColors
 
 /** 胶囊卡片：圆角 32dp、#222222 底，按下回弹。 */
@@ -419,78 +417,6 @@ fun HorizontalDivider(
     color: Color = Color(0xFF333333)
 ) {
     Box(modifier.fillMaxWidth().height(thickness).background(color))
-}
-
-/** miuix 滑动条：8dp 粗圆角轨道 + 白色圆点滑块。 */
-@Composable
-fun Slider(
-    value: Float,
-    onValueChange: (Float) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
-    steps: Int = 0,
-    onValueChangeFinished: (() -> Unit)? = null,
-    colors: SliderColors = SliderDefaults.colors(),
-    interactionSource: MutableInteractionSource? = null
-) {
-    val span = (valueRange.endInclusive - valueRange.start).takeIf { it > 0f } ?: 1f
-    val fraction = ((value - valueRange.start) / span).coerceIn(0f, 1f)
-    val setter by rememberUpdatedState(onValueChange)
-    val finished by rememberUpdatedState(onValueChangeFinished)
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(40.dp)
-            .pointerInput(enabled, valueRange, steps) {
-                if (!enabled) return@pointerInput
-                fun update(x: Float) {
-                    val raw = (x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
-                    val stepped = if (steps > 0) {
-                        val stepCount = steps + 1
-                        (raw * stepCount).roundToInt() / stepCount.toFloat()
-                    } else raw
-                    setter((valueRange.start + stepped * span).coerceIn(valueRange.start, valueRange.endInclusive))
-                }
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    down.consume()
-                    update(down.position.x)
-                    drag(down.id) { change ->
-                        update(change.position.x)
-                        change.consume()
-                    }
-                    finished?.invoke()
-                }
-            }
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val cy = size.height / 2f
-            val trackHeight = 8.dp.toPx()
-            val radius = trackHeight / 2f
-            val trackColor = Color(0xFF404040)
-            val activeColor = if (enabled) Color(0xFF277AF7) else Color(0xFF404040)
-            drawRoundRect(
-                color = trackColor,
-                topLeft = Offset(0f, cy - radius),
-                size = Size(size.width, trackHeight),
-                cornerRadius = CornerRadius(radius, radius)
-            )
-            if (fraction > 0f) {
-                drawRoundRect(
-                    color = activeColor,
-                    topLeft = Offset(0f, cy - radius),
-                    size = Size(size.width * fraction, trackHeight),
-                    cornerRadius = CornerRadius(radius, radius)
-                )
-            }
-            drawCircle(
-                color = if (enabled) Color.White else Color(0xFF888888),
-                radius = 9.dp.toPx(),
-                center = Offset((size.width * fraction).coerceIn(9.dp.toPx(), size.width - 9.dp.toPx()), cy)
-            )
-        }
-    }
 }
 
 /** miuix 输入框：#222222 圆角底、无描边、白色 16sp 文字、灰色占位。 */
