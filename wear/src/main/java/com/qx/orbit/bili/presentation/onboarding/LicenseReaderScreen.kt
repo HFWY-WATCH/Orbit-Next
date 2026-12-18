@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -69,7 +69,7 @@ fun LicenseReaderScreen(
                 ) {
                     Text(
                         text = title,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )

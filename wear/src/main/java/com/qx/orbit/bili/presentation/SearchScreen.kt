@@ -1,4 +1,6 @@
 package com.qx.orbit.bili.presentation
+import com.qx.orbit.bili.presentation.miuix.Button
+import com.qx.orbit.bili.presentation.miuix.FilledIconButton
 import com.qx.orbit.bili.presentation.ui.components.WearLoadingIndicator
 import com.qx.orbit.bili.presentation.ui.components.WysTimeText
 
@@ -32,7 +34,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.OutlinedTextField
+import com.qx.orbit.bili.presentation.miuix.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -240,7 +242,7 @@ fun SearchInputScreen(navController: NavHostController, viewModel: SearchViewMod
                             .adaptiveTransformedHeight(this, transformationSpec),
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
                     ) {
-                        Text("搜索建议", color = MaterialTheme.colorScheme.primary)
+                        Text("搜索建议", color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
                 items(suggestions, key = { "suggestion:$it" }) { suggestion ->
@@ -267,7 +269,7 @@ fun SearchInputScreen(navController: NavHostController, viewModel: SearchViewMod
                 item {
                     Text(
                         text = "搜索历史",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
@@ -525,7 +527,7 @@ fun SearchResultScreen(viewModel: SearchViewModel, query: String, navController:
                     
                     if (results.isEmpty() && !isLoading && errorMessage == null) {
                         item {
-                            Text(text = "没有找到相关结果", color = Color.Gray, modifier = Modifier.padding(16.dp))
+                            Text(text = "没有找到相关结果", color = Color(0xFF999999), modifier = Modifier.padding(16.dp))
                         }
                     }
                 }
@@ -933,7 +935,7 @@ private fun SearchFilterDialog(
                                         text = current?.title ?: "搜索筛选",
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             }
@@ -1091,7 +1093,7 @@ private fun androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScop
             text = value,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1
         )
         Spacer(modifier = Modifier.width(4.dp))

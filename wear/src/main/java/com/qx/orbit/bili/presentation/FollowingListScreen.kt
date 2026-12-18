@@ -28,10 +28,10 @@ import androidx.navigation.NavController
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -82,7 +82,7 @@ fun FollowingListScreen(
             overscrollEffect = null,
         ) {
             item {
-                ListHeader { Text("关注列表", color = MaterialTheme.colorScheme.primary) }
+                ListHeader { Text("关注列表", color = MaterialTheme.colorScheme.onSurface) }
             }
             if (isOwnList) {
                 item {

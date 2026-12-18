@@ -82,7 +82,7 @@ fun WelcomeStep(onNext: () -> Unit) {
                     modifier = Modifier
                         .size(84.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFFFFF4F8)),
+                        .background(Color(0xFF222222)),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(

@@ -26,7 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.material3.Card
+import com.qx.orbit.bili.presentation.miuix.Card
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
@@ -56,7 +56,7 @@ fun CacheVideoCard(
         onClick = onClick,
         onLongClick = onLongClick,
         modifier = modifier.fillMaxWidth().height(110.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(32.dp),
         contentPadding = PaddingValues(0.dp),
         transformation = transformation
     ) {

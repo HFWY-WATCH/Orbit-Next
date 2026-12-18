@@ -44,7 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.material3.Card
+import com.qx.orbit.bili.presentation.miuix.Card
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
@@ -245,7 +245,7 @@ fun DynamicCard(
                             else -> "发布了动态"
                         },
                         fontSize = 10.sp,
-                        color = Color.Gray,
+                        color = Color(0xFF999999),
                         maxLines = 1
                     )
                 }
@@ -346,9 +346,9 @@ fun DynamicCard(
             item.dynamic_forward?.let { forward ->
                 Spacer(modifier = Modifier.height(6.dp))
                 Column(
-                    modifier = Modifier.fillMaxWidth().background(Color.DarkGray.copy(alpha = 0.5f), RoundedCornerShape(8.dp)).padding(6.dp)
+                    modifier = Modifier.fillMaxWidth().background(Color(0xFF2C2C2C), RoundedCornerShape(8.dp)).padding(6.dp)
                 ) {
-                    Text(text = "@${forward.userInfo?.name ?: "已失效动态"}", fontSize = 10.sp, color = Color(0xFF64B5F6), fontWeight = FontWeight.Bold)
+                    Text(text = "@${forward.userInfo?.name ?: "已失效动态"}", fontSize = 10.sp, color = Color(0xFF277AF7), fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(2.dp))
                     if (forward.content.isNotEmpty() && forward.content != forward.archiveTitle) {
                         val (richText, inlineContent) = parseRichText(forward.content, forward.emotes, forward.members, emptyMap())
@@ -486,7 +486,7 @@ fun DynamicCard(
                 Text(
                     text = item.pubTime, 
                     fontSize = 10.sp, 
-                    color = Color.Gray,
+                    color = Color(0xFF999999),
                     textAlign = TextAlign.End
                 )
             }

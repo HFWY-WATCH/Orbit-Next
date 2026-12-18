@@ -22,7 +22,7 @@ import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
@@ -71,7 +71,7 @@ fun WatchLaterScreen(
                 ListHeader(
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
                 ) {
-                    Text("稍后再看", color = MaterialTheme.colorScheme.primary)
+                    Text("稍后再看", color = MaterialTheme.colorScheme.onSurface)
                 }
             }
 

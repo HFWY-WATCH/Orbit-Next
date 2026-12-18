@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.IconButton
+import com.qx.orbit.bili.presentation.miuix.IconButton
 
 internal fun Context.copyContent(label: String, text: String) {
     val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

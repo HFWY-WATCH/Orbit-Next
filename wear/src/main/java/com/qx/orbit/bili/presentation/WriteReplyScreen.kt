@@ -1,5 +1,7 @@
 package com.qx.orbit.bili.presentation
 
+import com.qx.orbit.bili.presentation.miuix.FilledIconButton
+import com.qx.orbit.bili.presentation.miuix.HorizontalPageIndicator
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,7 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedTextField
+import com.qx.orbit.bili.presentation.miuix.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -171,7 +173,7 @@ fun WriteReplyScreen(
                             modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec),
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
                         ) {
-                            Text(if (isDynamic) "发布动态" else if (targetName.isNullOrEmpty()) "发布评论" else "回复 @$targetName", color = MaterialTheme.colorScheme.primary)
+                            Text(if (isDynamic) "发布动态" else if (targetName.isNullOrEmpty()) "发布评论" else "回复 @$targetName", color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
 
@@ -185,7 +187,7 @@ fun WriteReplyScreen(
                                 placeholder = {
                                     Text(
                                         if (isDynamic) "有什么想和大家分享的？" else "写下你的评论",
-                                        color = MaterialTheme.colorScheme.outline
+                                        color = Color(0xFF999999)
                                     )
                                 },
                                 singleLine = false,
@@ -584,12 +586,12 @@ fun parseRichTextForInput(
                         val emote = emotes[emoteKey]
                         if (emoteKey == IMAGE_TEXT) {
                             append(part.substring(lastIdx, emoteMatch.range.first))
-                            withStyle(SpanStyle(color = Color(0xFFFB7299))) {
+                            withStyle(SpanStyle(color = Color(0xFF277AF7))) {
                                 append(emoteKey)
                             }
                         } else if (emote != null) {
                             append(part.substring(lastIdx, emoteMatch.range.first))
-                            withStyle(SpanStyle(color = Color(0xFF00A0D8))) {
+                            withStyle(SpanStyle(color = Color(0xFF7FB2FF))) {
                                 append(emoteKey)
                             }
                         } else {
@@ -606,7 +608,7 @@ fun parseRichTextForInput(
             
             if (i < matches.size) {
                 val match = matches[i].value
-                withStyle(SpanStyle(color = Color(0xFF00A0D8))) {
+                withStyle(SpanStyle(color = Color(0xFF7FB2FF))) {
                     append(match)
                 }
             }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -127,6 +128,9 @@ private fun MiuixScaffoldBody(
     SubcomposeLayout(Modifier.fillMaxSize()) { constraints ->
         // 先量边缘按钮，拿到它的固有高度，内容才能按这个高度补底部留白
         val edgePlaceables = subcompose("MiuixEdge") {
+            CompositionLocalProvider(
+                LocalMiuixEdgeButtonHeight provides with(density) { animatedHeight.value.toDp() }
+            ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -141,6 +145,7 @@ private fun MiuixScaffoldBody(
                     )
             ) {
                 edgeButton()
+            }
             }
         }.map { it.measure(constraints) }
 

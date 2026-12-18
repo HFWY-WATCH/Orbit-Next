@@ -100,10 +100,10 @@ import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import com.qx.orbit.bili.presentation.util.toPreview
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.wear.compose.material3.PullToRefreshBox
@@ -917,7 +917,7 @@ fun HomeScreen(viewModel: MainViewModel, navController: NavHostController) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(imageVector = Icons.Default.KeyboardArrowUp, contentDescription = "Menu", tint = MaterialTheme.colorScheme.primary)
                                         Spacer(modifier = Modifier.width(1.dp))
-                                        Text(text = "菜单", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                        Text(text = "菜单", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -1103,7 +1103,7 @@ fun RecommendScreen(
                     ) {
                         WearLoadingIndicator(
                             size = 40.dp,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             // 下拉刷新是整块等待态，用圆底版本；底座颜色跟随 Wear 主题
                             contained = true
                         )
@@ -1237,7 +1237,7 @@ fun RecommendScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(imageVector = Icons.Default.KeyboardArrowDown, contentDescription = "Menu", tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.width(1.dp))
-                Text(text = currentTab.title, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text(text = currentTab.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
             }
         }
     }

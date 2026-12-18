@@ -24,18 +24,18 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.compose.animation.*
 import androidx.compose.animation.core.Spring
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.compose.animation.core.spring
 import androidx.compose.material.icons.rounded.Check
-import androidx.wear.compose.material3.EdgeButton
-import androidx.wear.compose.material3.FilledIconButton
+import com.qx.orbit.bili.presentation.miuix.EdgeButton
+import com.qx.orbit.bili.presentation.miuix.FilledIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -257,7 +257,7 @@ private fun MediaTile(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFF1E1E1E))
+            .background(Color(0xFF222222))
             .border(
                 width = 1.dp,
                 color = if (isSelected) Color.Transparent else Color.White.copy(alpha = 0.08f),
@@ -265,7 +265,7 @@ private fun MediaTile(
             )
             .clickable { onToggle() }
             .then(
-                if (isSelected) Modifier.border(2.dp, Color.White, RoundedCornerShape(8.dp))
+                if (isSelected) Modifier.border(2.dp, Color(0xFF277AF7), RoundedCornerShape(8.dp))
                 else Modifier
             )
     ) {

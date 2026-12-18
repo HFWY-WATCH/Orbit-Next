@@ -38,10 +38,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
 import androidx.wear.compose.foundation.rotary.rotaryScrollable
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
@@ -176,7 +176,7 @@ fun MenuOrderScreen() {
         ) {
             item {
                 ListHeader {
-                    Text("菜单排序", color = MaterialTheme.colorScheme.primary)
+                    Text("菜单排序", color = MaterialTheme.colorScheme.onSurface)
                 }
             }
 

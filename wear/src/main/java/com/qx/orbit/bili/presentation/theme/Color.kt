@@ -17,8 +17,9 @@ val wearColorScheme: ColorScheme =
         primary = MiuixBlue,
         primaryDim = MiuixBlue,
         onPrimary = Color(0xFFFFFFFF),
-        primaryContainer = Color(0xFF1E3A66),
-        onPrimaryContainer = Color(0xFFDCE8FF),
+        // 选中态 / 高亮按钮：miuix 的整行高亮是纯蓝底 + 白字（XwListItem highlighted）
+        primaryContainer = MiuixBlue,
+        onPrimaryContainer = Color(0xFFFFFFFF),
         secondary = Color(0xFFB8B8B8),
         secondaryDim = Color(0xFFB8B8B8),
         onSecondary = Color(0xFF111111),
@@ -44,4 +45,5 @@ val wearColorScheme: ColorScheme =
         surfaceContainerHigh = Color(0xFF2C2C2C),
     )
 
-val BiliPink = Color(0xFFFB7299)
+// 原来的 B 站粉在 miuix 色板里统一成高亮蓝，点赞、UP 标、VIP 名都跟着变成 miuix 蓝
+val BiliPink = MiuixBlue

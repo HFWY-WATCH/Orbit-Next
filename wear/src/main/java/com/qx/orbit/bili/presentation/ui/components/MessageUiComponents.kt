@@ -29,12 +29,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.wear.compose.material3.Card
+import com.qx.orbit.bili.presentation.miuix.Card
+import com.qx.orbit.bili.presentation.theme.MiuixBlue
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
@@ -119,13 +121,13 @@ fun PrivateSessionCard(
             ) {
                 Text(
                     text = user?.name?.ifBlank { null } ?: "用户 ${session.talkerUid}",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 val previewColor = if (session.unread > 0) {
-                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.74f)
+                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f)
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 }
@@ -133,7 +135,7 @@ fun PrivateSessionCard(
                     // 隐藏内容时连表情都不解析，免得「[微笑]」这种名字把消息漏出去
                     Text(
                         text = "···",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = previewColor,
                         maxLines = 1
                     )
@@ -142,7 +144,7 @@ fun PrivateSessionCard(
                     Text(
                         text = previewText,
                         inlineContent = previewInline,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = previewColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -150,7 +152,7 @@ fun PrivateSessionCard(
                 } else {
                     Text(
                         text = session.previewText(),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = previewColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -297,27 +299,21 @@ fun PrivateMessageBubble(
                     .widthIn(max = maxWidth)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .padding(horizontal = 9.dp, vertical = 4.dp)
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
             )
         }
         return
     }
 
-    val bubbleColor = if (isMine) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
-    val contentColor = if (isMine) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
+    // miuix 消息气泡：自己发的高亮蓝底白字，对方的 #222222 底白字，圆角 20dp、气泡尾巴 6dp
+    val bubbleColor = if (isMine) MiuixBlue else Color(0xFF222222)
+    val contentColor = Color.White
+    val timeColor = if (isMine) Color.White.copy(alpha = 0.72f) else MaterialTheme.colorScheme.onSurfaceVariant
     val bubbleShape = RoundedCornerShape(
-        topStart = 18.dp,
-        topEnd = 18.dp,
-        bottomStart = if (isMine) 18.dp else 6.dp,
-        bottomEnd = if (isMine) 6.dp else 18.dp
+        topStart = 20.dp,
+        topEnd = 20.dp,
+        bottomStart = if (isMine) 20.dp else 6.dp,
+        bottomEnd = if (isMine) 6.dp else 20.dp
     )
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -337,8 +333,8 @@ fun PrivateMessageBubble(
                         Modifier
                     }
                 )
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             val imageUrl = message.imageUrl()
             // 纯表情消息：优先用表情表渲染成小图，认不出再退回原来的图片方式。
@@ -370,14 +366,14 @@ fun PrivateMessageBubble(
                     Text(
                         text = formatMessageTime(message.timestamp),
                         style = MaterialTheme.typography.labelSmall,
-                        color = contentColor.copy(alpha = 0.64f)
+                        color = timeColor
                     )
                     if (message.isPending) {
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "发送中",
                             style = MaterialTheme.typography.labelSmall,
-                            color = contentColor.copy(alpha = 0.64f)
+                            color = timeColor
                         )
                     }
                 }
@@ -418,7 +414,7 @@ fun PrivateMessageBubble(
                                 if (isFace) Modifier.size(64.dp).align(Alignment.CenterHorizontally)
                                 else Modifier.fillMaxWidth()
                             )
-                            .clip(MaterialTheme.shapes.medium)
+                            .clip(RoundedCornerShape(14.dp))
                             .then(
                                 when {
                                     onImageClick != null && onLongClick != null -> Modifier.combinedClickable(
@@ -483,14 +479,14 @@ fun PrivateMessageBubble(
                 Text(
                     text = formatMessageTime(message.timestamp),
                     style = MaterialTheme.typography.labelSmall,
-                    color = contentColor.copy(alpha = 0.64f)
+                    color = timeColor
                 )
                 if (message.isPending) {
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = "发送中",
                         style = MaterialTheme.typography.labelSmall,
-                        color = contentColor.copy(alpha = 0.64f)
+                        color = timeColor
                     )
                 }
             }

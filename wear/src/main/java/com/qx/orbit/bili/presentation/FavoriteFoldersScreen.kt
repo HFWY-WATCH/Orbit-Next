@@ -1,5 +1,6 @@
 package com.qx.orbit.bili.presentation
 
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -88,7 +89,7 @@ fun FavoriteFoldersScreen(
                         .adaptiveTransformedHeight(this, transformationSpec),
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
                 ) {
-                    Text("我的收藏夹", color = MaterialTheme.colorScheme.primary)
+                    Text("我的收藏夹", color = MaterialTheme.colorScheme.onSurface)
                 }
             }
 

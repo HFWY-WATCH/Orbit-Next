@@ -59,10 +59,10 @@ import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.HorizontalPageIndicator
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.HorizontalPageIndicator
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Dialog
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
@@ -214,7 +214,7 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                     modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                 ) {
-                    Text("选择要缓存的分集", color = MaterialTheme.colorScheme.primary)
+                    Text("选择要缓存的分集", color = MaterialTheme.colorScheme.onSurface)
                 }
             }
             val episodes = bangumiInfo?.sectionList?.flatMap { it.episodes } ?: emptyList()
@@ -328,7 +328,7 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
                         modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     ) {
-                        Text(if (showAudioQualitiesInCacheDialog) "选择音质" else "选择清晰度", color = MaterialTheme.colorScheme.primary)
+                        Text(if (showAudioQualitiesInCacheDialog) "选择音质" else "选择清晰度", color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
                 if (showAudioQualitiesInCacheDialog) {
@@ -902,7 +902,7 @@ fun BangumiInfoPage(
                                             Text(
                                                 text = timeStr,
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.primary
+                                                color = MaterialTheme.colorScheme.onSurface
                                             )
                                         } else if (isWatched) {
                                             Text(

@@ -115,16 +115,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ButtonGroup
 import androidx.wear.compose.material3.Dialog
-import androidx.wear.compose.material3.EdgeButton
-import androidx.wear.compose.material3.FilledIconButton
+import com.qx.orbit.bili.presentation.miuix.EdgeButton
+import com.qx.orbit.bili.presentation.miuix.FilledIconButton
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.IconButton
+import com.qx.orbit.bili.presentation.miuix.IconButton
 import androidx.wear.compose.material3.IconButtonDefaults
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
@@ -2077,7 +2077,7 @@ fun PlayerScreen(
                         Text("您的设备不支持 TextureView，建议切换到 SurfaceView")
                         if (canRetry) {
                             Spacer(modifier = Modifier.height(8.dp))
-                            androidx.wear.compose.material3.Button(onClick = {
+                            com.qx.orbit.bili.presentation.miuix.Button(onClick = {
                                 showTextureDialog.value = false
                                 probeFailedThisSession.value = false
                                 isTextureViewOk.intValue = 0
@@ -2111,7 +2111,7 @@ fun PlayerScreen(
                     item { Spacer(modifier = Modifier.height(16.dp)) }
                     item {
                         ListHeader {
-                            Text(text = "选择字幕", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(text = "选择字幕", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }
                     }
                     
@@ -2201,13 +2201,13 @@ fun PlayerScreen(
                 item { Spacer(modifier = Modifier.height(16.dp)) }
                 item {
                     ListHeader {
-                        Text(text = "更多选项", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(text = "更多选项", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                 }
                 // Episode selection
                 if (playerData.cids.size > 1 && !interactionState.blocksEpisodes) {
                     item {
-                        androidx.wear.compose.material3.Button(
+                        com.qx.orbit.bili.presentation.miuix.Button(
                             onClick = {
                                 showMoreDialog = false
                                 showEpisodeDialog = true
@@ -2224,7 +2224,7 @@ fun PlayerScreen(
                 if (isBangumi && playerData.seasonId > 0 && !interactionState.blocksEpisodes) {
                     resumePoint?.let { rp ->
                         item {
-                            androidx.wear.compose.material3.Button(
+                            com.qx.orbit.bili.presentation.miuix.Button(
                                 onClick = {
                                     showMoreDialog = false
                                     showResumeDialog = true
@@ -2241,7 +2241,7 @@ fun PlayerScreen(
                 // 同系列切季
                 if (isBangumi && playerData.seriesSeasons.isNotEmpty() && !interactionState.blocksEpisodes) {
                     item {
-                        androidx.wear.compose.material3.Button(
+                        com.qx.orbit.bili.presentation.miuix.Button(
                             onClick = {
                                 showMoreDialog = false
                                 showSeasonDialog = true
@@ -2256,7 +2256,7 @@ fun PlayerScreen(
                 }
                 // Playback speed
                 item {
-                    androidx.wear.compose.material3.Button(
+                    com.qx.orbit.bili.presentation.miuix.Button(
                         onClick = {
                             val newSpeed = when (playbackSpeed) {
                                 1.0f -> 1.5f; 1.5f -> 2.0f; 2.0f -> 0.5f; else -> 1.0f
@@ -2273,7 +2273,7 @@ fun PlayerScreen(
                 // Loop toggle
                 item {
                     val isLooping = remember { mutableStateOf(SharedPreferencesUtil.getBoolean("player_loop", false)) }
-                    androidx.wear.compose.material3.Button(
+                    com.qx.orbit.bili.presentation.miuix.Button(
                         onClick = {
                             if (viewModel.interaction.state.value.blocksEpisodes) {
                                 RoundToast.show(context, "互动视频不支持循环播放")
@@ -2314,7 +2314,7 @@ fun PlayerScreen(
                     ListHeader {
                         Text(
                             text = "选集 (共${playerData.cids.size}集)",
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -2323,7 +2323,7 @@ fun PlayerScreen(
                 items(playerData.cids.size) { index ->
                     val isSelected = index == playerData.currentPageIndex
                     val pageName = playerData.pagenames.getOrNull(index).orEmpty().ifBlank { "分P${index + 1}" }
-                    androidx.wear.compose.material3.Button(
+                    com.qx.orbit.bili.presentation.miuix.Button(
                         onClick = {
                             viewModel.switchToEpisode(index)
                             showEpisodeDialog = false
@@ -2506,19 +2506,21 @@ private fun PlayerBottomProgressBar(
             val displayProgress = if (dragProgress >= 0f) dragProgress else (currentProgress.toFloat() / totalDuration.coerceAtLeast(1L)).coerceIn(0f, 1f)
             val displayTimeMs = if (dragProgress >= 0f) (dragProgress * totalDuration).toLong() else currentProgress
 
+            // miuix 进度条：8dp 胶囊轨道（白 22%）+ 高亮蓝进度，和全局进度条一个语言
             Box(
                 modifier = Modifier
                     .width(120.dp)
-                    .height(6.dp)
+                    .height(8.dp)
                     .onGloballyPositioned { onPositioned(it) }
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(Color.White.copy(alpha = 0.3f))
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Color.White.copy(alpha = 0.22f))
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(displayProgress)
                         .fillMaxHeight()
-                        .background(Color.White)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(Color(0xFF277AF7))
                 )
             }
             Text(

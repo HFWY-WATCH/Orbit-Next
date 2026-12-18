@@ -26,8 +26,8 @@ class RoundToastView @JvmOverloads constructor(
     private var toastText: String = ""
 
     // 🚀 更具高级感的透明度与颜色：深灰色透明背景
-    private val toastColor = 0xCC1A1A1A.toInt() 
-    private val borderColor = 0x33FFFFFF // 极细白边，增加立体感
+    private val toastColor = 0xE6222222.toInt() 
+    private val borderColor = 0x1FFFFFFF // 极细白边，增加立体感
     private val textColor = 0xFFFFFFFF.toInt()
 
     private val textSizeVal = dp(13).toFloat() // 略微调小字体更精致

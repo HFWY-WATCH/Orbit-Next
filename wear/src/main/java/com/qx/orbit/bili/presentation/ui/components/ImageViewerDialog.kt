@@ -71,13 +71,13 @@ import androidx.core.content.ContextCompat
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.PagerState
 import androidx.wear.compose.foundation.pager.rememberPagerState
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.CircularProgressIndicator
+import com.qx.orbit.bili.presentation.miuix.CircularProgressIndicator
 import androidx.wear.compose.material3.Dialog
-import androidx.wear.compose.material3.HorizontalPageIndicator
+import com.qx.orbit.bili.presentation.miuix.HorizontalPageIndicator
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.IconButton
+import com.qx.orbit.bili.presentation.miuix.IconButton
 import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text

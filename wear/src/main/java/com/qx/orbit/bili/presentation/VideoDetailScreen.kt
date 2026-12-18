@@ -104,15 +104,15 @@ import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ButtonGroup
 import androidx.wear.compose.material3.Dialog
-import androidx.wear.compose.material3.FilledIconButton
-import androidx.wear.compose.material3.HorizontalPageIndicator
+import com.qx.orbit.bili.presentation.miuix.FilledIconButton
+import com.qx.orbit.bili.presentation.miuix.HorizontalPageIndicator
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
@@ -165,7 +165,7 @@ import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import androidx.wear.compose.material3.SurfaceTransformation
 import coil.request.SuccessResult
 import androidx.compose.ui.graphics.lerp
-import androidx.wear.compose.material3.EdgeButton
+import com.qx.orbit.bili.presentation.miuix.EdgeButton
 import androidx.core.net.toUri
 import android.graphics.drawable.BitmapDrawable
 import android.util.LruCache
@@ -517,7 +517,7 @@ fun VideoDetailScreen(
                 ) {
                     Text(
                         text = if (isPageMultiSelect) "已选 ${selectedCachePageIndices.size}/$totalPages 个分P" else "选择要缓存的分P",
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -648,7 +648,7 @@ fun VideoDetailScreen(
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     ) {
                         val countTag = if (targetCollectionEpisodeForCache == null && selectedCachePageIndices.size > 1) " (共${selectedCachePageIndices.size}集)" else ""
-                        Text(if (showAudioQualitiesInCacheDialog) "选择音质$countTag" else "选择清晰度$countTag", color = MaterialTheme.colorScheme.primary)
+                        Text(if (showAudioQualitiesInCacheDialog) "选择音质$countTag" else "选择清晰度$countTag", color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
                 if (showAudioQualitiesInCacheDialog) {
@@ -942,7 +942,7 @@ fun VideoDetailScreen(
                             modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                         ) {
-                            Text("选择播放器", color = MaterialTheme.colorScheme.primary)
+                            Text("选择播放器", color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                     val players = listOf(
@@ -967,7 +967,7 @@ fun VideoDetailScreen(
                             modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                         ) {
-                            Text(if (tempSelectedPlayer == "pureAudioPlayer") "选择音质" else "选择清晰度", color = MaterialTheme.colorScheme.primary)
+                            Text(if (tempSelectedPlayer == "pureAudioPlayer") "选择音质" else "选择清晰度", color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                     if (tempSelectedPlayer == "pureAudioPlayer") {
@@ -1025,7 +1025,7 @@ fun VideoDetailScreen(
                     modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                 ) {
-                    Text("选择分P", color = MaterialTheme.colorScheme.primary)
+                    Text("选择分P", color = MaterialTheme.colorScheme.onSurface)
                 }
             }
             val pagenames = videoInfo?.pagenames ?: emptyList()
@@ -1091,7 +1091,7 @@ fun VideoDetailScreen(
                     modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                 ) {
-                    Text(collection?.title?.ifBlank { "合集视频" } ?: "合集视频", color = MaterialTheme.colorScheme.primary)
+                    Text(collection?.title?.ifBlank { "合集视频" } ?: "合集视频", color = MaterialTheme.colorScheme.onSurface)
                 }
             }
             items(collectionEpisodes.size) { index ->
@@ -1151,7 +1151,7 @@ fun VideoDetailScreen(
                     modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                 ) {
-                    Text("选择要缓存的合集视频", color = MaterialTheme.colorScheme.primary)
+                    Text("选择要缓存的合集视频", color = MaterialTheme.colorScheme.onSurface)
                 }
             }
             items(collectionEpisodes.size) { index ->
@@ -1604,7 +1604,7 @@ fun VideoDetailScreen(
                                     modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec),
                                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
                                 ) { 
-                                    Text("选择收藏夹", color = MaterialTheme.colorScheme.primary) 
+                                    Text("选择收藏夹", color = MaterialTheme.colorScheme.onSurface) 
                                 } 
                             }
                             items(folders!!.size) { index ->
@@ -1963,7 +1963,7 @@ fun VideoInfoPage(
                                             tag = url,
                                             styles = TextLinkStyles(
                                                 style = SpanStyle(
-                                                    color = MaterialTheme.colorScheme.primary,
+                                                    color = MaterialTheme.colorScheme.onSurface,
                                                     textDecoration = TextDecoration.Underline
                                                 )
                                             )
@@ -1987,7 +1987,7 @@ fun VideoInfoPage(
                             append(description)
                             if (description.isNotEmpty()) append("\n")
                             val formattedTags = tags.split("/").joinToString(" ") { "#${it.trim()}" }
-                            withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) {
+                            withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.onSurface)) {
                                 append(formattedTags)
                             }
                         }
@@ -2011,7 +2011,7 @@ fun VideoInfoPage(
                                     text = "简介",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.weight(1f))
                                 if (descOverflow || isDescExpanded) {
@@ -2398,7 +2398,7 @@ fun VideoCommentsPage(
                     Text(
                         "评论(${formatCount(replyCount)})",
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -2495,7 +2495,7 @@ fun VideoRelatedPage(
                     Text(
                         "相关推荐",
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

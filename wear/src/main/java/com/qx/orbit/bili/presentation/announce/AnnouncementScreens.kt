@@ -36,10 +36,10 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.Card
+import com.qx.orbit.bili.presentation.miuix.Card
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -201,7 +201,7 @@ private fun AnnouncementList(
                 Text(
                     text = "公告",
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.W700
                 )
             }
@@ -325,7 +325,7 @@ private fun PinnedBadge() {
     Box(
         modifier = Modifier
             .background(
-                color = Color(0xFFE53935),
+                color = Color(0xFF277AF7),
                 shape = RoundedCornerShape(4.dp)
             )
             .padding(horizontal = 4.dp, vertical = 1.dp)

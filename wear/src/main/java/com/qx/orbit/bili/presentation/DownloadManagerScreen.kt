@@ -1,5 +1,7 @@
 package com.qx.orbit.bili.presentation
 
+import com.qx.orbit.bili.presentation.miuix.Button
+import com.qx.orbit.bili.presentation.miuix.CompactButton
 import android.app.DownloadManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -155,7 +157,7 @@ fun DownloadManagerScreen(navController: NavController) {
                         Text(
                             text = "离线缓存",
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.W700
                         )
                     }
@@ -169,7 +171,7 @@ fun DownloadManagerScreen(navController: NavController) {
                                 .graphicsLayer { if (isRound) { with(transformationSpec) { applyContainerTransformation(scrollProgress) } } }
                                 .adaptiveTransformedHeight(this, transformationSpec),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     */
@@ -250,7 +252,7 @@ fun DownloadManagerScreen(navController: NavController) {
                                 .graphicsLayer { if (isRound) { with(transformationSpec) { applyContainerTransformation(scrollProgress) } } }
                                 .adaptiveTransformedHeight(this, transformationSpec),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }*/
 
@@ -416,7 +418,7 @@ fun DownloadManagerScreen(navController: NavController) {
                         ListHeader {
                             Text(
                                 text = "选集 (共${group.downloads.size}集)",
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -497,7 +499,7 @@ fun DownloadManagerScreen(navController: NavController) {
                             modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                         ) {
-                            Text("选择播放器", color = MaterialTheme.colorScheme.primary)
+                            Text("选择播放器", color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                     val players = listOf(

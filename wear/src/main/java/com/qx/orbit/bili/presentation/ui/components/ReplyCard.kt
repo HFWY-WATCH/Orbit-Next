@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,7 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.navigation.NavHostController
-import androidx.wear.compose.material3.Card
+import com.qx.orbit.bili.presentation.miuix.Card
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
@@ -250,7 +251,8 @@ fun ReplyCard(
         onLongClick = { showActionMenu = true },
         modifier = modifier.fillMaxWidth(),
         transformation = transformation,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Column(modifier = Modifier) {
             if (highlighted) {
@@ -380,7 +382,7 @@ fun ReplyCard(
                         .fillMaxWidth()
                         .background(
                             MaterialTheme.colorScheme.surfaceContainerHigh,
-                            RoundedCornerShape(6.dp)
+                            RoundedCornerShape(8.dp)
                         )
                         .padding(horizontal = 6.dp, vertical = 4.dp)
                 )
@@ -411,7 +413,7 @@ fun ReplyCard(
                                     else Modifier.size(108.dp)
                                 )
                                 .padding(end = 4.dp)
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .clickable { showImageDialog = Pair(fixedImages, index) },
                             contentScale = if (isSingle) ContentScale.Fit else ContentScale.Crop
                         )
@@ -555,7 +557,7 @@ fun ReplyCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.DarkGray.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
                         .clip(RoundedCornerShape(16.dp))
                         .clickable { onClick() }
                         .padding(8.dp)

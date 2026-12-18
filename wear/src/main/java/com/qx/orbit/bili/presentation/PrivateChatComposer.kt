@@ -27,7 +27,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.OutlinedTextField
+import com.qx.orbit.bili.presentation.miuix.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,11 +62,11 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
-import androidx.wear.compose.material3.FilledIconButton
-import androidx.wear.compose.material3.HorizontalPageIndicator
+import com.qx.orbit.bili.presentation.miuix.FilledIconButton
+import com.qx.orbit.bili.presentation.miuix.HorizontalPageIndicator
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -179,7 +179,7 @@ fun PrivateChatComposer(
                         ) {
                             Text(
                                 text = if (userName.isBlank()) "发送私信" else "私信 $userName",
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth()
@@ -199,7 +199,7 @@ fun PrivateChatComposer(
                                 placeholder = {
                                     Text(
                                         "输入消息",
-                                        color = MaterialTheme.colorScheme.outline
+                                        color = Color(0xFF999999)
                                     )
                                 },
                                 singleLine = false,
@@ -471,8 +471,8 @@ fun PrivateChatComposer(
 }
 
 private val EMOTE_TOKEN = "\\[[^]]+]".toRegex()
-private val ComposerEmoteColor = androidx.compose.ui.graphics.Color(0xFF00A0D8)
-private val ComposerLinkColor = androidx.compose.ui.graphics.Color(0xFFFB7299)
+private val ComposerEmoteColor = androidx.compose.ui.graphics.Color(0xFF7FB2FF)
+private val ComposerLinkColor = androidx.compose.ui.graphics.Color(0xFF277AF7)
 
 private fun isTextPackage(pkg: EmotePackage): Boolean =
     pkg.type == 4 || pkg.text.contains("颜文字")

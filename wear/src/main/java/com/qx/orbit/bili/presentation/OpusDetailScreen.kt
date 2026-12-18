@@ -65,15 +65,15 @@ import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ButtonGroup
-import androidx.wear.compose.material3.FilledIconButton
-import androidx.wear.compose.material3.HorizontalPageIndicator
+import com.qx.orbit.bili.presentation.miuix.FilledIconButton
+import com.qx.orbit.bili.presentation.miuix.HorizontalPageIndicator
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
@@ -282,7 +282,7 @@ fun OpusContentPage(
                         text = item.title,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
                     )
@@ -304,8 +304,8 @@ fun OpusContentPage(
                         .padding(vertical = 4.dp)
                         .clip(RoundedCornerShape(8.dp)),
                     contentScale = ContentScale.Crop,
-                    loading = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF2A2A2A))) },
-                    error = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF2A2A2A))) }
+                    loading = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF222222))) },
+                    error = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF222222))) }
                 )
             }
         }
@@ -338,7 +338,7 @@ fun OpusContentPage(
                         isVip = (item.upInfo?.vip_role ?: 0) > 0,
                         style = MaterialTheme.typography.titleSmall
                     )
-                    Text(text = item.pubTime, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                    Text(text = item.pubTime, style = MaterialTheme.typography.labelSmall, color = Color(0xFF999999))
                 }
             }
         }
@@ -359,8 +359,8 @@ fun OpusContentPage(
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable { showImageDialog = Pair(allImages, allImages.indexOf(fixedUrl).takeIf { it >= 0 } ?: 0) },
                             contentScale = ContentScale.FillWidth,
-                            loading = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF2A2A2A))) },
-                            error = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF2A2A2A))) }
+                            loading = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF222222))) },
+                            error = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF222222))) }
                         )
                     }
                 }
@@ -457,8 +457,8 @@ fun OpusContentPage(
                                         .clip(RoundedCornerShape(8.dp))
                                         .clickable { showImageDialog = Pair(allImages, allImages.indexOf(fixedUrl).takeIf { it >= 0 } ?: 0) },
                                     contentScale = ContentScale.FillWidth,
-                                    loading = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF2A2A2A))) },
-                                    error = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF2A2A2A))) }
+                                    loading = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF222222))) },
+                                    error = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF222222))) }
                                 )
                             }
                         }
@@ -610,7 +610,7 @@ fun OpusCommentsPage(
             ) {
                 Text(
                     "评论(${formatCount(replyCount)})",
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }

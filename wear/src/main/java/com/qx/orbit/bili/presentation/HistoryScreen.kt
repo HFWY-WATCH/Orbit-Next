@@ -21,7 +21,7 @@ import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
@@ -72,7 +72,7 @@ fun HistoryScreen(
                 ListHeader(
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
                 ) {
-                    Text("历史记录", color = MaterialTheme.colorScheme.primary)
+                    Text("历史记录", color = MaterialTheme.colorScheme.onSurface)
                 }
             }
 

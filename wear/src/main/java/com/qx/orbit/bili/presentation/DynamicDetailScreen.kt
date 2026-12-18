@@ -1,5 +1,6 @@
 package com.qx.orbit.bili.presentation
 
+import com.qx.orbit.bili.presentation.miuix.Card
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -158,7 +159,7 @@ fun DynamicDetailScreen(
                         ListHeader(
                             modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
-                        ) { Text("动态详情", color = MaterialTheme.colorScheme.primary) }
+                        ) { Text("动态详情", color = MaterialTheme.colorScheme.onSurface) }
                     }
                     
                     item {
@@ -199,7 +200,7 @@ fun DynamicDetailScreen(
                                                 else -> "发布了动态"
                                             },
                                             fontSize = 11.sp,
-                                            color = Color.Gray,
+                                            color = Color(0xFF999999),
                                             maxLines = 1
                                         )
                                     }
@@ -298,7 +299,7 @@ fun DynamicDetailScreen(
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .background(Color.DarkGray.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                                            .background(Color(0xFF2C2C2C), RoundedCornerShape(8.dp))
                                             .combinedClickable(
                                                 onLongClick = openCopyMenu,
                                                 onClick = {
@@ -314,7 +315,7 @@ fun DynamicDetailScreen(
                                         Text(
                                             text = "@${forward.userInfo?.name ?: "已失效动态"}",
                                             fontSize = 11.sp,
-                                            color = Color(0xFF64B5F6),
+                                            color = Color(0xFF277AF7),
                                             fontWeight = FontWeight.Bold
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
@@ -446,7 +447,7 @@ fun DynamicDetailScreen(
                                     Text(
                                         text = item.pubTime,
                                         fontSize = 10.sp,
-                                        color = Color.Gray,
+                                        color = Color(0xFF999999),
                                         textAlign = TextAlign.End
                                     )
                                 }

@@ -40,14 +40,14 @@ import androidx.navigation.NavController
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.PagerState
 import androidx.wear.compose.foundation.pager.rememberPagerState
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
+import com.qx.orbit.bili.presentation.miuix.AlertDialog
+import com.qx.orbit.bili.presentation.miuix.Button
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
-import androidx.wear.compose.material3.SuccessConfirmationDialog
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.curvedText
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
@@ -97,14 +97,21 @@ fun OneFingerZoomTutorialScreen(navController: NavController) {
         }
     }
 
-    SuccessConfirmationDialog(
-            visible = showSuccessDialog,
-            curvedText = {curvedText("你太棒了！")},
-            onDismissRequest = {
+    AlertDialog(
+        visible = showSuccessDialog,
+        onDismissRequest = {
+            showSuccessDialog = false
+            navController.popBackStack()
+        },
+        title = { Text("你太棒了！") },
+        text = { Text("已经学会单指缩放了") },
+        confirmButton = {
+            Button(onClick = {
                 showSuccessDialog = false
                 navController.popBackStack()
-            }
-        )
+            }) { Text("完成") }
+        }
+    )
 }
 
 @Composable

@@ -48,11 +48,11 @@ import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.HorizontalPageIndicator
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.HorizontalPageIndicator
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
@@ -217,7 +217,7 @@ fun ArticleContentPage(
                         text = item.title,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -249,7 +249,7 @@ fun ArticleContentPage(
                     Text(
                         text = if (item.ctime > 0) formatBiliTime(item.ctime) else "",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.Gray
+                        color = Color(0xFF999999)
                     )
                 }
             }
@@ -263,8 +263,8 @@ fun ArticleContentPage(
                     contentDescription = null,
                     modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec).graphicsLayer { if (isRound) { with(transformationSpec) { applyContainerTransformation(scrollProgress) } } }.height(160.dp).padding(vertical = 4.dp).clickable { showImageDialog = Pair(allImages, 0) },
                     contentScale = ContentScale.Crop,
-                    loading = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF2A2A2A))) },
-                    error = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF2A2A2A))) }
+                    loading = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF222222))) },
+                    error = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF222222))) }
                 )
             }
         }
@@ -281,8 +281,8 @@ fun ArticleContentPage(
                             contentDescription = null,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { showImageDialog = Pair(allImages, allImages.indexOf(fixedUrl).takeIf { it >= 0 } ?: 0) },
                             contentScale = ContentScale.Fit,
-                            loading = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF2A2A2A))) },
-                            error = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF2A2A2A))) }
+                            loading = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF222222))) },
+                            error = { Box(modifier = Modifier.fillMaxSize().background(Color(0xFF222222))) }
                         )
                     }
                     is ArticleSegment.Text -> {
@@ -304,7 +304,7 @@ fun ArticleContentPage(
                         Text(
                             text = seg.text,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp).clickable {
                                 try { context.startActivity(Intent(Intent.ACTION_VIEW, fixUrl(seg.url).toUri())) } catch (_: Exception) {}
                             }
@@ -331,10 +331,10 @@ fun ArticleContentPage(
                     modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec).graphicsLayer { if (isRound) { with(transformationSpec) { applyContainerTransformation(scrollProgress) } } }.padding(vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    Text("${formatCount(stats.view)}阅读", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                    Text("${formatCount(stats.like)}赞", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                    Text("${formatCount(stats.coin)}投币", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                    Text("${formatCount(stats.favorite)}收藏", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                    Text("${formatCount(stats.view)}阅读", style = MaterialTheme.typography.labelSmall, color = Color(0xFF999999))
+                    Text("${formatCount(stats.like)}赞", style = MaterialTheme.typography.labelSmall, color = Color(0xFF999999))
+                    Text("${formatCount(stats.coin)}投币", style = MaterialTheme.typography.labelSmall, color = Color(0xFF999999))
+                    Text("${formatCount(stats.favorite)}收藏", style = MaterialTheme.typography.labelSmall, color = Color(0xFF999999))
                 }
             }
         }
@@ -380,7 +380,7 @@ fun ArticleCommentsPage(
                 Text(
                     "评论(${formatCount(replyCount)})",
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.fillMaxWidth()
                 )
             }

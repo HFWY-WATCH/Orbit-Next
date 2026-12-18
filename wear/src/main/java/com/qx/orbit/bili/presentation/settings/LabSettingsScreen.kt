@@ -23,7 +23,7 @@ import androidx.wear.compose.material3.Icon
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Slider
+import com.qx.orbit.bili.presentation.miuix.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,17 +42,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.AlertDialog
-import androidx.wear.compose.material3.Card
-import androidx.wear.compose.material3.AlertDialog
+import com.qx.orbit.bili.presentation.miuix.AlertDialog
+import com.qx.orbit.bili.presentation.miuix.Card
+import com.qx.orbit.bili.presentation.miuix.AlertDialog
 import androidx.wear.compose.material3.CardDefaults
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.SwitchButton
+import com.qx.orbit.bili.presentation.miuix.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import com.qx.orbit.bili.R
@@ -75,7 +75,7 @@ import kotlin.math.roundToInt
 /**
  * 实验室：还没想好放哪儿的调节项都塞这里。
  *
- * 目前有四项：设置项图标、菜单排序、Toast 显示时长、自定义背景、清除引导。
+ * 目前有：设置项图标、菜单排序、Toast 显示时长、清除引导、测试崩溃报告。
  * 都是稳定功能，不再是「不保证能用」的试验田。
  *
  * 滑块用 **androidx.compose.material3.Slider**，跟「自定义取色」里那三条是同一个组件 ——
@@ -89,25 +89,9 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
     val context = LocalContext.current
 
     var value by remember { mutableFloatStateOf(AppConfig.toastDurationMs) }
-    // 背景遮罩强度：改了立刻生效，主界面那层 OrbitBackground 会跟着重组
-    var maskValue by remember { mutableFloatStateOf(AppConfig.backgroundMaskStrength) }
 
     // 译文目标语言的选择弹窗
     var showTranslateLangDialog by remember { mutableStateOf(false) }
-
-    // 自定义背景：选图前先确认相册权限。Android 13 起是 READ_MEDIA_IMAGES，
-    // 12 及以下是 READ_EXTERNAL_STORAGE；已授予「所有文件访问」的机器直接放行。
-    var showBackgroundPicker by remember { mutableStateOf(false) }
-    var showMediaPermissionDialog by remember { mutableStateOf(false) }
-    val mediaPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            showBackgroundPicker = true
-        } else {
-            RoundToast.show(context, "未授予相册权限，暂时无法选择背景图片", 3000)
-        }
-    }
 
     MiuixScaffold(
         scrollState = listState,
@@ -130,7 +114,7 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                 ) {
                     Text(
                         text = "实验室",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -215,7 +199,7 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                         Text(
                             text = "${value.roundToInt()} ms · 默认 ${AppConfig.DEFAULT_TOAST_DURATION_MS}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1
                         )
                         Slider(
@@ -248,149 +232,6 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                             maxLines = 1
                         )
                     }
-                }
-            }
-
-            // 背景遮罩：背景图铺满全应用，亮图需要压一层才读得清白字
-            item {
-                Card(
-                    onClick = { },
-                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .adaptiveTransformedHeight(this, transformationSpec),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    )
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = "背景遮罩",
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1
-                        )
-                        Text(
-                            text = maskLabel(maskValue),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1
-                        )
-                        Slider(
-                            value = maskValue,
-                            onValueChange = {
-                                maskValue = it
-                                AppConfig.previewBackgroundMask(it)
-                            },
-                            onValueChangeFinished = {
-                                AppConfig.saveBackgroundMask(context, maskValue)
-                            },
-                            valueRange = 0f..1f,
-                            steps = 19,
-                            colors = SliderDefaults.colors(
-                                thumbColor = MaterialTheme.colorScheme.primary,
-                                activeTrackColor = MaterialTheme.colorScheme.primary,
-                                inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                                activeTickColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f),
-                                inactiveTickColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 2.dp)
-                        )
-                        Text(
-                            text = "背景图压黑的程度，0 为原图，100% 为纯黑；所有页面统一",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
-            // 自定义背景：选一张图片，铺在菜单及二级菜单页的底色上。
-            // 选图复用私信那套 ImagePickerScreen，但限定单选、确认按钮文案为「应用」。
-            item {
-                val hasCustom = AppConfig.customBackgroundPath.isNotBlank()
-                Button(
-                    onClick = {
-                        if (hasMediaAccess(context)) {
-                            showBackgroundPicker = true
-                        } else {
-                            showMediaPermissionDialog = true
-                        }
-                    },
-                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .adaptiveTransformedHeight(this, transformationSpec),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        secondaryContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    ),
-                    icon = {
-                        if (AppConfig.settingsIconsEnabled) {
-                            if (hasCustom) {
-                                // 已设置时直接把当前背景缩成小圆预览
-                                AsyncImage(
-                                    model = ImageRequest.Builder(context)
-                                        .data(File(AppConfig.customBackgroundPath))
-                                        .crossfade(true)
-                                        .build(),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .clip(CircleShape)
-                                )
-                            } else {
-                                SettingIconBadge(imageVector = Icons.Default.Wallpaper)
-                            }
-                        }
-                    },
-                    label = { Text("自定义背景") },
-                    secondaryLabel = {
-                        Text(
-                            text = if (hasCustom) "已设置 · 点击更换图片" else "应用于菜单及二级菜单页面",
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                )
-            }
-
-            // 恢复默认：只在设过图片时出现，避免列表里挂一个永远点不动的条目
-            if (AppConfig.customBackgroundPath.isNotBlank()) {
-                item {
-                    Button(
-                        onClick = {
-                            AppConfig.clearCustomBackground(context)
-                            RoundToast.show(context, "已恢复默认背景")
-                        },
-                        transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .adaptiveTransformedHeight(this, transformationSpec),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            secondaryContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        ),
-                        icon = {
-                            if (AppConfig.settingsIconsEnabled) {
-                                SettingIconBadge(imageVector = Icons.Default.RestartAlt)
-                            }
-                        },
-                        label = { Text("恢复默认背景") },
-                        secondaryLabel = {
-                            Text(
-                                text = "清除当前图片，恢复主题默认底色",
-                                style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1
-                            )
-                        }
-                    )
                 }
             }
 
@@ -493,98 +334,6 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
             }
         )
 
-        // 相册权限说明：先解释用途，再由用户决定是否授权
-        AlertDialog(
-            visible = showMediaPermissionDialog,
-            onDismissRequest = { showMediaPermissionDialog = false },
-            title = { Text("需要相册权限") },
-            text = {
-                Text(
-                    text = "选择背景图片需要读取本机相册。应用仅读取你主动选中的图片，不访问其他内容。",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showMediaPermissionDialog = false
-                        mediaPermissionLauncher.launch(mediaPermissionName())
-                    },
-                    label = { Text("去授权") }
-                )
-            },
-            dismissButton = {
-                Button(
-                    onClick = { showMediaPermissionDialog = false },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    label = { Text("取消") }
-                )
-            }
-        )
-
-        if (showBackgroundPicker) {
-            Dialog(
-                onDismissRequest = { showBackgroundPicker = false },
-                properties = DialogProperties(usePlatformDefaultWidth = false)
-            ) {
-                ImagePickerScreen(
-                    title = "选择背景图片",
-                    confirmLabel = "应用",
-                    maxSelection = 1,
-                    onImagesSelected = { files ->
-                        val source = files.firstOrNull()
-                        if (source != null) {
-                            val path = AppConfig.setCustomBackground(context, source)
-                            RoundToast.show(
-                                context,
-                                if (path != null) "背景图片已更新" else "背景图片保存失败，请重新选择"
-                            )
-                        }
-                        showBackgroundPicker = false
-                    },
-                    onBack = { showBackgroundPicker = false }
-                )
-            }
-        }
-    }
-}
-
-/** 读取相册所需的运行时权限名称：Android 13 起改为 READ_MEDIA_IMAGES。 */
-private fun mediaPermissionName(): String =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        Manifest.permission.READ_MEDIA_IMAGES
-    } else {
-        Manifest.permission.READ_EXTERNAL_STORAGE
-    }
-
-/**
- * 是否已具备读取相册的能力。
- *
- * 三种情况放行：已授予「所有文件访问」（实验室里可用 Shizuku 开启）、
- * 已授予完整相册权限、Android 14 上授予了「仅选择的照片」。
- */
-private fun hasMediaAccess(context: android.content.Context): Boolean {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()) return true
-    if (ContextCompat.checkSelfPermission(context, mediaPermissionName()) == PackageManager.PERMISSION_GRANTED) return true
-    if (Build.VERSION.SDK_INT >= 34 &&
-        ContextCompat.checkSelfPermission(
-            context,
-            "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
-        ) == PackageManager.PERMISSION_GRANTED
-    ) return true
-    return false
-}
-
-/** 遮罩强度的文字标签：0 原图，1 纯黑，中间给个直观百分比。 */
-private fun maskLabel(strength: Float): String {
-    val percent = (strength.coerceIn(0f, 1f) * 100).roundToInt()
-    return when {
-        percent == 0 -> "0% · 原图直出"
-        percent >= 100 -> "100% · 纯黑"
-        else -> "$percent% · 默认 ${(AppConfig.DEFAULT_BG_MASK * 100).roundToInt()}%"
     }
 }
 

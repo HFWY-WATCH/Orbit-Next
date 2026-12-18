@@ -1,8 +1,8 @@
 package com.qx.orbit.bili.presentation.about
 
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.wear.compose.material3.AlertDialog
-import androidx.wear.compose.material3.EdgeButton
+import com.qx.orbit.bili.presentation.miuix.AlertDialog
+import com.qx.orbit.bili.presentation.miuix.EdgeButton
 import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -48,15 +48,15 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.ScreenScaffoldDefaults.contentPadding
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.TitleCard
+import com.qx.orbit.bili.presentation.miuix.TitleCard
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.compose.foundation.text.ClickableText
 import com.qx.orbit.bili.R
@@ -106,7 +106,7 @@ fun AboutScreen(navController: NavController) {
                         .adaptiveTransformedHeight(this, transformationSpec),
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
                 ) {
-                    Text(text = stringResource(R.string.about_software), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.W700)
+                    Text(text = stringResource(R.string.about_software), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.W700)
                 }
             }
 
@@ -137,7 +137,7 @@ fun AboutScreen(navController: NavController) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text(text = stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.W700)
+                    Text(text = stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.W700)
                     // 版本信息同一行：左框是上游源码版本，右框是当前应用版本，点任意一个都计入解锁次数
                     Row(
                         modifier = Modifier

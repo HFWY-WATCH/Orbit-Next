@@ -29,11 +29,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.HorizontalDivider
+import com.qx.orbit.bili.presentation.miuix.HorizontalDivider
 import androidx.compose.material3.Switch
 import androidx.compose.ui.draw.clip
-import androidx.wear.compose.material3.Card
-import androidx.compose.material3.Slider
+import com.qx.orbit.bili.presentation.miuix.Card
+import com.qx.orbit.bili.presentation.miuix.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,17 +62,17 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Dialog
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
-import androidx.wear.compose.material3.SwitchButton
+import com.qx.orbit.bili.presentation.miuix.SwitchButton
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.TitleCard
+import com.qx.orbit.bili.presentation.miuix.TitleCard
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import com.google.gson.Gson
 import com.qx.orbit.bili.presentation.ui.components.WearLoadingIndicator
@@ -131,7 +131,7 @@ fun SettingsScreen(navController: NavController) {
                 ) {
                     Text(
                         text = "设置",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -287,7 +287,7 @@ fun SettingPreferenceScreen(navController: NavController) {
                 ) {
                     Text(
                         text = "偏好设置",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -479,7 +479,7 @@ fun SettingApsisPlayerScreen(navController: NavController) {
                 ) {
                     Text(
                         text = "Apsis Player 设置",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -513,7 +513,7 @@ fun SettingApsisPlayerScreen(navController: NavController) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text(text = "Apsis Player", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.W700)
+                    Text(text = "Apsis Player", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.W700)
                     Text(text = BuildConfig.VERSION_NAME, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
                 }
             }
@@ -679,7 +679,7 @@ fun SettingApsisPlayerScreen(navController: NavController) {
                                 ListHeader {
                                     Text(
                                         text = "旋转方向",
-                                        color = MaterialTheme.colorScheme.primary,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         textAlign = TextAlign.Center
@@ -891,7 +891,7 @@ fun SettingUIScreen(navController: NavController) {
                 ) {
                     Text(
                         text = "界面设置",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -976,7 +976,7 @@ fun SettingUIScreen(navController: NavController) {
                             Text(
                                 text = String.format(LocalLocale.current.platformLocale, "%.1f", dpiScale),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Slider(
@@ -998,34 +998,6 @@ fun SettingUIScreen(navController: NavController) {
                 }
             }
 
-            // —— 彩蛋模式 ——
-            item {
-                val eggContext = LocalContext.current
-                var eggOn by remember { mutableStateOf(AppConfig.easterEggEnabled) }
-                SwitchButton(
-                    checked = eggOn,
-                    onCheckedChange = { enabled ->
-                        eggOn = enabled
-                        AppConfig.saveEasterEggEnabled(eggContext, enabled)
-                    },
-                    label = { Text("彩蛋模式", maxLines = 1) },
-                    secondaryLabel = {
-                        Text(
-                            text = if (AppConfig.easterEggActive) {
-                                "今天生效中 · 全应用绿色"
-                            } else {
-                                "可能在某些节日会有神秘的作用？"
-                            },
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .adaptiveTransformedHeight(this, transformationSpec)
-                )
-            }
             item { Spacer(Modifier.height(24.dp)) }
         }
     }
@@ -1061,7 +1033,7 @@ fun SettingLoginStatusScreen(navController: NavController) {
                 ) {
                     Text(
                         text = "登录状态管理",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -1211,7 +1183,7 @@ fun SettingVideoRenderScreen(navController: NavController) {
                 ) {
                     Text(
                         text = "视频渲染",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -1415,7 +1387,7 @@ fun SettingPlayerEngineScreen(navController: NavController) {
                 ) {
                     Text(
                         text = "播放引擎",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -1573,7 +1545,7 @@ fun SettingCacheLocationScreen(navController: NavController) {
                 ) {
                     Text(
                         text = "视频缓存位置",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -1743,7 +1715,7 @@ fun SettingPlayerChooseScreen(navController: NavController) {
                 ) {
                     Text(
                         text = "默认播放器",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -1926,7 +1898,7 @@ fun SettingVideoQualityScreen(navController: NavController) {
                 ) {
                     Text(
                         text = "视频清晰度",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -2070,7 +2042,7 @@ fun SettingNetworkQualityScreen(navController: NavController) {
                 ) {
                     Text(
                         text = "按网络设置画质",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -2316,7 +2288,7 @@ private fun QualityPickerDialog(
                                 .fillMaxWidth()
                                 .adaptiveTransformedHeight(this, transformationSpec)
                         ) {
-                            Text(text = title, color = MaterialTheme.colorScheme.primary)
+                            Text(text = title, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
 

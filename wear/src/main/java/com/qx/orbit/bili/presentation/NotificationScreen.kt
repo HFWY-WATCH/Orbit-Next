@@ -21,8 +21,8 @@ import androidx.navigation.NavController
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.Button
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.Button
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
@@ -77,7 +77,7 @@ fun NotificationScreen(
                     modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                     transformation = rememberAdaptiveSurfaceTransformation(transformationSpec)
                 ) {
-                    Text(title, color = MaterialTheme.colorScheme.primary)
+                    Text(title, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
 

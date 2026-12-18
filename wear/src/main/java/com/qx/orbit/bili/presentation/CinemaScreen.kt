@@ -37,13 +37,13 @@ import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.CircularProgressIndicator
+import com.qx.orbit.bili.presentation.miuix.CircularProgressIndicator
 import androidx.wear.compose.material3.Dialog
-import androidx.wear.compose.material3.HorizontalPageIndicator
+import com.qx.orbit.bili.presentation.miuix.HorizontalPageIndicator
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -108,7 +108,7 @@ fun CinemaScreen(navController: NavHostController, viewModel: CinemaViewModel = 
                         ListHeader(
                             modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
-                        ) { Text("影视 · ${category.title}", color = MaterialTheme.colorScheme.primary) }
+                        ) { Text("影视 · ${category.title}", color = MaterialTheme.colorScheme.onSurface) }
                     }
                     item {
                         Button(
@@ -254,7 +254,7 @@ private fun CinemaSelectionDialog(
                     ListHeader(
                         modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
-                    ) { Text(title, color = MaterialTheme.colorScheme.primary) }
+                    ) { Text(title, color = MaterialTheme.colorScheme.onSurface) }
                 }
                 items(labels.size) { index ->
                     val isSelected = selectedIndex == index

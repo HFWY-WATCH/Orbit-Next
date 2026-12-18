@@ -33,13 +33,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.AlertDialog
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.AlertDialog
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.Card
+import com.qx.orbit.bili.presentation.miuix.Card
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -108,7 +108,7 @@ fun UpdateScreen(
                     modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, spec),
                     transformation = if (isRound) SurfaceTransformation(spec) else null
                 ) {
-                    Text("检查更新", color = MaterialTheme.colorScheme.primary)
+                    Text("检查更新", color = MaterialTheme.colorScheme.onSurface)
                 }
             }
 

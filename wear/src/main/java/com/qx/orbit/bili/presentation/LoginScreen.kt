@@ -30,7 +30,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
 import androidx.wear.compose.foundation.rotary.rotaryScrollable
-import androidx.compose.material3.OutlinedTextField
+import com.qx.orbit.bili.presentation.miuix.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,12 +45,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.CompactButton
+import com.qx.orbit.bili.presentation.miuix.CompactButton
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.FilledIconButton
+import com.qx.orbit.bili.presentation.miuix.FilledIconButton
 import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -62,9 +62,9 @@ import com.qx.orbit.bili.presentation.viewmodel.HdQrStatus
 import com.qx.orbit.bili.presentation.viewmodel.LoginState
 import com.qx.orbit.bili.presentation.viewmodel.LoginViewModel
 import com.qx.orbit.bili.util.SharedPreferencesUtil
-import androidx.wear.compose.material3.HorizontalPageIndicator
+import com.qx.orbit.bili.presentation.miuix.HorizontalPageIndicator
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import com.google.gson.Gson
 import com.qx.orbit.bili.data.remote.CookieManager
 import com.qx.orbit.bili.presentation.viewmodel.HdQrCodeState
@@ -431,7 +431,7 @@ private fun PhoneLoginPage(
                 Text(
                     text = if (step == 1) "手机号登录" else if (useSms) "输入验证码" else "输入密码",
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -712,7 +712,7 @@ private fun RiskVerifyPage(
                 Text(
                     text = "安全验证",
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Text(
@@ -772,7 +772,7 @@ private fun RiskVerifyPage(
                 Text(
                     text = state.message,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFFFF6B6B),
+                    color = Color(0xFFFF5C5C),
                     textAlign = TextAlign.Center,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
@@ -926,7 +926,7 @@ private fun CookieImportPage(onLoginSuccess: () -> Unit) {
                 SuccessContent(onDone = { onLoginSuccess() })
             } else {
                 ListHeader() {
-                    Text(text = "Cookie 导入", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) }
+                    Text(text = "Cookie 导入", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) }
                 if (error != null) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(error!!, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
@@ -981,7 +981,7 @@ private fun CookieImportPage(onLoginSuccess: () -> Unit) {
 private fun QrContent(qrImage: android.graphics.Bitmap?, message: String) {
     val isScanned = message.contains("已扫码") || message.contains("手机上")
 
-    Text("扫码登录", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+    Text("扫码登录", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
     Spacer(modifier = Modifier.height(6.dp))
 
     if (isScanned) {

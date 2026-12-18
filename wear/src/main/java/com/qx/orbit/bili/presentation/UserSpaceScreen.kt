@@ -15,7 +15,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.OutlinedTextField
+import com.qx.orbit.bili.presentation.miuix.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,19 +48,19 @@ import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.EdgeButton
+import com.qx.orbit.bili.presentation.miuix.EdgeButton
 import androidx.wear.compose.material3.EdgeButtonDefaults
 import androidx.wear.compose.material3.EdgeButtonSize
-import androidx.wear.compose.material3.HorizontalPageIndicator
+import com.qx.orbit.bili.presentation.miuix.HorizontalPageIndicator
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.TextButton
+import com.qx.orbit.bili.presentation.miuix.TextButton
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import coil.compose.AsyncImage
 import coil.imageLoader
@@ -93,8 +93,8 @@ import com.qx.orbit.bili.presentation.viewmodel.BlacklistUser
 import com.qx.orbit.bili.presentation.viewmodel.UserSpaceViewModel
 import com.qx.orbit.bili.util.formatCount
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.wear.compose.material3.AlertDialog
-import androidx.wear.compose.material3.Card
+import com.qx.orbit.bili.presentation.miuix.AlertDialog
+import com.qx.orbit.bili.presentation.miuix.Card
 import androidx.wear.compose.material3.CardDefaults
 import com.qx.orbit.bili.presentation.ui.components.RoundToast
 import kotlinx.coroutines.launch
@@ -272,7 +272,7 @@ fun UserDynamicsPage(
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = "${formatCount(info.fans)}粉丝", fontSize = 12.sp, color = Color.Gray)
+                            Text(text = "${formatCount(info.fans)}粉丝", fontSize = 12.sp, color = Color(0xFF999999))
                             Spacer(modifier = Modifier.width(8.dp))
                             TextButton(onClick = { navController.navigate("following_list/${info.mid}") }) {
                                 Text(text = "${info.following}关注", fontSize = 12.sp)
@@ -282,7 +282,7 @@ fun UserDynamicsPage(
                         Text(
                             text = info.sign,
                             fontSize = 12.sp,
-                            color = Color.Gray,
+                            color = Color(0xFF999999),
                             maxLines = if (signExpanded.value) Int.MAX_VALUE else 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.clickable { signExpanded.value = !signExpanded.value }
@@ -422,7 +422,7 @@ fun UserVideosPage(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("发布的视频", color = MaterialTheme.colorScheme.primary)
+                        Text("发布的视频", color = MaterialTheme.colorScheme.onSurface)
                         Spacer(modifier = Modifier.weight(1f))
                         // 放大镜：只搜这个 UP 发的视频，取色跟随个人中心
                         Icon(
@@ -515,7 +515,7 @@ fun UserArticlesPage(
                     modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                 ) {
-                    Text("发布的图文", color = MaterialTheme.colorScheme.primary)
+                    Text("发布的图文", color = MaterialTheme.colorScheme.onSurface)
                 }
             }
             if (articles.isEmpty()) {
@@ -642,7 +642,7 @@ fun UserBlacklistPage(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("黑名单", color = MaterialTheme.colorScheme.primary)
+                            Text("黑名单", color = MaterialTheme.colorScheme.onSurface)
                             Spacer(Modifier.weight(1f))
                             if (users.isNotEmpty()) {
                                 Text(
@@ -831,7 +831,7 @@ private fun UserVideoSearchDialog(
                             modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec),
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
                         ) {
-                            Text("搜索 TA 的视频", color = MaterialTheme.colorScheme.primary)
+                            Text("搜索 TA 的视频", color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                     item {

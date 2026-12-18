@@ -51,7 +51,7 @@ fun UserAvatar(
                 if (isLive) Modifier.padding(2.dp).border(
                     width = 2.dp,
                     brush = Brush.linearGradient(
-                        colors = listOf(Color(0xFFFB7299), Color(0xFFFF85A1))
+                        colors = listOf(Color(0xFF277AF7), Color(0xFFFF85A1))
                     ),
                     shape = CircleShape
                 ).padding(2.dp) else Modifier

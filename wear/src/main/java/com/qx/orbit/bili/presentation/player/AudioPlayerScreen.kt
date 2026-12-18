@@ -54,14 +54,14 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.Button
+import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ButtonGroup
 import androidx.wear.compose.material3.Dialog
-import androidx.wear.compose.material3.FilledIconButton
+import com.qx.orbit.bili.presentation.miuix.FilledIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
-import androidx.wear.compose.material3.ListHeader
+import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.LocalRippleConfiguration
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -460,7 +460,7 @@ fun AudioPlayerScreen(
             item { Spacer(modifier = Modifier.height(16.dp)) }
             item {
                 ListHeader {
-                    Text(text = "选择字幕", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(text = "选择字幕", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
             }
             item {
@@ -529,7 +529,7 @@ fun AudioPlayerScreen(
             item { Spacer(modifier = Modifier.height(16.dp)) }
             item {
                 ListHeader {
-                    Text(text = "更多选项", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(text = "更多选项", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
             }
             item {
@@ -609,7 +609,7 @@ private fun AudioHoldSeekOverlay(
             Text(
                 text = if (rewind) "快退 -${formatAudioSeconds(offsetMs / 1000)}" else "快进 +${formatAudioSeconds(offsetMs / 1000)}",
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
