@@ -185,6 +185,41 @@ class PlayerInteractionLogicTest {
         assertFalse(state.shouldWait(secondTap = false, holding = true, gesture = PlayerDragGesture.None))
     }
 
+    @Test
+    fun seekGestureOnlyAvailableWhileControlsAreShown() {
+        // 控件显示：可以拖进度，即使放大过也优先 seek
+        val shown = playerGestureCapabilities(
+            controlsVisible = true, scale = 2f, prepared = true, live = false, hasDuration = true
+        )
+        assertTrue(shown.canSeek)
+        assertFalse(shown.canPan)
+
+        // 控件隐藏且放大过：滑动平移画面，不调进度
+        val hiddenZoomed = playerGestureCapabilities(
+            controlsVisible = false, scale = 2f, prepared = true, live = false, hasDuration = true
+        )
+        assertFalse(hiddenZoomed.canSeek)
+        assertTrue(hiddenZoomed.canPan)
+
+        // 控件隐藏且未放大：滑动什么也不做
+        val hiddenNormal = playerGestureCapabilities(
+            controlsVisible = false, scale = 1f, prepared = true, live = false, hasDuration = true
+        )
+        assertFalse(hiddenNormal.canSeek)
+        assertFalse(hiddenNormal.canPan)
+
+        // 直播 / 未就绪 / 没有时长：显示控件也不能拖进度
+        assertFalse(
+            playerGestureCapabilities(true, 1f, true, live = true, hasDuration = true).canSeek
+        )
+        assertFalse(
+            playerGestureCapabilities(true, 1f, prepared = false, live = false, hasDuration = true).canSeek
+        )
+        assertFalse(
+            playerGestureCapabilities(true, 1f, prepared = true, live = false, hasDuration = false).canSeek
+        )
+    }
+
     private fun drag(dx: Float, dy: Float, second: Boolean = false, enabled: Boolean = true) =
         playerDragGesture(dx, dy, 8f, second, enabled, true, true, true)
 }

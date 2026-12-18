@@ -28,7 +28,7 @@ class CinemaSearchFollowTest {
     @Test fun cinemaSearchRetriesTheFailedPageWithoutSkippingResults() = runTest(dispatcher) {
         val requestedPages = mutableListOf<Int>()
         var fail = true
-        val model = SearchViewModel { _, page, tab ->
+        val model = SearchViewModel { _, page, tab, _ ->
             assertEquals(SearchTab.CINEMA, tab)
             requestedPages += page
             if (page == 2 && fail) error("网络错误")
@@ -54,7 +54,7 @@ class CinemaSearchFollowTest {
 
     @Test fun oldSearchResponseDoesNotReplaceNewKeywordResults() = runTest(dispatcher) {
         val oldResponse = CompletableDeferred<Unit>()
-        val model = SearchViewModel { keyword, _, _ ->
+        val model = SearchViewModel { keyword, _, _, _ ->
             if (keyword == "旧关键词") withContext(NonCancellable) { oldResponse.await() }
             SearchPage(listOf(keyword), false)
         }
@@ -71,7 +71,7 @@ class CinemaSearchFollowTest {
 
     @Test fun cinemaSearchStopsAfterReportedLastPageWithoutRequestingAnotherPage() = runTest(dispatcher) {
         val pages = mutableListOf<Int>()
-        val model = SearchViewModel { _, page, _ ->
+        val model = SearchViewModel { _, page, _, _ ->
             pages += page
             SearchPage(listOf(VideoCard(seasonId = 42, type = "cinema")), false)
         }

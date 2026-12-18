@@ -41,6 +41,28 @@ internal fun playerDragGesture(
 
 internal fun oneFingerZoomFactor(deltaDp: Float): Float = exp(deltaDp / 160f)
 
+internal data class PlayerGestureCapabilities(
+    val canSeek: Boolean,
+    val canPan: Boolean
+)
+
+/**
+ * 播放器手势分工：
+ * - 点出控件（六个按钮 + 进度条）后，横向拖动才用来调进度；
+ * - 没点出控件且画面放大过时，滑动用来平移画面；
+ * - 其余情况（未放大、控件隐藏）滑动不做任何事。
+ */
+internal fun playerGestureCapabilities(
+    controlsVisible: Boolean,
+    scale: Float,
+    prepared: Boolean,
+    live: Boolean,
+    hasDuration: Boolean
+): PlayerGestureCapabilities = PlayerGestureCapabilities(
+    canSeek = controlsVisible && prepared && !live && hasDuration,
+    canPan = scale > 1.05f && !controlsVisible
+)
+
 internal fun distanceSeekWindowMs(durationMs: Long, distanceDp: Float): Double {
     val nearWindow = min(durationMs.coerceAtLeast(0L).toDouble(), 30_000.0)
     val fraction = (distanceDp.coerceAtLeast(0f) / 120f).coerceIn(0f, 1f)

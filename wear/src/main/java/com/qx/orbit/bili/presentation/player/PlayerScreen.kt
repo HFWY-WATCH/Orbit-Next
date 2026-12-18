@@ -1263,6 +1263,13 @@ fun PlayerScreen(
         animationSpec = tween(durationMillis = 250),
         label = "threeStageScale"
     )
+    val gestureCapabilities = playerGestureCapabilities(
+        controlsVisible = showControls,
+        scale = scale,
+        prepared = isPrepared,
+        live = isLive,
+        hasDuration = totalDuration > 0L
+    )
 
     Box(
         modifier = Modifier
@@ -1291,9 +1298,8 @@ fun PlayerScreen(
                 PlayerGestureCallbacks(
                     zoomEnabled = SharedPreferencesUtil.getBoolean("player_scale", true),
                     oneFingerZoomEnabled = SharedPreferencesUtil.getBoolean("player_one_finger_zoom", false),
-                    canPan = scale > 1.05f && !showControls,
-                    // 放大后仍要能拖进度：横向拖动优先 seek，纵向才平移画面
-                    canSeek = isPrepared && !isLive && totalDuration > 0L,
+                    canPan = gestureCapabilities.canPan,
+                    canSeek = gestureCapabilities.canSeek,
                     // 长按快进与缩放互不影响
                     canLongPress = foregroundVideo && isPrepared && isPlaying && !showControls && !isLive &&
                         SharedPreferencesUtil.getBoolean("player_longclick", true),
