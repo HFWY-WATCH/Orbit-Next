@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -144,9 +145,11 @@ fun Button(
 ) {
     val container = if (enabled) colors.containerColor else colors.disabledContainerColor
     val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
+    val iconColor = if (enabled) colors.iconColor else colors.disabledIconColor
+    val secondaryColor = if (enabled) colors.secondaryContentColor else colors.disabledSecondaryContentColor
     Box(
         modifier = modifier
-            .defaultMinSize(minHeight = 48.dp)
+            .defaultMinSize(minHeight = if (secondaryLabel != null) 56.dp else 48.dp)
             .miuixPress(enabled, onLongClick, onClick)
             .clip(RoundedCornerShape(50))
             .background(container)
@@ -157,35 +160,68 @@ fun Button(
         contentAlignment = Alignment.Center
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
-            if (label != null) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
+            when {
+                // 带副标题的按钮按 miuix 列表行排版：左图标 + 左对齐标题/副标题（参考标准应用卡片）
+                secondaryLabel != null -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (icon != null) {
+                            Box(contentAlignment = Alignment.Center) {
+                                CompositionLocalProvider(LocalContentColor provides iconColor) { icon() }
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.Start
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                if (label != null) label() else content()
+                            }
+                            CompositionLocalProvider(LocalContentColor provides secondaryColor) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Start
+                                ) { secondaryLabel() }
+                            }
+                        }
+                    }
+                }
+                label != null -> {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            if (icon != null) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    CompositionLocalProvider(LocalContentColor provides iconColor) { icon() }
+                                }
+                            }
+                            label()
+                        }
+                    }
+                }
+                else -> {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         if (icon != null) {
-                            Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) { icon() }
+                            Box(contentAlignment = Alignment.Center) {
+                                CompositionLocalProvider(LocalContentColor provides iconColor) { icon() }
+                            }
                         }
-                        label()
+                        content()
                     }
-                    if (secondaryLabel != null) {
-                        CompositionLocalProvider(
-                            LocalContentColor provides contentColor.copy(alpha = 0.72f)
-                        ) { Row { secondaryLabel() } }
-                    }
-                }
-            } else {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    if (icon != null) {
-                        Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) { icon() }
-                    }
-                    content()
                 }
             }
         }
@@ -231,7 +267,7 @@ fun CompactButton(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     if (icon != null) {
-                        Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) { icon() }
+                        Box(contentAlignment = Alignment.Center) { icon() }
                     }
                     label()
                 }
@@ -241,7 +277,7 @@ fun CompactButton(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     if (icon != null) {
-                        Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) { icon() }
+                        Box(contentAlignment = Alignment.Center) { icon() }
                     }
                     content()
                 }
@@ -348,7 +384,10 @@ fun FilledIconButton(
 
 /**
  * miuix 底缘按钮：保留 Wear M3 的 [EdgeButtonSize] / 颜色参数，
- * 内部画成 miuix 的胶囊底键，并跟随 [MiuixScaffold] 的高度从底边伸缩。
+ * 内部画成 miuix-wear 的胶囊底键：
+ * - 在 [MiuixScaffold] 的 edgeButton 槽位里，跟随列表剩余空间从底边伸缩（[LocalMiuixEdgeButtonHeight]）；
+ *   外层固定占 45dp / 36dp 的固有高度，保证骨架能测到按钮高度，滚动到底时能正常长出来。
+ * - 独立使用（对话框、播放器浮层等）时按 miuix-wear 原始尺寸显示，不被撑满。
  */
 @Composable
 fun EdgeButton(
@@ -371,30 +410,44 @@ fun EdgeButton(
     val material = if (
         container.red < 0.28f && container.green < 0.28f && container.blue < 0.36f
     ) EdgeButtonMaterial.Regular else EdgeButtonMaterial.Highlight
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(modifier)
-            .wrapContentHeight(align = Alignment.Bottom, unbounded = true),
-        contentAlignment = Alignment.BottomCenter
-    ) {
+    val motion = EdgeButtonMotion(
+        size = if (extraSmall) XwEdgeButtonSize.Mid else XwEdgeButtonSize.Normal,
+        reveal = reveal
+    )
+    val body: @Composable BoxScope.() -> Unit = {
+        CompositionLocalProvider(LocalContentColor provides contentColor) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                content()
+            }
+        }
+    }
+    if (available == null) {
         XwEdgeButton(
             onClick = onClick,
-            motion = EdgeButtonMotion(
-                size = if (extraSmall) XwEdgeButtonSize.Mid else XwEdgeButtonSize.Normal,
-                reveal = reveal
-            ),
+            modifier = modifier,
+            motion = motion,
             material = material,
-            enabled = enabled
+            enabled = enabled,
+            content = body
+        )
+    } else {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(modifier)
+                .height(targetHeight),
+            contentAlignment = Alignment.BottomCenter
         ) {
-            CompositionLocalProvider(LocalContentColor provides contentColor) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    content()
-                }
-            }
+            XwEdgeButton(
+                onClick = onClick,
+                motion = motion,
+                material = material,
+                enabled = enabled,
+                content = body
+            )
         }
     }
 }

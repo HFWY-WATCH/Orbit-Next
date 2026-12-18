@@ -140,13 +140,14 @@ fun TitleCard(
             .background(colors.containerColor)
             .then(if (border != null) Modifier.border(border, shape) else Modifier)
             .padding(contentPadding),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.Start
     ) {
         CompositionLocalProvider(LocalContentColor provides colors.contentColor) {
             if (time != null) time()
+            // miuix 列表卡片：标题与正文统一左对齐，不再居中
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
+                horizontalArrangement = Arrangement.Start,
                 modifier = Modifier.fillMaxWidth()
             ) { title() }
             if (subtitle != null) subtitle()

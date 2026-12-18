@@ -165,9 +165,9 @@ fun PrivateChatScreen(
                 buttonSize = edgeButtonSize,
                 enabled = !state.isLoading && state.errorMessage == null,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    iconColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    iconColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             ) {
                 Icon(
