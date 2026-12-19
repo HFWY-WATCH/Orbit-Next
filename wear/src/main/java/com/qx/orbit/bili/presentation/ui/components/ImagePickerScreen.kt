@@ -32,6 +32,8 @@ import com.qx.orbit.bili.presentation.miuix.EdgeButton
 import com.qx.orbit.bili.presentation.miuix.FilledIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
+import androidx.wear.compose.material3.EdgeButtonDefaults
+import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
@@ -117,8 +119,56 @@ fun ImagePickerScreen(
         }
     }
 
+    val confirmSelection: () -> Unit = {
+        if (!resolving) {
+            val uris = mediaItems
+                .filter { selectedUris.contains(it.uri) }
+                .map { it.uri }
+            if (uris.isNotEmpty()) {
+                resolving = true
+                scope.launch {
+                    val files = withContext(Dispatchers.IO) {
+                        uris.mapNotNull { copyUriToCache(context, it) }
+                    }
+                    resolving = false
+                    if (files.isNotEmpty()) onImagesSelected(files)
+                }
+            }
+        }
+    }
+
     MiuixScaffold(
         scrollState = listState,
+        edgeButton = {
+            if (selectedUris.isNotEmpty()) {
+                val count = selectedUris.size
+                val buttonSize = EdgeButtonSize.Small
+                EdgeButton(
+                    onClick = confirmSelection,
+                    buttonSize = buttonSize,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        iconColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                ) {
+                    Icon(
+                        imageVector = MiuixIcons.Regular.Ok,
+                        contentDescription = confirmLabel,
+                        modifier = Modifier.size(EdgeButtonDefaults.iconSizeFor(buttonSize))
+                    )
+                    Text(
+                        text = when {
+                            resolving -> "处理中"
+                            count > 1 -> "$confirmLabel($count)"
+                            else -> confirmLabel
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
     ) { contentPadding ->
         Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
             TransformingLazyColumn(
@@ -185,65 +235,6 @@ fun ImagePickerScreen(
                 }
             }
 
-            // Bouncy send button (appears at count > 0, pops only on 0->1 transition)
-            AnimatedVisibility(
-                visible = selectedUris.isNotEmpty(),
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
-                enter = slideInVertically(
-                    initialOffsetY = { it },
-                    animationSpec = spring(
-                        dampingRatio = 0.6f,
-                        stiffness = 400f
-                    )
-                ) + fadeIn(),
-                exit = slideOutVertically(
-                    targetOffsetY = { it },
-                    animationSpec = spring(
-                        dampingRatio = 1.0f,
-                        stiffness = 300f
-                    )
-                ) + fadeOut()
-            ) {
-                val count = selectedUris.size
-                FilledIconButton(
-                    onClick = {
-                        if (resolving) return@FilledIconButton
-                        val uris = mediaItems
-                            .filter { selectedUris.contains(it.uri) }
-                            .map { it.uri }
-                        if (uris.isEmpty()) return@FilledIconButton
-                        resolving = true
-                        scope.launch {
-                            val files = withContext(Dispatchers.IO) {
-                                uris.mapNotNull { copyUriToCache(context, it) }
-                            }
-                            resolving = false
-                            if (files.isNotEmpty()) onImagesSelected(files)
-                        }
-                    },
-                    shapes = IconButtonDefaults.animatedShapes(),
-                    modifier = Modifier.height(48.dp).fillMaxWidth(if (count > 1) 0.6f else 0.5f)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    ) {
-                        Icon(
-                            imageVector = MiuixIcons.Regular.Ok,
-                            contentDescription = confirmLabel,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            when {
-                                resolving -> "处理中"
-                                count > 1 -> "$confirmLabel($count)"
-                                else -> confirmLabel
-                            }
-                        )
-                    }
-                }
-            }
         }
     }
 }

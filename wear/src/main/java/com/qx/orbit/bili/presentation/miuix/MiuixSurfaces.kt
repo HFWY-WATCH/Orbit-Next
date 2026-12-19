@@ -1,11 +1,5 @@
 package com.qx.orbit.bili.presentation.miuix
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -75,6 +69,7 @@ import androidx.wear.compose.material3.ProgressIndicatorDefaults
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Dialog as WearDialog
 import dev.roundwear.widgets.XwSwitch
+import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -263,7 +258,7 @@ fun AlertDialog(
                     start = 22.dp,
                     end = 22.dp,
                     top = 30.dp,
-                    bottom = if (edgeButton != null) 88.dp else 84.dp
+                    bottom = if (edgeButton != null) 88.dp else 100.dp
                 ),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
@@ -286,16 +281,30 @@ fun AlertDialog(
                 content?.invoke(this)
             }
             if (confirmButton != null || dismissButton != null) {
-                Row(
+                // 底部垫一层黑→透明渐变 + 黑底，滚动中的正文从按钮后面淡出，不和按钮重叠
+                Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically
+                        .fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    dismissButton?.invoke(this)
-                    confirmButton?.invoke(this)
+                    Spacer(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(18.dp)
+                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color.Black)
+                            .padding(horizontal = 16.dp, vertical = 18.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        dismissButton?.invoke(this)
+                        confirmButton?.invoke(this)
+                    }
                 }
             }
             if (edgeButton != null) {
@@ -305,44 +314,19 @@ fun AlertDialog(
     }
 }
 
-/** miuix 圆弧进度：圆头、粗线条。 */
+/** miuix 加载动画：圆环 + 绕圈小点（官方 InfiniteProgressIndicator）。 */
 @Composable
 fun CircularProgressIndicator(
     modifier: Modifier = Modifier,
     colors: ProgressIndicatorColors = ProgressIndicatorDefaults.colors(),
-    strokeWidth: Dp = 6.dp
+    @Suppress("UNUSED_PARAMETER") strokeWidth: Dp = 6.dp
 ) {
-    val transition = rememberInfiniteTransition(label = "miuixSpinner")
-    val rotation by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Restart),
-        label = "miuixSpinnerRotation"
+    val indicator = (colors.indicatorBrush as? SolidColor)?.value ?: Color.White
+    InfiniteProgressIndicator(
+        modifier = modifier,
+        color = indicator,
+        size = 28.dp
     )
-    val sweep by transition.animateFloat(
-        initialValue = 40f,
-        targetValue = 300f,
-        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
-        label = "miuixSpinnerSweep"
-    )
-    Canvas(modifier.size(28.dp)) {
-        val stroke = strokeWidth.toPx().coerceAtMost(size.minDimension / 2)
-        val diameter = size.minDimension - stroke
-        val topLeft = Offset((size.width - diameter) / 2f, (size.height - diameter) / 2f)
-        val area = Size(diameter, diameter)
-        val track = (colors.trackBrush as? SolidColor)?.value ?: Color(0xFF333333)
-        val indicator = (colors.indicatorBrush as? SolidColor)?.value ?: Color.White
-        drawArc(track, 0f, 360f, false, topLeft, area, style = Stroke(stroke))
-        drawArc(
-            indicator,
-            rotation,
-            sweep,
-            false,
-            topLeft,
-            area,
-            style = Stroke(stroke, cap = StrokeCap.Round)
-        )
-    }
 }
 
 @Composable

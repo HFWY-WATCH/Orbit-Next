@@ -47,6 +47,7 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import com.qx.orbit.bili.presentation.miuix.AlertDialog
 import com.qx.orbit.bili.presentation.miuix.Card
+import com.qx.orbit.bili.presentation.miuix.EdgeButton
 import com.qx.orbit.bili.presentation.miuix.AlertDialog
 import androidx.wear.compose.material3.CardDefaults
 import com.qx.orbit.bili.presentation.miuix.ListHeader
@@ -317,15 +318,17 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                     }
                 }
             },
-            confirmButton = {
-                Button(
+            edgeButton = {
+                // 只有一个按钮时用底部 EdgeButton（和引导页一致）
+                EdgeButton(
                     onClick = { showTranslateLangDialog = false },
+                    buttonSize = androidx.wear.compose.material3.EdgeButtonSize.Small,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    label = { Text("关闭") }
-                )
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        iconColor = MaterialTheme.colorScheme.onSurface
+                    )
+                ) { Text("关闭", style = MaterialTheme.typography.labelMedium, maxLines = 1) }
             }
         )
 

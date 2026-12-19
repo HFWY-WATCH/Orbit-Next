@@ -61,11 +61,9 @@ import kotlinx.coroutines.launch
  * - 纯黑底；
  * - 传入 `scrollState` 时在右侧画 miuix 的圆弧滚动条，按住表缘拖动可以快速定位；
  * - `timeText` 固定在顶部；
- * - `edgeButton` 复刻 Wear M3 ScreenScaffold 的「随内容长出来」行为：
- *   按钮显现进度 = 列表最后一项下方还剩多少空位（减去 13dp 间距）÷ 按钮高度，
- *   内容不够一屏或滚到底时按钮从底部缩放出来，列表还很长时收回去；
- *   滚动过程中直接跟手，松手后用弹簧补间；
- *   同时把按钮的固有高度加到列表底部 contentPadding 里，内容不会被按钮压住；
+ * - `edgeButton` 始终固定在屏幕最下方（和引导页第 1 页的 EdgeButton 一致），
+ *   不随列表滚动淡入淡出；按钮的固有高度会加到列表底部 contentPadding 里，
+ *   内容不会被按钮压住；
  * - 列表到底后继续上拉时，按钮按 miuix-wear 的拉伸底键向上长高（最多 90dp），
  *   列表跟着上移，松手后弹簧回弹，和 FisheyeColumn 的 BottomPull 一致。
  */
@@ -160,11 +158,9 @@ private fun MiuixScaffoldBody(
     }
     DisposableEffect(pull) { onDispose { pull?.cancel() } }
 
-    val reveal = when {
-        scrollInfo == null -> 1f
-        edgeHeightPx <= 0 -> 0f
-        else -> (animatedHeight.value / edgeHeightPx).coerceIn(0f, 1f)
-    }
+    // 底键始终固定在屏幕下方（和引导页第 1 页的 EdgeButton 一致）：
+    // 不再按滚动进度淡入淡出，只要有内容就常驻；列表底部留白仍按底键高度补足。
+    val reveal = if (edgeHeightPx <= 0) 0f else 1f
     val pullDistance = pull?.distance ?: 0f
 
     val gestureModifier = if (pull == null) Modifier else Modifier

@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -62,7 +65,7 @@ fun WysAlertDialog(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(scroll)
-                        .padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 78.dp),
+                        .padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 100.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -76,9 +79,12 @@ fun WysAlertDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (content != null) {
-                        Box(
+                        // 用 Column 竖向排布：调用方常在 content 里直接并列多个元素
+                        // （比如捐赠页的说明、二维码、提示），放进 Box 会全部叠在中心。
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.Center
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             content()
                         }
@@ -86,23 +92,39 @@ fun WysAlertDialog(
                 }
             }
 
-            Row(
+            // 和 miuix-wear 的 XwAcceptDenyDialog 一致：底部先铺一层黑→透明的渐变，
+            // 再垫一整条黑底按钮栏，滚动中的正文从按钮下方淡出，而不是和按钮叠在一起。
+            Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                XwIconButton(
-                    description = "取消",
-                    onClick = onDismissRequest,
-                    material = XwGlass.Regular
-                ) { DialogGlyph(accept = false) }
-                XwIconButton(
-                    description = "确认",
-                    onClick = onConfirm,
-                    material = XwGlass.Highlight
-                ) { DialogGlyph(accept = true) }
+                Spacer(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(18.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.Black)
+                        .padding(bottom = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    XwIconButton(
+                        description = "取消",
+                        onClick = onDismissRequest,
+                        material = XwGlass.Regular
+                    ) { DialogGlyph(accept = false) }
+                    XwIconButton(
+                        description = "确认",
+                        onClick = onConfirm,
+                        material = XwGlass.Highlight
+                    ) { DialogGlyph(accept = true) }
+                }
             }
         }
     }

@@ -48,6 +48,9 @@ import androidx.navigation.NavController
 import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import com.qx.orbit.bili.presentation.miuix.CompactButton
+import com.qx.orbit.bili.presentation.miuix.EdgeButton
+import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
+import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import com.qx.orbit.bili.presentation.miuix.FilledIconButton
@@ -153,77 +156,80 @@ fun LoginPager(
         runCatching { rotaryFocus.requestFocus() }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .focusRequester(rotaryFocus)
-            .focusable()
-            .rotaryScrollable(
-                behavior = pagerRotaryBehavior,
-                focusRequester = rotaryFocus,
-                reverseDirection = false
-            ),
-    ) {
-        HorizontalPager(
-            state = pagerState,
-            // 底部要留出「不登录」+ 页面指示器的高度，否则最后一行内容会被压在下面
-            modifier = Modifier.fillMaxSize().padding(bottom = if (onSkip != null) 34.dp else 0.dp),
-        ) { page ->
-            when (page) {
-                0 -> {
-                    if (useHdQrCode) {
-                        HdQrPage(hdState, hdLoginViewModel, onLoginSuccess = {
-                            finishLogin()
-                        })
-                    } else {
-                        WebQrPage(webState, webLoginViewModel, onLoginSuccess = {
-                            finishLogin()
-                        })
-                    }
-                }
-                1 -> PhoneLoginPage(
-                    state = phoneState,
-                    cooldown = phoneCooldown,
-                    onLogin = { phone, password -> phoneLoginViewModel.login(phone, password) },
-                    onSendSms = { phone -> phoneLoginViewModel.sendSms(phone) },
-                    onGeetestPassed = { result -> phoneLoginViewModel.onGeetestPassed(result) },
-                    onCancelGeetest = { phoneLoginViewModel.cancelGeetest() },
-                    onGeetestFailed = { reason -> phoneLoginViewModel.onGeetestFailed(reason) },
-                    onLoginSms = { phone, code -> phoneLoginViewModel.loginWithSms(phone, code) },
-                    onSendRiskSms = { phoneLoginViewModel.sendRiskSms() },
-                    onSubmitRiskCode = { code -> phoneLoginViewModel.submitRiskCode(code) },
-                    onCancelRiskVerify = { phoneLoginViewModel.cancelRiskVerify() },
-                    onClearError = { phoneLoginViewModel.clearError() },
-                    onSwitchToQr = {
-                        coroutineScope.launch { pagerState.animateScrollToPage(0) }
-                    },
-                    onLoginSuccess = { finishLogin() }
-                )
-                2 -> CookieImportPage(onLoginSuccess = {
-                    finishLogin()
-                })
-            }
-        }
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 2.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+    MiuixScaffold(
+        edgeButton = {
+            // 底部只有一个「不登录，继续」时，按引导页第 1 页的样式固定为 EdgeButton
             if (onSkip != null) {
-                CompactButton(
+                EdgeButton(
                     onClick = onSkip,
+                    buttonSize = EdgeButtonSize.Small,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    label = {
-                        Text("不登录，继续", style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                    }
-                )
-                Spacer(Modifier.height(2.dp))
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        iconColor = MaterialTheme.colorScheme.onSurface
+                    )
+                ) {
+                    Text("不登录，继续", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                }
             }
-            HorizontalPageIndicator(pagerState = pagerState)
+        }
+    ) { contentPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = if (onSkip != null) contentPadding.calculateBottomPadding() else 0.dp)
+                .focusRequester(rotaryFocus)
+                .focusable()
+                .rotaryScrollable(
+                    behavior = pagerRotaryBehavior,
+                    focusRequester = rotaryFocus,
+                    reverseDirection = false
+                ),
+        ) {
+            HorizontalPager(
+                state = pagerState,
+                // 底部留出页面指示器的高度，否则最后一行内容会被压在下面
+                modifier = Modifier.fillMaxSize().padding(bottom = 20.dp),
+            ) { page ->
+                when (page) {
+                    0 -> {
+                        if (useHdQrCode) {
+                            HdQrPage(hdState, hdLoginViewModel, onLoginSuccess = {
+                                finishLogin()
+                            })
+                        } else {
+                            WebQrPage(webState, webLoginViewModel, onLoginSuccess = {
+                                finishLogin()
+                            })
+                        }
+                    }
+                    1 -> PhoneLoginPage(
+                        state = phoneState,
+                        cooldown = phoneCooldown,
+                        onLogin = { phone, password -> phoneLoginViewModel.login(phone, password) },
+                        onSendSms = { phone -> phoneLoginViewModel.sendSms(phone) },
+                        onGeetestPassed = { result -> phoneLoginViewModel.onGeetestPassed(result) },
+                        onCancelGeetest = { phoneLoginViewModel.cancelGeetest() },
+                        onGeetestFailed = { reason -> phoneLoginViewModel.onGeetestFailed(reason) },
+                        onLoginSms = { phone, code -> phoneLoginViewModel.loginWithSms(phone, code) },
+                        onSendRiskSms = { phoneLoginViewModel.sendRiskSms() },
+                        onSubmitRiskCode = { code -> phoneLoginViewModel.submitRiskCode(code) },
+                        onCancelRiskVerify = { phoneLoginViewModel.cancelRiskVerify() },
+                        onClearError = { phoneLoginViewModel.clearError() },
+                        onSwitchToQr = {
+                            coroutineScope.launch { pagerState.animateScrollToPage(0) }
+                        },
+                        onLoginSuccess = { finishLogin() }
+                    )
+                    2 -> CookieImportPage(onLoginSuccess = {
+                        finishLogin()
+                    })
+                }
+            }
+            HorizontalPageIndicator(
+                pagerState = pagerState,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp)
+            )
         }
     }
 }

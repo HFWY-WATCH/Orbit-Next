@@ -26,11 +26,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import com.qx.orbit.bili.presentation.miuix.AlertDialog
+import com.qx.orbit.bili.presentation.ui.components.WysAlertDialog
 import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import com.qx.orbit.bili.presentation.miuix.Card
@@ -226,41 +228,28 @@ fun CreatorBlacklistScreen() {
     }
 
     pending?.let { user ->
-        AlertDialog(
-            visible = true,
+        // 两个按钮的确认弹窗统一用「支持开发」同款弹窗：底部左取消、右确认（高亮）
+        WysAlertDialog(
+            show = true,
             onDismissRequest = { pending = null },
-            title = { Text("移出黑名单") },
-            text = {
+            title = "移出黑名单",
+            content = {
                 Text(
                     text = "确定将「${user.name.ifBlank { user.mid.toString() }}」移出黑名单？",
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center
                 )
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val target = user
-                        pending = null
-                        scope.launch {
-                            val ok = viewModel.unblock(target.mid)
-                            RoundToast.show(
-                                context,
-                                if (ok) "已移出黑名单" else "操作失败，请稍后重试"
-                            )
-                        }
-                    },
-                    label = { Text("确定") }
-                )
-            },
-            dismissButton = {
-                Button(
-                    onClick = { pending = null },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    label = { Text("取消") }
-                )
+            onConfirm = {
+                val target = user
+                pending = null
+                scope.launch {
+                    val ok = viewModel.unblock(target.mid)
+                    RoundToast.show(
+                        context,
+                        if (ok) "已移出黑名单" else "操作失败，请稍后重试"
+                    )
+                }
             }
         )
     }

@@ -55,10 +55,13 @@ fun DonationDialog(
                 // Images Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         Text(
                             text = "微信",
                             style = MaterialTheme.typography.labelSmall,
@@ -68,14 +71,17 @@ fun DonationDialog(
                             painter = painterResource(id = R.drawable.qrcode_wx),
                             contentDescription = "WeChat QR",
                             modifier = Modifier
-                                .size(80.dp)
+                                .size(72.dp)
                                 .padding(2.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable { zoomedImageRes = R.drawable.qrcode_wx }
                         )
                     }
 
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         Text(
                             text = "支付宝",
                             style = MaterialTheme.typography.labelSmall,
@@ -85,7 +91,7 @@ fun DonationDialog(
                             painter = painterResource(id = R.drawable.qrcode_zfb),
                             contentDescription = "Alipay QR",
                             modifier = Modifier
-                                .size(80.dp)
+                                .size(72.dp)
                                 .padding(2.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable { zoomedImageRes = R.drawable.qrcode_zfb }

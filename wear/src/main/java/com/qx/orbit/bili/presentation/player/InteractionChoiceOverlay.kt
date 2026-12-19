@@ -34,13 +34,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import com.qx.orbit.bili.presentation.miuix.Button
+import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import com.qx.orbit.bili.presentation.miuix.EdgeButton
+import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.EdgeButtonSize
-import com.qx.orbit.bili.presentation.miuix.ListHeader
+import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
-import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
+import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import com.qx.orbit.bili.presentation.ui.components.WearLoadingIndicator
@@ -132,7 +132,7 @@ internal fun InteractionChoiceOverlay(
         } else if (state.error != null || state.ended) {
             val errorListState = rememberTransformingLazyColumnState()
             val errorSpec = rememberTransformationSpec()
-            MiuixScaffold(
+            ScreenScaffold(
                 scrollState = errorListState,
                 edgeButton = {
                     EdgeButton(
@@ -221,7 +221,7 @@ internal fun InteractionChoiceOverlay(
                     runCatching { listFocus.requestFocus() }
                 }
 
-                MiuixScaffold(
+                ScreenScaffold(
                     scrollState = listState,
                     edgeButton = {
                         if (anchored) {
@@ -270,7 +270,7 @@ internal fun InteractionChoiceOverlay(
                                 ) {
                                     Text(
                                         text = question.title.ifBlank { "选择剧情" },
-                                        color = MaterialTheme.colorScheme.onSurface,
+                                        color = MaterialTheme.colorScheme.primary,
                                         style = MaterialTheme.typography.titleMedium,
                                         textAlign = TextAlign.Center
                                     )

@@ -46,6 +46,7 @@ import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.miuix.AlertDialog
 import com.qx.orbit.bili.presentation.miuix.Button
+import com.qx.orbit.bili.presentation.miuix.EdgeButton
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.Text
 import androidx.compose.ui.focus.FocusRequester
@@ -107,11 +108,20 @@ fun OneFingerZoomTutorialScreen(navController: NavController) {
         },
         title = { Text("你太棒了！") },
         text = { Text("已经学会单指缩放了") },
-        confirmButton = {
-            Button(onClick = {
-                showSuccessDialog = false
-                navController.popBackStack()
-            }) { Text("完成") }
+        edgeButton = {
+            // 只有一个按钮时用底部 EdgeButton（和引导页一致）
+            EdgeButton(
+                onClick = {
+                    showSuccessDialog = false
+                    navController.popBackStack()
+                },
+                buttonSize = androidx.wear.compose.material3.EdgeButtonSize.Small,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    iconColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) { Text("完成", style = MaterialTheme.typography.labelMedium, maxLines = 1) }
         }
     )
 }
