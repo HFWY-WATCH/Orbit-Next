@@ -3,7 +3,7 @@ package com.qx.orbit.bili.presentation.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,9 +23,10 @@ import top.yukonga.miuix.kmp.icon.extended.ChevronForward
 /**
  * 设置页里的一条入口（miuix 列表行）。
  *
- * 统一走 miuix-wear 的 [XwListItem]：64dp 高的 #222222 胶囊（全圆角，和按钮一致）、
- * 18sp 白色标题 + 14sp #999999 副标题、右侧一个灰色箭头，点击时是标准涟漪。
- * 打开「设置项图标」时左侧多一枚 26dp 圆形图标底座，并显示一句简介；
+ * 统一走 miuix-wear 的 [XwListItem]，尺寸和菜单行（miuix Button）保持一致：
+ * 单行 48dp / 带副标题 56dp、左右 16dp、上下 8dp、16sp 白色标题 + 12sp #999999 副标题，
+ * 右侧一个灰色箭头，点击时是标准涟漪。
+ * 打开「设置项图标」时左侧多一枚 24dp 圆角方形图标底座，并显示一句简介；
  * 关掉之后就是纯文字行，不再用两种不同的 M3 组件拼出来。
  *
  * @param iconRes 关闭图标模式时不加载，传了也没关系
@@ -100,7 +101,7 @@ private fun SettingEntryRow(
  * （菜单排序之类）在开启图标模式时也补上一枚。
  *
  * 底色用 miuix 的次级容器色（#2C2C2C），图标用高亮蓝（#277AF7），
- * 和 miuix 设置列表里的图标观感一致；26dp 正圆配 32dp 行圆角，弧度对得上。
+ * 24dp 圆角方形（8dp 圆角）比正圆更贴合 HyperOS 设置列表的图标观感。
  */
 @Composable
 fun SettingIconBadge(
@@ -111,15 +112,15 @@ fun SettingIconBadge(
 ) {
     Box(
         modifier = modifier
-            .size(26.dp)
-            .clip(CircleShape)
+            .size(24.dp)
+            .clip(RoundedCornerShape(8.dp))
             .background(containerColor),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             painter = painterResource(iconRes),
             contentDescription = null,
-            modifier = Modifier.size(15.dp),
+            modifier = Modifier.size(14.dp),
             tint = contentColor
         )
     }
@@ -137,15 +138,15 @@ fun SettingIconBadge(
 ) {
     Box(
         modifier = modifier
-            .size(26.dp)
-            .clip(CircleShape)
+            .size(24.dp)
+            .clip(RoundedCornerShape(8.dp))
             .background(containerColor),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = imageVector,
             contentDescription = null,
-            modifier = Modifier.size(15.dp),
+            modifier = Modifier.size(14.dp),
             tint = contentColor
         )
     }

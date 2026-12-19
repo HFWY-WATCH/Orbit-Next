@@ -87,14 +87,15 @@ fun XwListItem(title: String, modifier: Modifier = Modifier, subtitle: String? =
                leading: (@Composable () -> Unit)? = null, trailing: (@Composable () -> Unit)? = null,
                highlighted: Boolean = false, onClick: (() -> Unit)? = null) {
     val click = if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)
-    Row(modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(50))
+    Row(modifier.fillMaxWidth().heightIn(min = if (subtitle.isNullOrEmpty()) 48.dp else 56.dp)
+        .clip(RoundedCornerShape(50))
         .background(if (highlighted) XwBlue else Color(0xFF222222)).then(click)
-        .padding(start = if (leading == null) 16.dp else 12.dp, end = if (trailing == null) 16.dp else 12.dp,
-            top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        .padding(start = 16.dp, end = if (trailing == null) 16.dp else 12.dp,
+            top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (leading != null) { leading(); Spacer(Modifier.width(8.dp)) }
         Column(Modifier.weight(1f)) {
-            XwLabel(title, 18.sp)
-            if (!subtitle.isNullOrEmpty()) XwLabel(subtitle, 14.sp, color = XwSecondary)
+            XwLabel(title, 16.sp)
+            if (!subtitle.isNullOrEmpty()) XwLabel(subtitle, 12.sp, color = XwSecondary)
         }
         if (trailing != null) { Spacer(Modifier.width(6.dp)); trailing() }
     }
