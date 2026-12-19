@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -139,7 +140,7 @@ fun Button(
     icon: (@Composable BoxScope.() -> Unit)? = null,
     secondaryLabel: (@Composable RowScope.() -> Unit)? = null,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = RoundedCornerShape(24.dp),
     colors: ButtonColors = ButtonDefaults.buttonColors(),
     border: BorderStroke? = null,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -155,10 +156,10 @@ fun Button(
         modifier = modifier
             .defaultMinSize(minHeight = if (secondaryLabel != null) 56.dp else 48.dp)
             .miuixPress(enabled, onLongClick, onClick)
-            .clip(RoundedCornerShape(50))
+            .clip(shape)
             .background(container)
             .then(
-                if (border != null) Modifier.border(border, RoundedCornerShape(50)) else Modifier
+                if (border != null) Modifier.border(border, shape) else Modifier
             )
             .padding(contentPadding),
         contentAlignment = Alignment.Center
@@ -187,6 +188,7 @@ fun Button(
                             ) {
                                 if (label != null) label() else content()
                             }
+                            Spacer(Modifier.height(2.dp))
                             CompositionLocalProvider(LocalContentColor provides secondaryColor) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -242,7 +244,7 @@ fun CompactButton(
     icon: (@Composable BoxScope.() -> Unit)? = null,
     secondaryLabel: (@Composable RowScope.() -> Unit)? = null,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = RoundedCornerShape(24.dp),
     colors: ButtonColors = ButtonDefaults.buttonColors(),
     border: BorderStroke? = null,
     contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
@@ -256,10 +258,10 @@ fun CompactButton(
         modifier = modifier
             .defaultMinSize(minHeight = 32.dp)
             .miuixPress(enabled, onLongClick, onClick)
-            .clip(RoundedCornerShape(50))
+            .clip(shape)
             .background(container)
             .then(
-                if (border != null) Modifier.border(border, RoundedCornerShape(50)) else Modifier
+                if (border != null) Modifier.border(border, shape) else Modifier
             )
             .padding(contentPadding),
         contentAlignment = Alignment.Center

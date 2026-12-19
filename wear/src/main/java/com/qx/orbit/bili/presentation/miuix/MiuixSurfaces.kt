@@ -82,7 +82,7 @@ import kotlin.math.sin
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextFieldColors
 
-/** 胶囊卡片：全圆角（和 miuix 按钮一致）、#222222 底，按下回弹。 */
+/** 胶囊卡片：固定 24dp 圆角（单行是胶囊，双行/多行是圆角矩形）、#222222 底，按下回弹。 */
 @Composable
 fun Card(
     onClick: () -> Unit,
@@ -90,7 +90,7 @@ fun Card(
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = RoundedCornerShape(24.dp),
     colors: CardColors = CardDefaults.cardColors(),
     border: BorderStroke? = null,
     contentPadding: PaddingValues = PaddingValues(10.dp),
@@ -123,7 +123,7 @@ fun TitleCard(
     time: (@Composable () -> Unit)? = null,
     subtitle: (@Composable ColumnScope.() -> Unit)? = null,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = RoundedCornerShape(24.dp),
     colors: CardColors = CardDefaults.cardColors(),
     border: BorderStroke? = null,
     contentPadding: PaddingValues = PaddingValues(10.dp),
@@ -161,7 +161,7 @@ fun SwitchButton(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = RoundedCornerShape(24.dp),
     colors: Any? = null,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     interactionSource: MutableInteractionSource? = null,
