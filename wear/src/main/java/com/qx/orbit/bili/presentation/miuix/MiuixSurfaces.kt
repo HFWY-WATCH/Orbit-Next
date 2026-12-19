@@ -96,7 +96,7 @@ fun Card(
     val container = colors.containerColor
     Column(
         modifier = modifier
-            .miuixPress(enabled, onLongClick, onClick)
+            .miuixPress(enabled = enabled, onLongClick = onLongClick, onClick = onClick)
             .clip(shape)
             .background(container)
             .then(if (border != null) Modifier.border(border, shape) else Modifier)
@@ -128,7 +128,7 @@ fun TitleCard(
 ) {
     Column(
         modifier = modifier
-            .miuixPress(enabled, onLongClick, onClick)
+            .miuixPress(enabled = enabled, onLongClick = onLongClick, onClick = onClick)
             .clip(shape)
             .background(colors.containerColor)
             .then(if (border != null) Modifier.border(border, shape) else Modifier)

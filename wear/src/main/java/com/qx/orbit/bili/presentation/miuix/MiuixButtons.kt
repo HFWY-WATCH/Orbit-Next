@@ -70,9 +70,11 @@ val LocalMiuixEdgeButtonStretch = compositionLocalOf<Dp> { 0.dp }
 /** miuix 按压反馈：0.92 倍缩放，按下 90ms、松开 150ms，不画水波纹。 */
 fun Modifier.miuixPress(
     enabled: Boolean = true,
+    interactionSource: MutableInteractionSource? = null,
     onClick: () -> Unit
 ): Modifier = composed {
-    val interactions = remember { MutableInteractionSource() }
+    val fallback = remember { MutableInteractionSource() }
+    val interactions = interactionSource ?: fallback
     val pressed by interactions.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (enabled && pressed) 0.92f else 1f,
@@ -97,9 +99,11 @@ fun Modifier.miuixPress(
 fun Modifier.miuixPress(
     enabled: Boolean = true,
     onLongClick: (() -> Unit)?,
+    interactionSource: MutableInteractionSource? = null,
     onClick: () -> Unit
 ): Modifier = composed {
-    val interactions = remember { MutableInteractionSource() }
+    val fallback = remember { MutableInteractionSource() }
+    val interactions = interactionSource ?: fallback
     val pressed by interactions.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (enabled && pressed) 0.92f else 1f,
@@ -155,7 +159,7 @@ fun Button(
     Box(
         modifier = modifier
             .defaultMinSize(minHeight = if (secondaryLabel != null) 56.dp else 48.dp)
-            .miuixPress(enabled, onLongClick, onClick)
+            .miuixPress(enabled = enabled, onLongClick = onLongClick, interactionSource = interactionSource, onClick = onClick)
             .clip(shape)
             .background(container)
             .then(
@@ -257,7 +261,7 @@ fun CompactButton(
     Box(
         modifier = modifier
             .defaultMinSize(minHeight = 32.dp)
-            .miuixPress(enabled, onLongClick, onClick)
+            .miuixPress(enabled = enabled, onLongClick = onLongClick, interactionSource = interactionSource, onClick = onClick)
             .clip(shape)
             .background(container)
             .then(
@@ -307,7 +311,7 @@ fun TextButton(
     Box(
         modifier = modifier
             .defaultMinSize(minHeight = 32.dp)
-            .miuixPress(enabled, onClick)
+            .miuixPress(enabled = enabled, onClick = onClick)
             .clip(RoundedCornerShape(50))
             .background(if (enabled) colors.containerColor else Color.Transparent)
             .padding(contentPadding),
@@ -340,7 +344,7 @@ fun IconButton(
     Box(
         modifier = modifier
             .defaultMinSize(48.dp, 48.dp)
-            .miuixPress(enabled, onLongClick, onClick)
+            .miuixPress(enabled = enabled, onLongClick = onLongClick, interactionSource = interactionSource, onClick = onClick)
             .clip(RoundedCornerShape(50))
             .background(container)
             .then(
@@ -373,7 +377,7 @@ fun FilledIconButton(
     Box(
         modifier = modifier
             .defaultMinSize(48.dp, 48.dp)
-            .miuixPress(enabled, onLongClick, onClick)
+            .miuixPress(enabled = enabled, onLongClick = onLongClick, interactionSource = interactionSource, onClick = onClick)
             .clip(RoundedCornerShape(50))
             .background(container)
             .then(
