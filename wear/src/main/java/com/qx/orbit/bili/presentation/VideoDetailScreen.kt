@@ -175,6 +175,15 @@ import com.qx.orbit.bili.presentation.util.ReplyPaginationEffect
 import kotlinx.coroutines.CancellationException
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Download
+import top.yukonga.miuix.kmp.icon.extended.Edit
+import top.yukonga.miuix.kmp.icon.extended.ExpandLess
+import top.yukonga.miuix.kmp.icon.extended.ExpandMore
+import top.yukonga.miuix.kmp.icon.extended.Play
+import top.yukonga.miuix.kmp.icon.extended.Playlist
+import top.yukonga.miuix.kmp.icon.extended.Recent
+import top.yukonga.miuix.kmp.icon.extended.Timer
 
 private val videoCoverSeedCache = LruCache<String, Int>(16)
 
@@ -924,7 +933,7 @@ fun VideoDetailScreen(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("播放视频")
-                            Icon(Icons.Default.PlayArrow, contentDescription = null)
+                            Icon(MiuixIcons.Regular.Play, contentDescription = null)
                         }
                     }
                 }
@@ -1852,7 +1861,7 @@ fun VideoInfoPage(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Filled.PlayCircleOutline,
+                                    imageVector = MiuixIcons.Regular.Play,
                                     contentDescription = "Views",
                                     modifier = Modifier.size(14.dp),
                                     tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
@@ -1881,7 +1890,7 @@ fun VideoInfoPage(
                             if ((videoInfo.history?.progress ?: 0) > 0) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
-                                        imageVector = Icons.Filled.History,
+                                        imageVector = MiuixIcons.Regular.Recent,
                                         contentDescription = "History",
                                         modifier = Modifier.size(14.dp),
                                         tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
@@ -1900,7 +1909,7 @@ fun VideoInfoPage(
 
                         Row(verticalAlignment = Alignment.CenterVertically){
                             Icon(
-                                imageVector = Icons.Filled.AccessTime,
+                                imageVector = MiuixIcons.Regular.Timer,
                                 contentDescription = "Views",
                                 modifier = Modifier.size(14.dp),
                                 tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
@@ -2029,9 +2038,9 @@ fun VideoInfoPage(
                                         )
                                         Icon(
                                             imageVector = if (isDescExpanded) {
-                                                Icons.Filled.KeyboardArrowUp
+                                                MiuixIcons.Regular.ExpandLess
                                             } else {
-                                                Icons.Filled.KeyboardArrowDown
+                                                MiuixIcons.Regular.ExpandMore
                                             },
                                             contentDescription = null,
                                             modifier = Modifier.size(14.dp),
@@ -2093,7 +2102,7 @@ fun VideoInfoPage(
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                             icon = {
                                 Icon(
-                                    imageVector = Icons.Filled.VideoLibrary,
+                                    imageVector = MiuixIcons.Regular.Playlist,
                                     contentDescription = "Collection",
                                     modifier = Modifier.size(20.dp),
                                     tint = MaterialTheme.colorScheme.primary
@@ -2136,7 +2145,7 @@ fun VideoInfoPage(
                             .fillMaxWidth().padding(horizontal = 8.dp)
                             .staggeredEntrance(6, enabled = entranceActive),
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                        icon = {Icon(imageVector = Icons.Filled.PlayCircleOutline, contentDescription = null)},
+                        icon = {Icon(imageVector = MiuixIcons.Regular.Play, contentDescription = null)},
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Text("播放视频")
@@ -2305,7 +2314,7 @@ fun VideoInfoPage(
                             .adaptiveTransformedHeight(this, transformationSpec)
                             .fillMaxWidth().padding(horizontal = 8.dp)
                             .staggeredEntrance(8, enabled = entranceActive),
-                        icon = { Icon(Icons.Default.Schedule, contentDescription = "Watch Later", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface) },
+                        icon = { Icon(MiuixIcons.Regular.Timer, contentDescription = "Watch Later", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface) },
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -2326,7 +2335,7 @@ fun VideoInfoPage(
                             .adaptiveTransformedHeight(this, transformationSpec)
                             .fillMaxWidth().padding(horizontal = 8.dp)
                             .staggeredEntrance(9, enabled = entranceActive),
-                        icon = { Icon(Icons.Default.Download, contentDescription = "Cache", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface) },
+                        icon = { Icon(MiuixIcons.Regular.Download, contentDescription = "Cache", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface) },
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -2409,7 +2418,7 @@ fun VideoCommentsPage(
                     modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec)
                         .staggeredEntrance(1, enabled = entranceActive),
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                    icon = {Icon(imageVector = Icons.Filled.Edit, contentDescription = null)},
+                    icon = {Icon(imageVector = MiuixIcons.Regular.Edit, contentDescription = null)},
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text("发布评论", style = MaterialTheme.typography.labelMedium)

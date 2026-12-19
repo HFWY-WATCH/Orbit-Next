@@ -53,6 +53,9 @@ import com.qx.orbit.bili.presentation.util.navigateToVideoDetail
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import com.qx.orbit.bili.util.biliImage
 import com.qx.orbit.bili.util.formatCountLong
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Filter
+import top.yukonga.miuix.kmp.icon.extended.Refresh
 
 /**
  * 稿件管理。
@@ -110,7 +113,7 @@ fun CreatorArchivesScreen(navController: NavHostController) {
                     ),
                     icon = {
                         Icon(
-                            imageVector = Icons.Default.FilterList,
+                            imageVector = MiuixIcons.Regular.Filter,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
                         )
@@ -157,7 +160,7 @@ fun CreatorArchivesScreen(navController: NavHostController) {
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                             icon = {
                                 Icon(
-                                    imageVector = Icons.Default.Refresh,
+                                    imageVector = MiuixIcons.Regular.Refresh,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -45,6 +47,8 @@ import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.ui.components.UserAvatar
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Add
 
 @Composable
 fun AccountManagementScreen(navController: NavController) {
@@ -57,7 +61,8 @@ fun AccountManagementScreen(navController: NavController) {
     MiuixScaffold(
         scrollState = listState,
         edgeButton = {
-            val edgeButtonSize = EdgeButtonSize.Medium
+            // 和私信页底部按钮同款尺寸（Small = 45dp 胶囊），内容横排图标 + 文字
+            val edgeButtonSize = EdgeButtonSize.Small
             EdgeButton(
                 onClick = { navController.navigate("login") },
                 buttonSize = edgeButtonSize,
@@ -67,18 +72,19 @@ fun AccountManagementScreen(navController: NavController) {
                     iconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ),
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Add,
+                        imageVector = MiuixIcons.Regular.Add,
                         contentDescription = null,
                         modifier = Modifier.size(EdgeButtonDefaults.iconSizeFor(edgeButtonSize)),
                     )
                     Text(
                         text = "添加账号",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
                     )
                 }
             }

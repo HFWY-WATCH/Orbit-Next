@@ -39,6 +39,8 @@ import coil.request.ImageRequest
 import androidx.compose.ui.platform.LocalContext
 import com.qx.orbit.bili.data.model.VideoCard
 import com.qx.orbit.bili.presentation.util.parseHighlightedTitle
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Play
 
 @Composable
 fun RecommendVideoCard(
@@ -152,7 +154,7 @@ fun RecommendVideoCard(
                             if (item.type != "bangumi" && item.type != "cinema") {
                                 Box {
                                     Icon(
-                                        imageVector = Icons.Default.PlayArrow,
+                                        imageVector = MiuixIcons.Regular.Play,
                                         contentDescription = null,
                                         tint = Color.Black.copy(alpha = 0.8f),
                                         modifier = Modifier
@@ -160,7 +162,7 @@ fun RecommendVideoCard(
                                             .offset(x = 1.dp, y = 1.dp)
                                     )
                                     Icon(
-                                        imageVector = Icons.Default.PlayArrow,
+                                        imageVector = MiuixIcons.Regular.Play,
                                         contentDescription = "Views",
                                         tint = Color.White,
                                         modifier = Modifier.size(12.dp)

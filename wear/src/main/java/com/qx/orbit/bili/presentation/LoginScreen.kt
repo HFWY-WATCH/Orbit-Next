@@ -75,6 +75,12 @@ import com.qx.orbit.bili.R
 import com.qx.orbit.bili.data.api.UserInfoApi
 import com.qx.orbit.bili.presentation.theme.BiliPink
 import kotlin.time.Duration.Companion.seconds
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.extended.Forward
+import top.yukonga.miuix.kmp.icon.extended.Hide
+import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.extended.Show
 
 /**
  * 单页登录界面（路由版）：HD 扫码 | 手机号 | Cookie 导入
@@ -293,7 +299,7 @@ private fun HdQrPage(state: HdQrCodeState, vm: HdQrCodeLoginViewModel, onLoginSu
                         Box(
                             modifier = Modifier.size(64.dp).clip(RoundedCornerShape(50)).background(BiliPink),
                             contentAlignment = Alignment.Center,
-                        ) { Icon(Icons.Default.Check, "Scanned", tint = Color.White) }
+                        ) { Icon(MiuixIcons.Regular.Ok, "Scanned", tint = Color.White) }
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Text("请在手机上确认登录", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = BiliPink, textAlign = TextAlign.Center)
@@ -511,7 +517,7 @@ private fun PhoneLoginPage(
                     )
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        imageVector = MiuixIcons.Regular.Forward,
                         contentDescription = "下一步",
                         modifier = Modifier.size(24.dp)
                     )
@@ -588,7 +594,7 @@ private fun PhoneLoginPage(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                    imageVector = if (showPassword) MiuixIcons.Regular.Hide else MiuixIcons.Regular.Show,
                                     contentDescription = if (showPassword) "隐藏密码" else "显示密码",
                                     modifier = Modifier.size(16.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -644,7 +650,7 @@ private fun PhoneLoginPage(
                         )
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = MiuixIcons.Regular.Back,
                             contentDescription = "返回",
                             modifier = Modifier.size(24.dp)
                         )
@@ -664,7 +670,7 @@ private fun PhoneLoginPage(
                             WearLoadingIndicator(size = 20.dp, color = MaterialTheme.colorScheme.onPrimary)
                         } else {
                             Icon(
-                                imageVector = Icons.Default.Check,
+                                imageVector = MiuixIcons.Regular.Ok,
                                 contentDescription = "登录",
                                 modifier = Modifier.size(24.dp)
                             )
@@ -796,7 +802,7 @@ private fun RiskVerifyPage(
                     )
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        imageVector = MiuixIcons.Regular.Back,
                         contentDescription = "返回",
                         modifier = Modifier.size(24.dp)
                     )
@@ -815,7 +821,7 @@ private fun RiskVerifyPage(
                         WearLoadingIndicator(size = 20.dp, color = MaterialTheme.colorScheme.onPrimary)
                     } else {
                         Icon(
-                            imageVector = Icons.Default.Check,
+                            imageVector = MiuixIcons.Regular.Ok,
                             contentDescription = "验证",
                             modifier = Modifier.size(24.dp)
                         )
@@ -967,7 +973,7 @@ private fun CookieImportPage(onLoginSuccess: () -> Unit) {
                     if (isChecking) {
                         WearLoadingIndicator()
                     } else {
-                        Icon(imageVector = Icons.Default.Check, contentDescription = "导入")
+                        Icon(imageVector = MiuixIcons.Regular.Ok, contentDescription = "导入")
                     }
                 }
             }
@@ -989,7 +995,7 @@ private fun QrContent(qrImage: android.graphics.Bitmap?, message: String) {
             Box(
                 modifier = Modifier.size(64.dp).clip(RoundedCornerShape(50)).background(BiliPink),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Default.Check, "Scanned", tint = Color.White) }
+            ) { Icon(MiuixIcons.Regular.Ok, "Scanned", tint = Color.White) }
         }
         Spacer(modifier = Modifier.height(12.dp))
         Text(message, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = BiliPink, textAlign = TextAlign.Center)

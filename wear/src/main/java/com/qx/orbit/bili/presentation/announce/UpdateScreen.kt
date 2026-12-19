@@ -55,6 +55,10 @@ import com.qx.orbit.bili.presentation.ui.components.WysTimeText
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import com.qx.orbit.bili.util.AppConfig
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Download
+import top.yukonga.miuix.kmp.icon.extended.Refresh
+import top.yukonga.miuix.kmp.icon.extended.Update
 
 /**
  * 检查更新页面：Gitee / GitHub 取版本 → 选下载来源 → 弹窗下载 → 应用内安装。
@@ -243,7 +247,7 @@ fun UpdateScreen(
                                         imageVector = if (entry.host == "github.com") {
                                             Icons.Default.Public
                                         } else {
-                                            Icons.Default.CloudDownload
+                                            MiuixIcons.Regular.Download
                                         }
                                     )
                                 },
@@ -331,7 +335,7 @@ fun UpdateScreen(
                         Button(
                             onClick = { viewModel.check() },
                             modifier = Modifier.fillMaxWidth(),
-                            icon = { Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            icon = { Icon(MiuixIcons.Regular.Refresh, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             label = { Text("重新检查") }
                         )
                     }
@@ -439,7 +443,7 @@ private fun DownloadDialog(
                         containerColor = scheme.primary,
                         contentColor = scheme.onPrimary
                     ),
-                    icon = { Icon(Icons.Default.SystemUpdate, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    icon = { Icon(MiuixIcons.Regular.Update, contentDescription = null, modifier = Modifier.size(18.dp)) },
                     label = { Text("安装") }
                 )
                 isPaused -> Button(
@@ -507,7 +511,7 @@ fun CheckUpdateButton(
             if (showIcon) {
                 // 用官方 SystemUpdate，跟自己画的矢量比线条更规整，也和设置里其它图标同一套观感
                 SettingIconBadge(
-                    imageVector = Icons.Default.SystemUpdate,
+                    imageVector = MiuixIcons.Regular.Update,
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 )

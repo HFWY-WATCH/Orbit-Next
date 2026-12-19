@@ -66,6 +66,12 @@ import androidx.wear.compose.material3.Icon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Delete
+import top.yukonga.miuix.kmp.icon.extended.Edit
+import top.yukonga.miuix.kmp.icon.extended.Hide
+import top.yukonga.miuix.kmp.icon.extended.Pin
+import top.yukonga.miuix.kmp.icon.extended.Share
 
 internal fun Dynamic.copyActions(context: Context): List<WysActionMenuItem> = buildList {
     if (content.isNotBlank() && content != archiveTitle) {
@@ -162,20 +168,20 @@ fun DynamicCard(
     val actionItems = buildList {
         addAll(item.copyActions(context))
         if (item.canForward) {
-            add(WysActionMenuItem(label = "转发动态", icon = Icons.Default.Share, onClick = { showRepost = true }))
+            add(WysActionMenuItem(label = "转发动态", icon = MiuixIcons.Regular.Share, onClick = { showRepost = true }))
         }
         if (isOwnDynamic) {
             add(
                 WysActionMenuItem(
                     label = if (item.isTop) "取消置顶" else "置顶动态",
-                    icon = Icons.Default.PushPin,
+                    icon = MiuixIcons.Regular.Pin,
                     onClick = { setDynamicTop(!item.isTop) }
                 )
             )
             add(
                 WysActionMenuItem(
                     label = "删除动态",
-                    icon = Icons.Default.Delete,
+                    icon = MiuixIcons.Regular.Delete,
                     destructive = true,
                     onClick = { pendingAction = DynamicDestructiveAction.Delete }
                 )
@@ -184,7 +190,7 @@ fun DynamicCard(
         add(
             WysActionMenuItem(
                 label = "隐藏动态",
-                icon = Icons.Default.VisibilityOff,
+                icon = MiuixIcons.Regular.Hide,
                 onClick = { onRemove(item) }
             )
         )
@@ -445,7 +451,7 @@ fun DynamicCard(
                     }.padding(vertical = 8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Share,
+                        imageVector = MiuixIcons.Regular.Share,
                         contentDescription = "转发动态",
                         modifier = Modifier.size(12.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -461,7 +467,7 @@ fun DynamicCard(
                 // Reply
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Filled.Edit,
+                        imageVector = MiuixIcons.Regular.Edit,
                         contentDescription = "Reply",
                         modifier = Modifier.size(12.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant

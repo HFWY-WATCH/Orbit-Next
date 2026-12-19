@@ -104,6 +104,9 @@ import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.material3.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Edit
+import top.yukonga.miuix.kmp.icon.extended.Share
 
 @Composable
 fun OpusDetailScreen(
@@ -537,7 +540,7 @@ fun OpusContentPage(
                         )
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Filled.Share, contentDescription = "转发动态")
+                            Icon(MiuixIcons.Regular.Share, contentDescription = "转发动态")
                             Text(formatCount(item.stats?.share ?: 0), style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp))
                         }
                     }
@@ -619,7 +622,7 @@ fun OpusCommentsPage(
                 onClick = onSendCommentClick,
                 modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec),
                 transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                icon = {Icon(imageVector = Icons.Filled.Edit, contentDescription = null)},
+                icon = {Icon(imageVector = MiuixIcons.Regular.Edit, contentDescription = null)},
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text("发送评论", color = MaterialTheme.colorScheme.onPrimary)

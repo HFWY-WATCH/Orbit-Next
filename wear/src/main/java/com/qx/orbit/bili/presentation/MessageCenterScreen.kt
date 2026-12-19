@@ -82,6 +82,13 @@ import com.qx.orbit.bili.presentation.ui.components.rememberAdaptiveSurfaceTrans
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import com.qx.orbit.bili.presentation.viewmodel.MessageCenterViewModel
 import com.qx.orbit.bili.presentation.viewmodel.NotificationType
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Email
+import top.yukonga.miuix.kmp.icon.extended.FavoritesFill
+import top.yukonga.miuix.kmp.icon.extended.Messages
+import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.extended.Refresh
+import top.yukonga.miuix.kmp.icon.extended.Settings
 
 /** 只看未读会话：列表里隐藏已读。 */
 internal const val PREF_MSG_UNREAD_ONLY = "message_center_unread_only"
@@ -162,14 +169,14 @@ fun MessageCenterScreen(
                             modifier = Modifier.weight(1f)
                         )
                         HeaderActionButton(
-                            icon = Icons.Default.DoneAll,
+                            icon = MiuixIcons.Regular.Ok,
                             contentDescription = "一键已读",
                             enabled = hasUnread,
                             onClick = { showMarkAllReadConfirm = true }
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         HeaderActionButton(
-                            icon = Icons.Default.Settings,
+                            icon = MiuixIcons.Regular.Settings,
                             contentDescription = "消息设置",
                             enabled = true,
                             onClick = { showMessageSettings = true }
@@ -181,7 +188,7 @@ fun MessageCenterScreen(
                 NotificationCategoryButton(
                     title = NotificationType.Reply.title,
                     unread = state.unread.reply,
-                    icon = Icons.Default.ChatBubble,
+                    icon = MiuixIcons.Regular.Messages,
                     onClick = { navController.navigate("notification/${NotificationType.Reply.routeValue}") },
                     transformation = rememberAdaptiveSurfaceTransformation(transformationSpec),
                     modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec)
@@ -191,7 +198,7 @@ fun MessageCenterScreen(
                 NotificationCategoryButton(
                     title = NotificationType.Like.title,
                     unread = state.unread.like,
-                    icon = Icons.Default.Favorite,
+                    icon = MiuixIcons.Regular.FavoritesFill,
                     onClick = { navController.navigate("notification/${NotificationType.Like.routeValue}") },
                     transformation = rememberAdaptiveSurfaceTransformation(transformationSpec),
                     modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec)
@@ -201,7 +208,7 @@ fun MessageCenterScreen(
                 NotificationCategoryButton(
                     title = NotificationType.At.title,
                     unread = state.unread.at,
-                    icon = Icons.Default.AlternateEmail,
+                    icon = MiuixIcons.Regular.Email,
                     onClick = { navController.navigate("notification/${NotificationType.At.routeValue}") },
                     transformation = rememberAdaptiveSurfaceTransformation(transformationSpec),
                     modifier = Modifier.adaptiveTransformedHeight(this, transformationSpec)
@@ -337,7 +344,7 @@ fun MessageCenterScreen(
                         colors = ButtonDefaults.filledTonalButtonColors(),
                         transformation = rememberAdaptiveSurfaceTransformation(transformationSpec)
                     ) {
-                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Icon(MiuixIcons.Regular.Refresh, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("刷新消息")
                     }
@@ -556,7 +563,7 @@ private fun MessageSettingsDialog(
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
-                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(MiuixIcons.Regular.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("立即刷新（${sessions.size} 个会话）")
                 }

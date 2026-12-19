@@ -42,6 +42,9 @@ import com.qx.orbit.bili.presentation.viewmodel.FavoriteDetailViewModel
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import androidx.wear.compose.material3.SurfaceTransformation
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Delete
+import top.yukonga.miuix.kmp.icon.extended.Search
 
 @Composable
 fun FavoriteDetailScreen(
@@ -96,7 +99,7 @@ fun FavoriteDetailScreen(
                         shape = RoundedCornerShape(50.dp),
                         trailingIcon = {
                             IconButton(onClick = { viewModel.search(searchText) }) {
-                                Icon(Icons.Default.Search, contentDescription = "Search")
+                                Icon(MiuixIcons.Regular.Search, contentDescription = "Search")
                             }
                         },
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -178,7 +181,7 @@ fun FavoriteDetailScreen(
                     primaryAction = {
                         PrimaryActionButton(
                             onClick = { videoToDelete = videoCard },
-                            icon = { Icon(Icons.Default.Delete, contentDescription = "取消收藏") },
+                            icon = { Icon(MiuixIcons.Regular.Delete, contentDescription = "取消收藏") },
                             text = { Text("取消收藏") },
                             modifier = Modifier.fillMaxHeight()
                         )

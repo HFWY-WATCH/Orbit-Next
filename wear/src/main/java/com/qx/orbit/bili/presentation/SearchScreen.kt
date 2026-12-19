@@ -88,6 +88,14 @@ import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import androidx.wear.compose.material3.SurfaceTransformation
 import com.qx.orbit.bili.presentation.ui.components.LevelIcon
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.ChevronForward
+import top.yukonga.miuix.kmp.icon.extended.Delete
+import top.yukonga.miuix.kmp.icon.extended.ExpandLess
+import top.yukonga.miuix.kmp.icon.extended.ExpandMore
+import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.extended.Search
+import top.yukonga.miuix.kmp.icon.extended.Tune
 
 object SearchHistoryManager {
     private const val KEY = "search_history"
@@ -216,7 +224,7 @@ fun SearchInputScreen(navController: NavHostController, viewModel: SearchViewMod
                             }
                         )
                     ) {
-                        Icon(imageVector = Icons.Default.Tune, contentDescription = "筛选")
+                        Icon(imageVector = MiuixIcons.Regular.Tune, contentDescription = "筛选")
                     }
                     Spacer(modifier = Modifier.width(4.dp))
                     FilledIconButton(
@@ -229,7 +237,7 @@ fun SearchInputScreen(navController: NavHostController, viewModel: SearchViewMod
                             contentColor = MaterialTheme.colorScheme.onPrimary
                         )
                     ) {
-                        Icon(imageVector = Icons.Default.Search, contentDescription = "搜索")
+                        Icon(imageVector = MiuixIcons.Regular.Search, contentDescription = "搜索")
                     }
                 }
             }
@@ -292,7 +300,7 @@ fun SearchInputScreen(navController: NavHostController, viewModel: SearchViewMod
                                     historyList = SearchHistoryManager.getHistory()
                                 },
                                 icon = {
-                                    Icon(imageVector = Icons.Default.Delete, contentDescription = "删除")
+                                    Icon(imageVector = MiuixIcons.Regular.Delete, contentDescription = "删除")
                                 },
                                 text = { Text("删除") },
                                 modifier = Modifier.height(SwipeToRevealDefaults.LargeActionButtonHeight)
@@ -582,7 +590,7 @@ fun SearchResultScreen(viewModel: SearchViewModel, query: String, navController:
                         )
                         Spacer(modifier = Modifier.width(1.dp))
                         Icon(
-                            imageVector = Icons.Default.KeyboardArrowUp,
+                            imageVector = MiuixIcons.Regular.ExpandLess,
                             contentDescription = "返回",
                             modifier = Modifier.size(14.dp),
                             tint = chipContent
@@ -596,7 +604,7 @@ fun SearchResultScreen(viewModel: SearchViewModel, query: String, navController:
                         )
                         Spacer(modifier = Modifier.width(1.dp))
                         Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
+                            imageVector = MiuixIcons.Regular.ExpandMore,
                             contentDescription = "切换",
                             modifier = Modifier.size(14.dp),
                             tint = chipContent
@@ -705,7 +713,7 @@ fun SearchResultScreen(viewModel: SearchViewModel, query: String, navController:
                                             }
                                         )
                                     ) {
-                                        Icon(imageVector = Icons.Default.Tune, contentDescription = "筛选")
+                                        Icon(imageVector = MiuixIcons.Regular.Tune, contentDescription = "筛选")
                                     }
                                     Spacer(modifier = Modifier.width(4.dp))
                                     FilledIconButton(
@@ -717,7 +725,7 @@ fun SearchResultScreen(viewModel: SearchViewModel, query: String, navController:
                                             contentColor = MaterialTheme.colorScheme.onPrimary
                                         )
                                     ) {
-                                        Icon(imageVector = Icons.Default.Search, contentDescription = "搜索")
+                                        Icon(imageVector = MiuixIcons.Regular.Search, contentDescription = "搜索")
                                     }
                                 }
                             }
@@ -925,7 +933,7 @@ private fun SearchFilterDialog(
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
-                                        imageVector = Icons.Default.Tune,
+                                        imageVector = MiuixIcons.Regular.Tune,
                                         contentDescription = null,
                                         modifier = Modifier.size(18.dp),
                                         tint = MaterialTheme.colorScheme.primary
@@ -979,8 +987,8 @@ private fun SearchFilterDialog(
                             item {
                                 FilterActionCard(
                                     text = "重置",
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
                                     bold = false,
                                     spec = transformationSpec,
                                     isRound = isRound
@@ -1043,8 +1051,8 @@ private fun SearchFilterDialog(
                             item {
                                 FilterActionCard(
                                     text = "返回",
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
                                     bold = false,
                                     spec = transformationSpec,
                                     isRound = isRound
@@ -1098,7 +1106,7 @@ private fun androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScop
         )
         Spacer(modifier = Modifier.width(4.dp))
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = MiuixIcons.Regular.ChevronForward,
             contentDescription = null,
             modifier = Modifier.size(14.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1143,7 +1151,7 @@ private fun androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScop
         )
         if (selected) {
             Icon(
-                imageVector = Icons.Default.Check,
+                imageVector = MiuixIcons.Regular.Ok,
                 contentDescription = "已选择",
                 modifier = Modifier.size(16.dp)
             )

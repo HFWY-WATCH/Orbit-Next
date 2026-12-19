@@ -54,6 +54,8 @@ import com.qx.orbit.bili.presentation.viewmodel.FollowListViewModel
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import androidx.wear.compose.material3.SurfaceTransformation
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Delete
 
 @Composable
 fun FollowListScreen(
@@ -172,7 +174,7 @@ fun FollowListScreen(
                         PrimaryActionButton(
                             onClick = { bangumiToUnfollow = videoCard },
                             icon = {
-                                Icon(imageVector = Icons.Default.Delete, contentDescription = "取消$followLabel")
+                                Icon(imageVector = MiuixIcons.Regular.Delete, contentDescription = "取消$followLabel")
                             },
                             text = { Text("取消$followLabel") },
                             modifier = Modifier.fillMaxHeight()

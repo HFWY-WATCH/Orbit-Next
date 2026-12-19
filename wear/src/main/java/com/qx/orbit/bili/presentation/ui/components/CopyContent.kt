@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.wear.compose.material3.Icon
 import com.qx.orbit.bili.presentation.miuix.IconButton
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Copy
 
 internal fun Context.copyContent(label: String, text: String) {
     val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -19,7 +21,7 @@ internal fun Context.copyContent(label: String, text: String) {
 
 internal fun Context.copyContentAction(label: String, text: String) = WysActionMenuItem(
     label = "复制$label",
-    icon = Icons.Default.ContentCopy,
+    icon = MiuixIcons.Regular.Copy,
     onClick = { copyContent(label, text) }
 )
 
@@ -28,6 +30,6 @@ internal fun CopyContentButton(label: String, text: String, modifier: Modifier =
     if (text.isBlank()) return
     val context = LocalContext.current
     IconButton(modifier = modifier, onClick = { context.copyContent(label, text) }) {
-        Icon(imageVector = Icons.Default.ContentCopy, contentDescription = "复制$label")
+        Icon(imageVector = MiuixIcons.Regular.Copy, contentDescription = "复制$label")
     }
 }

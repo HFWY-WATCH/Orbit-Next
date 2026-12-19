@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,11 +17,13 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
 import com.qx.orbit.bili.util.AppConfig
 import dev.roundwear.widgets.XwListItem
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.ChevronForward
 
 /**
  * 设置页里的一条入口（miuix 列表行）。
  *
- * 统一走 miuix-wear 的 [XwListItem]：64dp 高的 #222222 胶囊（32dp 圆角）、
+ * 统一走 miuix-wear 的 [XwListItem]：64dp 高的 #222222 胶囊（全圆角，和按钮一致）、
  * 18sp 白色标题 + 14sp #999999 副标题、右侧一个灰色箭头，点击时是标准涟漪。
  * 打开「设置项图标」时左侧多一枚 26dp 圆形图标底座，并显示一句简介；
  * 关掉之后就是纯文字行，不再用两种不同的 M3 组件拼出来。
@@ -35,20 +35,57 @@ import dev.roundwear.widgets.XwListItem
 fun SettingEntry(
     title: String,
     description: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    @Suppress("UNUSED_PARAMETER") transformation: SurfaceTransformation? = null
+) {
+    val withIcon = AppConfig.settingsIconsEnabled
+    SettingEntryRow(
+        title = title,
+        description = description,
+        leading = if (withIcon) ({ SettingIconBadge(icon) }) else null,
+        onClick = onClick,
+        modifier = modifier
+    )
+}
+
+@Composable
+fun SettingEntry(
+    title: String,
+    description: String,
     iconRes: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     @Suppress("UNUSED_PARAMETER") transformation: SurfaceTransformation? = null
 ) {
     val withIcon = AppConfig.settingsIconsEnabled
+    SettingEntryRow(
+        title = title,
+        description = description,
+        leading = if (withIcon) ({ SettingIconBadge(iconRes) }) else null,
+        onClick = onClick,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun SettingEntryRow(
+    title: String,
+    description: String,
+    leading: (@Composable () -> Unit)?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val withIcon = AppConfig.settingsIconsEnabled
     XwListItem(
         title = title,
         subtitle = if (withIcon) description else null,
         modifier = modifier,
-        leading = if (withIcon) ({ SettingIconBadge(iconRes) }) else null,
+        leading = leading,
         trailing = {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                imageVector = MiuixIcons.Regular.ChevronForward,
                 contentDescription = null,
                 modifier = Modifier.size(14.dp),
                 tint = Color(0xFF999999)

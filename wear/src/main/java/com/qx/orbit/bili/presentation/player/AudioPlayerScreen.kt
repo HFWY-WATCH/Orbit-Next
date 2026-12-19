@@ -88,6 +88,11 @@ import com.qx.orbit.bili.util.player.OrbitPlayer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.More
+import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.extended.Translate
+import top.yukonga.miuix.kmp.icon.extended.VolumeUp
 
 private const val AUDIO_HOLD_SEEK_ENABLED_KEY = "player_audio_longpress_seek"
 private const val AUDIO_HOLD_SEEK_HINT_KEY = "player_audio_longpress_seek_hint"
@@ -328,7 +333,7 @@ fun AudioPlayerScreen(
                     )
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                        imageVector = MiuixIcons.Regular.VolumeUp,
                         contentDescription = "音量/设备",
                         modifier = Modifier.size(24.dp)
                     )
@@ -348,7 +353,7 @@ fun AudioPlayerScreen(
                     )
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Translate,
+                        imageVector = MiuixIcons.Regular.Translate,
                         contentDescription = "字幕",
                         modifier = Modifier.size(24.dp)
                     )
@@ -366,7 +371,7 @@ fun AudioPlayerScreen(
                     )
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.MoreHoriz,
+                        imageVector = MiuixIcons.Regular.More,
                         contentDescription = "更多",
                         modifier = Modifier.size(24.dp)
                     )
@@ -472,7 +477,7 @@ fun AudioPlayerScreen(
                         showSubtitleDialog = false
                     },
                     colors = if (isSelected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
-                    icon = { if (isSelected) Icon(Icons.Default.Check, contentDescription = null) },
+                    icon = { if (isSelected) Icon(MiuixIcons.Regular.Ok, contentDescription = null) },
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec)
                 ) {
@@ -500,7 +505,7 @@ fun AudioPlayerScreen(
                         }
                     },
                     colors = if (isSelected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
-                    icon = { if (isSelected) Icon(Icons.Default.Check, contentDescription = null) },
+                    icon = { if (isSelected) Icon(MiuixIcons.Regular.Ok, contentDescription = null) },
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec)
                 ) {

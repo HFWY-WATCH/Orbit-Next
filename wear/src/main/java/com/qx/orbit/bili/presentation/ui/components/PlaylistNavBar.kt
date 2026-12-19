@@ -21,6 +21,9 @@ import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import com.qx.orbit.bili.data.cache.PlaylistQueue
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.icon.extended.ChevronForward
 
 /**
  * 「上一个 / 下一个」连播条。
@@ -74,7 +77,7 @@ fun PlaylistNavBar(
                 ),
                 icon = {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        imageVector = MiuixIcons.Regular.ChevronBackward,
                         contentDescription = "上一个",
                         modifier = Modifier.size(18.dp)
                     )
@@ -92,7 +95,7 @@ fun PlaylistNavBar(
                 ),
                 icon = {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        imageVector = MiuixIcons.Regular.ChevronForward,
                         contentDescription = "下一个",
                         modifier = Modifier.size(18.dp)
                     )

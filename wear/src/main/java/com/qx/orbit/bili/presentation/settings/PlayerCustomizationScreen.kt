@@ -69,6 +69,12 @@ import com.qx.orbit.bili.presentation.player.loadPlayerControlLayout
 import com.qx.orbit.bili.presentation.player.playerSlotLabel
 import com.qx.orbit.bili.presentation.player.savePlayerControlAction
 import com.qx.orbit.bili.util.AppConfig
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Close
+import top.yukonga.miuix.kmp.icon.extended.ExpandMore
+import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.extended.Play
+import top.yukonga.miuix.kmp.icon.extended.VolumeUp
 
 /**
  * 播放器按键自定义。
@@ -131,7 +137,7 @@ fun PlayerCustomizationScreen(
                     )
                     Spacer(modifier = Modifier.width(2.dp))
                     Icon(
-                        imageVector = Icons.Filled.KeyboardArrowDown,
+                        imageVector = MiuixIcons.Regular.ExpandMore,
                         contentDescription = "切换按键组",
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(12.dp)
@@ -157,7 +163,7 @@ fun PlayerCustomizationScreen(
                 )
 
                 Icon(
-                    imageVector = Icons.Rounded.PlayArrow,
+                    imageVector = MiuixIcons.Regular.Play,
                     contentDescription = "Play",
                     tint = Color.White.copy(alpha = 0.9f),
                     modifier = Modifier.size(42.dp)
@@ -255,9 +261,9 @@ fun PlayerCustomizationScreen(
                         else ButtonDefaults.filledTonalButtonColors(),
                         icon = {
                             if (isSelected) {
-                                Icon(Icons.Default.Check, contentDescription = null)
+                                Icon(MiuixIcons.Regular.Ok, contentDescription = null)
                             } else if (isDisabled) {
-                                Icon(Icons.Default.Close, contentDescription = null)
+                                Icon(MiuixIcons.Regular.Close, contentDescription = null)
                             }
                         },
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
@@ -308,7 +314,7 @@ fun PlayerCustomizationScreen(
                         else ButtonDefaults.filledTonalButtonColors(),
                         icon = {
                             if (selected) {
-                                Icon(Icons.Default.Check, contentDescription = null)
+                                Icon(MiuixIcons.Regular.Ok, contentDescription = null)
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -395,7 +401,7 @@ fun PlayerActionIcon(action: Int) {
         }
         PLAYER_ACTION_VOLUME -> {
             Icon(
-                imageVector = Icons.AutoMirrored.Default.VolumeUp,
+                imageVector = MiuixIcons.Regular.VolumeUp,
                 contentDescription = "Volume",
                 tint = Color.White.copy(alpha = 0.9f),
                 modifier = Modifier.size(24.dp)

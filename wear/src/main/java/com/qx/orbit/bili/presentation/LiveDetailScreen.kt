@@ -96,6 +96,9 @@ import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import androidx.wear.compose.material3.SurfaceTransformation
 import com.qx.orbit.bili.presentation.viewmodel.DanmakuMessage
 import coil.request.SuccessResult
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Play
+import top.yukonga.miuix.kmp.icon.extended.Timer
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -400,7 +403,7 @@ fun LiveInfoPage(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Filled.PlayCircleOutline,
+                            imageVector = MiuixIcons.Regular.Play,
                             contentDescription = "Views",
                             modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
@@ -417,7 +420,7 @@ fun LiveInfoPage(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Filled.AccessTime,
+                            imageVector = MiuixIcons.Regular.Timer,
                             contentDescription = "Time",
                             modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
@@ -475,7 +478,7 @@ fun LiveInfoPage(
                         .adaptiveTransformedHeight(this, transformationSpec)
                         .graphicsLayer { if (isRound) { with(transformationSpec) { applyContainerTransformation(scrollProgress) } } }
                         .fillMaxWidth(),
-                    icon = { Icon(imageVector = Icons.Filled.PlayCircleOutline, contentDescription = null) },
+                    icon = { Icon(imageVector = MiuixIcons.Regular.Play, contentDescription = null) },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text("观看直播")

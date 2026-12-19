@@ -58,6 +58,10 @@ import com.qx.orbit.bili.presentation.ui.components.WysTimeText
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import com.qx.orbit.bili.presentation.viewmodel.CinemaViewModel
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.ExpandMore
+import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.extended.Sort
 
 @Composable
 fun CinemaScreen(navController: NavHostController, viewModel: CinemaViewModel = viewModel()) {
@@ -119,7 +123,7 @@ fun CinemaScreen(navController: NavHostController, viewModel: CinemaViewModel = 
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                 contentColor = MaterialTheme.colorScheme.onSurface
                             ),
-                            icon = { Icon(Icons.Default.KeyboardArrowDown, contentDescription = null) }
+                            icon = { Icon(MiuixIcons.Regular.ExpandMore, contentDescription = null) }
                         ) { Text("切换分类", maxLines = 2, overflow = TextOverflow.Ellipsis) }
                     }
                     item {
@@ -131,7 +135,7 @@ fun CinemaScreen(navController: NavHostController, viewModel: CinemaViewModel = 
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                 contentColor = MaterialTheme.colorScheme.onSurface
                             ),
-                            icon = { Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = null) }
+                            icon = { Icon(MiuixIcons.Regular.Sort, contentDescription = null) }
                         ) { Text(state.sort.title, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                     }
 
@@ -268,7 +272,7 @@ private fun CinemaSelectionDialog(
                             containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
                             contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                         ),
-                        icon = if (isSelected) ({ Icon(Icons.Default.Check, contentDescription = null) }) else null
+                        icon = if (isSelected) ({ Icon(MiuixIcons.Regular.Ok, contentDescription = null) }) else null
                     ) { Text(labels[index], maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 }
             }

@@ -57,6 +57,8 @@ import com.qx.orbit.bili.presentation.player.playerGestures
 import com.qx.orbit.bili.presentation.ui.components.WysTimeText
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Forward
 
 @Composable
 fun OneFingerZoomTutorialScreen(navController: NavController) {
@@ -144,7 +146,7 @@ fun TheoryPage(onNext: () -> Unit, pagerState: PagerState) {
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
-                icon = {Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)},
+                icon = {Icon(MiuixIcons.Regular.Forward, contentDescription = null)},
                 modifier = Modifier.fillMaxWidth(0.7f)
             ) {
                 Text("去实践")

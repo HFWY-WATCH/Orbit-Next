@@ -98,6 +98,8 @@ import com.qx.orbit.bili.presentation.miuix.Card
 import androidx.wear.compose.material3.CardDefaults
 import com.qx.orbit.bili.presentation.ui.components.RoundToast
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Search
 
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -426,7 +428,7 @@ fun UserVideosPage(
                         Spacer(modifier = Modifier.weight(1f))
                         // 放大镜：只搜这个 UP 发的视频，取色跟随个人中心
                         Icon(
-                            imageVector = Icons.Default.Search,
+                            imageVector = MiuixIcons.Regular.Search,
                             contentDescription = "搜索 TA 发布的视频",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier

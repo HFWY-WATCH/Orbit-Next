@@ -74,6 +74,8 @@ import com.qx.orbit.bili.util.formatCount
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import androidx.wear.compose.material3.SurfaceTransformation
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Edit
 
 @Composable
 fun ArticleDetailScreen(
@@ -390,7 +392,7 @@ fun ArticleCommentsPage(
                 onClick = onSendCommentClick,
                 modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec),
                 transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                icon = {Icon(imageVector = Icons.Filled.Edit, contentDescription = null)},
+                icon = {Icon(imageVector = MiuixIcons.Regular.Edit, contentDescription = null)},
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text("发送评论", color = MaterialTheme.colorScheme.onPrimary)

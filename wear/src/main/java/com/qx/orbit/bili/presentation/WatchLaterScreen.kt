@@ -42,6 +42,8 @@ import androidx.wear.compose.material3.Icon
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import androidx.wear.compose.material3.SurfaceTransformation
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Delete
 
 @Composable
 fun WatchLaterScreen(
@@ -112,7 +114,7 @@ fun WatchLaterScreen(
                     primaryAction = {
                         PrimaryActionButton(
                             onClick = { viewModel.deleteItem(item.aid) },
-                            icon = { Icon(Icons.Default.Delete, contentDescription = "删除") },
+                            icon = { Icon(MiuixIcons.Regular.Delete, contentDescription = "删除") },
                             text = { Text("删除") },
                             modifier = Modifier.height(SwipeToRevealDefaults.LargeActionButtonHeight)
                         )

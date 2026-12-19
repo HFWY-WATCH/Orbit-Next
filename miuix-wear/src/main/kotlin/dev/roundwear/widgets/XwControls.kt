@@ -87,7 +87,7 @@ fun XwListItem(title: String, modifier: Modifier = Modifier, subtitle: String? =
                leading: (@Composable () -> Unit)? = null, trailing: (@Composable () -> Unit)? = null,
                highlighted: Boolean = false, onClick: (() -> Unit)? = null) {
     val click = if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)
-    Row(modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(32.dp))
+    Row(modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(50))
         .background(if (highlighted) XwBlue else Color(0xFF222222)).then(click)
         .padding(start = if (leading == null) 16.dp else 12.dp, end = if (trailing == null) 16.dp else 12.dp,
             top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {

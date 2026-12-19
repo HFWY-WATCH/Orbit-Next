@@ -37,6 +37,10 @@ import com.qx.orbit.bili.data.remote.CookieManager
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import androidx.wear.compose.material3.SurfaceTransformation
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Add
+import top.yukonga.miuix.kmp.icon.extended.Delete
+import top.yukonga.miuix.kmp.icon.extended.Edit
 
 @Composable
 fun FavoriteFoldersScreen(
@@ -98,7 +102,7 @@ fun FavoriteFoldersScreen(
                     Button(
                         onClick = viewModel::createFolder,
                         enabled = !isProcessing && !isLoading,
-                        icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                        icon = { Icon(MiuixIcons.Regular.Add, contentDescription = null) },
                         modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec),
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
                     ) {
@@ -168,7 +172,7 @@ fun FavoriteFoldersScreen(
                     primaryAction = {
                         PrimaryActionButton(
                             onClick = { if (!isProcessing) selectedFolder = folder },
-                            icon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                            icon = { Icon(MiuixIcons.Regular.Edit, contentDescription = null) },
                             text = { Text("管理") },
                             modifier = Modifier.height(SwipeToRevealDefaults.LargeActionButtonHeight)
                         )
@@ -205,9 +209,9 @@ fun FavoriteFoldersScreen(
             show = true,
             title = folder.name,
             items = buildList {
-                add(WysActionMenuItem("编辑收藏夹", Icons.Default.Edit) { viewModel.editFolder(folder) })
+                add(WysActionMenuItem("编辑收藏夹", MiuixIcons.Regular.Edit) { viewModel.editFolder(folder) })
                 if (!folder.isDefault) {
-                    add(WysActionMenuItem("删除收藏夹", Icons.Default.Delete, destructive = true) {
+                    add(WysActionMenuItem("删除收藏夹", MiuixIcons.Regular.Delete, destructive = true) {
                         folderToDelete = folder
                     })
                 }

@@ -49,6 +49,8 @@ import com.qx.orbit.bili.presentation.ui.components.WysTimeText
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Refresh
 
 /**
  * 菜单排序。
@@ -195,7 +197,7 @@ fun MenuOrderScreen() {
                     ),
                     icon = {
                         Icon(
-                            imageVector = Icons.Default.RestartAlt,
+                            imageVector = MiuixIcons.Regular.Refresh,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )

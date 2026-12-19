@@ -1,5 +1,9 @@
 package com.qx.orbit.bili.presentation.settings
 
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Help
+import top.yukonga.miuix.kmp.icon.extended.Translate
+import top.yukonga.miuix.kmp.icon.extended.ListView
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -151,7 +155,7 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                 SettingEntry(
                     title = "菜单排序",
                     description = "长按拖动，调整菜单顺序",
-                    iconRes = R.drawable.ic_setting_menu,
+                    icon = MiuixIcons.Regular.ListView,
                     onClick = { navController.navigate("settings_menu_order") },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -165,7 +169,7 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                 SettingEntry(
                     title = "翻译语言",
                     description = "译文目标 · ${AppConfig.translateLanguage().label}",
-                    iconRes = R.drawable.ic_setting_reply,
+                    icon = MiuixIcons.Regular.Translate,
                     onClick = { showTranslateLangDialog = true },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -247,7 +251,7 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                     ),
                     icon = {
                         if (AppConfig.settingsIconsEnabled) {
-                            SettingIconBadge(iconRes = R.drawable.ic_setting_reply)
+                            SettingIconBadge(imageVector = MiuixIcons.Regular.Help)
                         }
                     },
                     label = { Text("清除引导") },

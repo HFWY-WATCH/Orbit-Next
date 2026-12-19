@@ -65,6 +65,9 @@ import com.qx.orbit.bili.presentation.ui.components.copyActions
 import com.qx.orbit.bili.presentation.ui.components.RepostDynamicDialog
 import com.qx.orbit.bili.data.model.Reply
 import com.qx.orbit.bili.presentation.util.ReplyPaginationEffect
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Edit
+import top.yukonga.miuix.kmp.icon.extended.Share
 
 @Composable
 fun DynamicDetailScreen(
@@ -405,7 +408,7 @@ fun DynamicDetailScreen(
                                         }.padding(horizontal = 4.dp, vertical = 8.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Filled.Share,
+                                            imageVector = MiuixIcons.Regular.Share,
                                             contentDescription = "转发动态",
                                             modifier = Modifier.size(14.dp),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -429,7 +432,7 @@ fun DynamicDetailScreen(
                                         }.padding(4.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Filled.Edit,
+                                            imageVector = MiuixIcons.Regular.Edit,
                                             contentDescription = "Reply",
                                             modifier = Modifier.size(14.dp),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant

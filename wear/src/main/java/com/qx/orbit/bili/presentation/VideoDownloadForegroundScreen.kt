@@ -63,6 +63,10 @@ import com.qx.orbit.bili.util.AppConfig
 import com.qx.orbit.bili.util.VideoDownloadManager
 import kotlinx.coroutines.delay
 import java.util.Locale
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Pause
+import top.yukonga.miuix.kmp.icon.extended.Play
+import top.yukonga.miuix.kmp.icon.extended.Refresh
 
 data class VideoDownloadState(
     val statusText: String = "等待下载",
@@ -440,7 +444,7 @@ fun VideoDownloadForegroundScreen(
                         ),
                         icon = {
                             Icon(
-                                imageVector = if (downloadState.isDownloadFailed) Icons.Filled.Refresh else if (isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                imageVector = if (downloadState.isDownloadFailed) MiuixIcons.Regular.Refresh else if (isRunning) MiuixIcons.Regular.Pause else MiuixIcons.Regular.Play,
                                 contentDescription = if (isRunning) "暂停" else "继续",
                                 modifier = Modifier.size(16.dp)
                             )
@@ -477,7 +481,7 @@ fun VideoDownloadForegroundScreen(
                         ),
                         icon = {
                             Icon(
-                                imageVector = Icons.Filled.PlayArrow,
+                                imageVector = MiuixIcons.Regular.Play,
                                 contentDescription = "播放",
                                 modifier = Modifier.size(16.dp)
                             )

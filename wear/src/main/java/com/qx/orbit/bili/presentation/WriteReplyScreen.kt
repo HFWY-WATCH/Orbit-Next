@@ -64,6 +64,9 @@ import androidx.wear.compose.material3.SurfaceTransformation
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Add
+import top.yukonga.miuix.kmp.icon.extended.Edit
 
 const val IMAGE_CHAR = '\uE000'
 const val IMAGE_TEXT = "[图片]"
@@ -284,7 +287,7 @@ fun WriteReplyScreen(
                                         shapes = IconButtonDefaults.animatedShapes()
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Filled.Add,
+                                            imageVector = MiuixIcons.Regular.Add,
                                             contentDescription = "Select Image",
                                             modifier = Modifier.size(24.dp)
                                         )
@@ -325,7 +328,7 @@ fun WriteReplyScreen(
                                         WearLoadingIndicator(size = 24.dp, strokeWidth = 2.dp)
                                     } else {
                                         Icon(
-                                            imageVector = Icons.Filled.Edit,
+                                            imageVector = MiuixIcons.Regular.Edit,
                                             contentDescription = "Send Reply",
                                             modifier = Modifier.size(24.dp)
                                         )

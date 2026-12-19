@@ -103,6 +103,17 @@ import com.qx.orbit.bili.util.ShizukuUtils
 import kotlinx.coroutines.launch
 import rikka.shizuku.Shizuku
 import com.qx.orbit.bili.data.api.CookieRefreshApi
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Info
+import top.yukonga.miuix.kmp.icon.extended.Folder
+import top.yukonga.miuix.kmp.icon.extended.Tune
+import top.yukonga.miuix.kmp.icon.extended.Theme
+import top.yukonga.miuix.kmp.icon.extended.Settings
+import top.yukonga.miuix.kmp.icon.extended.Play
+import top.yukonga.miuix.kmp.icon.extended.Lock
+import top.yukonga.miuix.kmp.icon.extended.Contacts
+import top.yukonga.miuix.kmp.icon.extended.ChevronForward
+import top.yukonga.miuix.kmp.icon.extended.Ok
 
 @Composable
 fun SettingsScreen(navController: NavController) {
@@ -143,7 +154,7 @@ fun SettingsScreen(navController: NavController) {
                     SettingEntry(
                         title = "账号管理",
                         description = "切换或退出账号",
-                        iconRes = R.drawable.ic_setting_account,
+                        icon = MiuixIcons.Regular.Contacts,
                         onClick = { navController.navigate("account_management") },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -155,7 +166,7 @@ fun SettingsScreen(navController: NavController) {
                     SettingEntry(
                         title = "登录状态管理",
                         description = "Cookie 与登录有效期",
-                        iconRes = R.drawable.ic_setting_login,
+                        icon = MiuixIcons.Regular.Lock,
                         onClick = { navController.navigate("settings_login_status") },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -169,7 +180,7 @@ fun SettingsScreen(navController: NavController) {
                 SettingEntry(
                     title = "选择播放器",
                     description = "切换播放内核",
-                    iconRes = R.drawable.ic_setting_player,
+                    icon = MiuixIcons.Regular.Play,
                     onClick = { navController.navigate("settings_player_choose") },
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     modifier = Modifier
@@ -182,7 +193,7 @@ fun SettingsScreen(navController: NavController) {
                 SettingEntry(
                     title = "Apsis Player 设置",
                     description = "播放、弹幕与字幕",
-                    iconRes = R.drawable.ic_setting_player_settings,
+                    icon = MiuixIcons.Regular.Settings,
                     onClick = { navController.navigate("settings_apsis_player") },
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     modifier = Modifier
@@ -195,7 +206,7 @@ fun SettingsScreen(navController: NavController) {
                 SettingEntry(
                     title = "界面设置",
                     description = "显示、缩放与主题",
-                    iconRes = R.drawable.ic_setting_ui,
+                    icon = MiuixIcons.Regular.Theme,
                     onClick = { navController.navigate("settings_ui") },
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     modifier = Modifier
@@ -208,7 +219,7 @@ fun SettingsScreen(navController: NavController) {
                 SettingEntry(
                     title = "偏好设置",
                     description = "返回、登录与动画",
-                    iconRes = R.drawable.ic_setting_preference,
+                    icon = MiuixIcons.Regular.Tune,
                     onClick = { navController.navigate("settings_preference") },
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     modifier = Modifier
@@ -222,7 +233,7 @@ fun SettingsScreen(navController: NavController) {
                 SettingEntry(
                     title = "存储空间",
                     description = "缓存占用与清理",
-                    iconRes = R.drawable.ic_setting_storage,
+                    icon = MiuixIcons.Regular.Folder,
                     onClick = { navController.navigate("settings_storage") },
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     modifier = Modifier
@@ -249,7 +260,7 @@ fun SettingsScreen(navController: NavController) {
                 SettingEntry(
                     title = "关于软件",
                     description = "版本、协议与开源",
-                    iconRes = R.drawable.ic_setting_about,
+                    icon = MiuixIcons.Regular.Info,
                     onClick = { navController.navigate("about") },
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     modifier = Modifier
@@ -699,7 +710,7 @@ fun SettingApsisPlayerScreen(navController: NavController) {
                                         SharedPreferencesUtil.putString("player_softrotate_steps", sorted.joinToString(","))
                                     },
                                     colors = if (isSelected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
-                                    icon = { if (isSelected) Icon(Icons.Default.Check, contentDescription = null) },
+                                    icon = { if (isSelected) Icon(MiuixIcons.Regular.Ok, contentDescription = null) },
                                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                                     modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec)
                                 ) {
@@ -1187,10 +1198,10 @@ fun SettingVideoRenderScreen(navController: NavController) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (!useTextureView) {
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = MiuixIcons.Regular.Ok,
                                     contentDescription = "已选择",
                                     modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
@@ -1222,10 +1233,10 @@ fun SettingVideoRenderScreen(navController: NavController) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (useTextureView) {
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = MiuixIcons.Regular.Ok,
                                     contentDescription = "已选择",
                                     modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
@@ -1315,10 +1326,10 @@ fun SettingDanmakuEngineScreen(navController: NavController) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     if (currentDanmakuEngine == value) {
                                         Icon(
-                                            imageVector = Icons.Default.Check,
+                                            imageVector = MiuixIcons.Regular.Ok,
                                             contentDescription = "已选择",
                                             modifier = Modifier.size(16.dp),
-                                            tint = MaterialTheme.colorScheme.primary
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                     }
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -1406,10 +1417,10 @@ fun SettingPlayerEngineScreen(navController: NavController) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     if (currentEngine == value && !isDisabled) {
                                         Icon(
-                                            imageVector = Icons.Default.Check,
+                                            imageVector = MiuixIcons.Regular.Ok,
                                             contentDescription = "已选择",
                                             modifier = Modifier.size(16.dp),
-                                            tint = MaterialTheme.colorScheme.primary
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                     }
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -1549,10 +1560,10 @@ fun SettingCacheLocationScreen(navController: NavController) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (cacheLocation == "internal") {
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = MiuixIcons.Regular.Ok,
                                     contentDescription = "已选择",
                                     modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
@@ -1601,10 +1612,10 @@ fun SettingCacheLocationScreen(navController: NavController) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (cacheLocation == "external") {
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = MiuixIcons.Regular.Ok,
                                     contentDescription = "已选择",
                                     modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
@@ -1664,7 +1675,7 @@ fun SettingCacheLocationScreen(navController: NavController) {
                         Text(text = "所有文件访问权限", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (hasPermission) {
                             Spacer(modifier = Modifier.width(8.dp))
-                            Icon(Icons.Default.Check, contentDescription = "Granted", modifier = Modifier.size(16.dp))
+                            Icon(MiuixIcons.Regular.Ok, contentDescription = "Granted", modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -1719,10 +1730,10 @@ fun SettingPlayerChooseScreen(navController: NavController) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (currentPlayer == "apsisPlayer") {
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = MiuixIcons.Regular.Ok,
                                     contentDescription = "已选择",
                                     modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
@@ -1754,10 +1765,10 @@ fun SettingPlayerChooseScreen(navController: NavController) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (currentPlayer == "pureAudioPlayer") {
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = MiuixIcons.Regular.Ok,
                                     contentDescription = "已选择",
                                     modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
@@ -1789,10 +1800,10 @@ fun SettingPlayerChooseScreen(navController: NavController) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (currentPlayer == "aliangPlayer") {
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = MiuixIcons.Regular.Ok,
                                     contentDescription = "已选择",
                                     modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
@@ -1820,7 +1831,7 @@ fun SettingPlayerChooseScreen(navController: NavController) {
                 SettingEntry(
                     title = "视频清晰度: $label",
                     description = "默认请求的清晰度",
-                    iconRes = R.drawable.ic_setting_video,
+                    icon = MiuixIcons.Regular.Play,
                     onClick = { navController.navigate("settings_video_quality") },
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     modifier = Modifier
@@ -1837,7 +1848,7 @@ fun SettingPlayerChooseScreen(navController: NavController) {
                     } else {
                         "WiFi 和流量各用一套清晰度，省流量"
                     },
-                    iconRes = R.drawable.ic_setting_video,
+                    icon = MiuixIcons.Regular.Play,
                     onClick = { navController.navigate("settings_network_quality") },
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     modifier = Modifier
@@ -1928,16 +1939,15 @@ fun SettingVideoQualityScreen(navController: NavController) {
                         // 图标跟着「设置项图标」开关走：关掉就一点图形都不留
                         if (AppConfig.settingsIconsEnabled) {
                             SettingIconBadge(
-                                iconRes = R.drawable.ic_setting_video,
-                                // 选中的那行底色就是 primaryContainer，
-                                // 底座再用 primaryContainer 会直接消失，得抬一档
+                                imageVector = MiuixIcons.Regular.Play,
+                                // 选中的行是蓝底：底座反过来用白圆 + 蓝图标，避免蓝底蓝圈融为一体
                                 containerColor = if (selected) {
-                                    MaterialTheme.colorScheme.primary
+                                    MaterialTheme.colorScheme.onPrimary
                                 } else {
                                     MaterialTheme.colorScheme.primaryContainer
                                 },
                                 contentColor = if (selected) {
-                                    MaterialTheme.colorScheme.onPrimary
+                                    MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onPrimaryContainer
                                 }
@@ -1959,7 +1969,7 @@ fun SettingVideoQualityScreen(navController: NavController) {
                         )
                         if (selected) {
                             Icon(
-                                imageVector = Icons.Default.Check,
+                                imageVector = MiuixIcons.Regular.Ok,
                                 contentDescription = "已选择",
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer
@@ -2207,7 +2217,7 @@ private fun androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScop
         )
         Spacer(Modifier.width(4.dp))
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = MiuixIcons.Regular.ChevronForward,
             contentDescription = null,
             modifier = Modifier.size(14.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2325,10 +2335,10 @@ private fun QualityPickerDialog(
                             }
                             if (selected) {
                                 Icon(
-                                    imageVector = Icons.Filled.Check,
+                                    imageVector = MiuixIcons.Regular.Ok,
                                     contentDescription = "已选择",
                                     modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                         }
@@ -2342,8 +2352,8 @@ private fun QualityPickerDialog(
                                 .fillMaxWidth()
                                 .adaptiveTransformedHeight(this, transformationSpec),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface
                             )
                         ) {
                             Text(

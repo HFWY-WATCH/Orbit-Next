@@ -43,6 +43,10 @@ import java.net.URLEncoder
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import androidx.wear.compose.material3.SurfaceTransformation
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Close
+import top.yukonga.miuix.kmp.icon.extended.Delete
+import top.yukonga.miuix.kmp.icon.extended.Refresh
 
 @Composable
 fun DownloadManagerScreen(navController: NavController) {
@@ -203,7 +207,7 @@ fun DownloadManagerScreen(navController: NavController) {
                             primaryAction = {
                                 PrimaryActionButton(
                                     onClick = { downloadToDelete = download.id },
-                                    icon = { Icon(Icons.Default.Close, "Cancel") },
+                                    icon = { Icon(MiuixIcons.Regular.Close, "Cancel") },
                                     text = { Text("取消") },
                                     modifier = Modifier.fillMaxHeight()
                                 )
@@ -234,7 +238,7 @@ fun DownloadManagerScreen(navController: NavController) {
                                             containerColor = MaterialTheme.colorScheme.primary,
                                             contentColor = MaterialTheme.colorScheme.onPrimary
                                         ),
-                                        icon = { Icon(Icons.Default.Refresh, null, modifier = Modifier.size(16.dp)) },
+                                        icon = { Icon(MiuixIcons.Regular.Refresh, null, modifier = Modifier.size(16.dp)) },
                                         label = { Text("重试", style = MaterialTheme.typography.labelSmall) }
                                     )
                                 }
@@ -279,7 +283,7 @@ fun DownloadManagerScreen(navController: NavController) {
                                             downloadToDelete = group.downloads.first().id
                                         }
                                     },
-                                    icon = { Icon(Icons.Default.Delete, "Delete") },
+                                    icon = { Icon(MiuixIcons.Regular.Delete, "Delete") },
                                     text = { Text(if (isMulti) "删除全部" else "删除") },
                                     modifier = Modifier.fillMaxHeight()
                                 )
@@ -445,7 +449,7 @@ fun DownloadManagerScreen(navController: NavController) {
                             primaryAction = {
                                 PrimaryActionButton(
                                     onClick = { downloadToDelete = download.id },
-                                    icon = { Icon(Icons.Default.Delete, "Delete") },
+                                    icon = { Icon(MiuixIcons.Regular.Delete, "Delete") },
                                     text = { Text("删除") },
                                     modifier = Modifier.fillMaxHeight()
                                 )

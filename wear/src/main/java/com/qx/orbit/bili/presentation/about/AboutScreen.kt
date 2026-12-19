@@ -73,6 +73,8 @@ import com.qx.orbit.bili.data.announce.AnnouncementRepository
 import com.qx.orbit.bili.util.AppConfig
 import androidx.compose.runtime.collectAsState
 import androidx.wear.compose.material3.SurfaceTransformation
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.File
 
 
 @Composable
@@ -295,7 +297,7 @@ fun AboutScreen(navController: NavController) {
                     ),
                     icon = {
                         if (AppConfig.settingsIconsEnabled) {
-                            SettingIconBadge(imageVector = Icons.Default.Description)
+                            SettingIconBadge(imageVector = MiuixIcons.Regular.File)
                         }
                     },
                     label = { Text("用户协议") },

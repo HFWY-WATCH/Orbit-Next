@@ -46,6 +46,10 @@ import com.qx.orbit.bili.presentation.ui.components.WysTimeText
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import com.qx.orbit.bili.util.formatCountLong
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.ChevronForward
+import top.yukonga.miuix.kmp.icon.extended.Playlist
+import top.yukonga.miuix.kmp.icon.extended.Refresh
 
 /**
  * 创作中心。
@@ -127,7 +131,7 @@ fun CreatorCenterScreen(navController: NavHostController) {
                                 )
                                 state.error != null -> Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
-                                        imageVector = Icons.Default.Refresh,
+                                        imageVector = MiuixIcons.Regular.Refresh,
                                         contentDescription = null,
                                         modifier = Modifier.size(12.dp),
                                         tint = MaterialTheme.colorScheme.error
@@ -140,7 +144,7 @@ fun CreatorCenterScreen(navController: NavHostController) {
                                     )
                                 }
                                 else -> Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    imageVector = MiuixIcons.Regular.ChevronForward,
                                     contentDescription = null,
                                     modifier = Modifier.size(14.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -197,7 +201,7 @@ fun CreatorCenterScreen(navController: NavHostController) {
                 CreatorEntry(
                     title = "稿件管理",
                     description = "已发布与审核中的稿件",
-                    icon = Icons.Default.VideoLibrary,
+                    icon = MiuixIcons.Regular.Playlist,
                     modifier = Modifier
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec),

@@ -82,6 +82,9 @@ import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import java.io.File
 import kotlinx.coroutines.delay
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Add
+import top.yukonga.miuix.kmp.icon.extended.Edit
 
 /**
  * 私信发送界面。
@@ -261,7 +264,7 @@ fun PrivateChatComposer(
                                     shapes = IconButtonDefaults.animatedShapes()
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Filled.Add,
+                                        imageVector = MiuixIcons.Regular.Add,
                                         contentDescription = "Select Image",
                                         modifier = Modifier.size(24.dp)
                                     )
@@ -289,7 +292,7 @@ fun PrivateChatComposer(
                                         WearLoadingIndicator(size = 24.dp, strokeWidth = 2.dp)
                                     } else {
                                         Icon(
-                                            imageVector = Icons.Filled.Edit,
+                                            imageVector = MiuixIcons.Regular.Edit,
                                             contentDescription = "Send Message",
                                             modifier = Modifier.size(24.dp)
                                         )

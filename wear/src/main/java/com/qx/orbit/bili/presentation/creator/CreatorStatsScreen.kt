@@ -40,6 +40,8 @@ import com.qx.orbit.bili.presentation.ui.components.WysTimeText
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import com.qx.orbit.bili.util.formatCountLong
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Refresh
 
 /**
  * 创作数据详情。
@@ -112,7 +114,7 @@ fun CreatorStatsScreen() {
                             ),
                             icon = {
                                 Icon(
-                                    imageVector = Icons.Default.Refresh,
+                                    imageVector = MiuixIcons.Regular.Refresh,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )

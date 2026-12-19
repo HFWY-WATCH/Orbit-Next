@@ -49,6 +49,10 @@ import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import com.qx.orbit.bili.presentation.viewmodel.FollowingListViewModel
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Contacts
+import top.yukonga.miuix.kmp.icon.extended.Folder
+import top.yukonga.miuix.kmp.icon.extended.Ok
 
 @Composable
 fun FollowingListScreen(
@@ -91,7 +95,7 @@ fun FollowingListScreen(
                         enabled = !state.isLoadingTags,
                         modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, transformationSpec),
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                        icon = { Icon(Icons.Default.Folder, contentDescription = null) },
+                        icon = { Icon(MiuixIcons.Regular.Folder, contentDescription = null) },
                         label = { Text("关注分组", maxLines = 1) },
                         secondaryLabel = {
                             Text(
@@ -191,13 +195,13 @@ fun FollowingListScreen(
             items = listOf(
                 WysActionMenuItem(
                     label = "全部关注",
-                    icon = if (state.selectedTagId == null) Icons.Default.Check else Icons.Default.People,
+                    icon = if (state.selectedTagId == null) MiuixIcons.Regular.Ok else MiuixIcons.Regular.Contacts,
                     onClick = { selectGroup(null) }
                 )
             ) + state.tags.map { tag ->
                 WysActionMenuItem(
                     label = "${tag.name} (${tag.count})",
-                    icon = if (state.selectedTagId == tag.tagid) Icons.Default.Check else Icons.Default.Folder,
+                    icon = if (state.selectedTagId == tag.tagid) MiuixIcons.Regular.Ok else MiuixIcons.Regular.Folder,
                     onClick = { selectGroup(tag.tagid) }
                 )
             },

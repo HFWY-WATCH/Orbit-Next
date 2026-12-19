@@ -28,6 +28,8 @@ import com.qx.orbit.bili.util.biliImage
 import com.qx.orbit.bili.util.fixCoverUrl
 import coil.request.ImageRequest
 import androidx.compose.ui.platform.LocalContext
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.ContactsCircle
 
 @Composable
 fun UserAvatar(
@@ -78,7 +80,7 @@ fun UserAvatar(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Person,
+                    imageVector = MiuixIcons.Regular.ContactsCircle,
                     contentDescription = "Avatar",
                     modifier = Modifier.fillMaxSize(0.6f),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant

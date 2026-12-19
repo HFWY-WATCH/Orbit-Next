@@ -35,6 +35,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.VolumeUp
 
 @Stable
 internal class PlayerVolumeState(
@@ -191,7 +193,7 @@ internal fun PlayerVolumeOverlay(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+            imageVector = MiuixIcons.Regular.VolumeUp,
             contentDescription = "音量",
             tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(18.dp)

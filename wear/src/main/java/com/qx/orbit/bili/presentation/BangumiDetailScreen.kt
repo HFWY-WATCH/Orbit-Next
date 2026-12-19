@@ -96,6 +96,11 @@ import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import androidx.wear.compose.material3.SurfaceTransformation
 import coil.request.SuccessResult
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Download
+import top.yukonga.miuix.kmp.icon.extended.Favorites
+import top.yukonga.miuix.kmp.icon.extended.FavoritesFill
+import top.yukonga.miuix.kmp.icon.extended.Play
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -739,7 +744,7 @@ fun BangumiInfoPage(
                                 .fillMaxWidth()
                                 .adaptiveTransformedHeight(this, transformationSpec),
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                            icon = { Icon(Icons.Default.PlayCircleOutline, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary) },
+                            icon = { Icon(MiuixIcons.Regular.Play, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary) },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -761,7 +766,7 @@ fun BangumiInfoPage(
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                         icon = {
                             Icon(
-                                if (isFollowed) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                if (isFollowed) MiuixIcons.Regular.FavoritesFill else MiuixIcons.Regular.Favorites,
                                 contentDescription = null,
                                 tint = if (isFollowed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
                             )
@@ -782,7 +787,7 @@ fun BangumiInfoPage(
                             .fillMaxWidth()
                             .adaptiveTransformedHeight(this, transformationSpec),
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                        icon = { Icon(Icons.Default.Download, contentDescription = "Cache", tint = MaterialTheme.colorScheme.onSurface) },
+                        icon = { Icon(MiuixIcons.Regular.Download, contentDescription = "Cache", tint = MaterialTheme.colorScheme.onSurface) },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             contentColor = MaterialTheme.colorScheme.onSurface

@@ -22,6 +22,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.qx.orbit.bili.util.SharedPreferencesUtil
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Create
+import top.yukonga.miuix.kmp.icon.extended.Community
+import top.yukonga.miuix.kmp.icon.extended.Contacts
+import top.yukonga.miuix.kmp.icon.extended.Messages
+import top.yukonga.miuix.kmp.icon.extended.FavoritesFill
+import top.yukonga.miuix.kmp.icon.extended.Notes
+import top.yukonga.miuix.kmp.icon.extended.Recent
+import top.yukonga.miuix.kmp.icon.extended.Download
+import top.yukonga.miuix.kmp.icon.extended.Search
+import top.yukonga.miuix.kmp.icon.extended.Settings
+import top.yukonga.miuix.kmp.icon.extended.Timer
 
 /**
  * 「菜单」页里可以排序的条目。
@@ -39,22 +51,22 @@ enum class MenuEntry(
     val loginOnly: Boolean = false,
     val accountOnly: Boolean = false
 ) {
-    ACCOUNT("account", "账号管理", Icons.Default.PersonAdd, accountOnly = true),
-    SEARCH("search", "搜索", Icons.Default.Search),
-    FOLLOWING("following", "关注列表", Icons.Default.People, loginOnly = true),
-    MESSAGE("message", "消息", Icons.Default.Mail, loginOnly = true),
-    CREATOR("creator", "创作中心", Icons.Default.Insights, loginOnly = true),
+    ACCOUNT("account", "账号管理", MiuixIcons.Regular.Contacts, accountOnly = true),
+    SEARCH("search", "搜索", MiuixIcons.Regular.Search),
+    FOLLOWING("following", "关注列表", MiuixIcons.Regular.Community, loginOnly = true),
+    MESSAGE("message", "消息", MiuixIcons.Regular.Messages, loginOnly = true),
+    CREATOR("creator", "创作中心", MiuixIcons.Regular.Create, loginOnly = true),
     ANNOUNCE("announce", "公告", Icons.Default.Campaign),
     TAB_RECOMMEND("tab_recommend", "推荐", Icons.Default.Recommend),
     TAB_POPULAR("tab_popular", "热门", Icons.Default.LocalFireDepartment),
-    TAB_DYNAMIC("tab_dynamic", "动态", Icons.AutoMirrored.Filled.Article),
+    TAB_DYNAMIC("tab_dynamic", "动态", MiuixIcons.Regular.Notes),
     BANGUMI("bangumi", "追番", Icons.Default.Movie),
     CINEMA("cinema", "追剧", Icons.Default.LiveTv),
-    FAVORITE("favorite", "收藏", Icons.Default.Favorite),
-    HISTORY("history", "历史", Icons.Default.History),
-    WATCH_LATER("watch_later", "稍后再看", Icons.Default.Schedule),
-    DOWNLOAD("download", "缓存", Icons.Default.Cached),
-    SETTINGS("settings", "设置", Icons.Default.Settings)
+    FAVORITE("favorite", "收藏", MiuixIcons.Regular.FavoritesFill),
+    HISTORY("history", "历史", MiuixIcons.Regular.Recent),
+    WATCH_LATER("watch_later", "稍后再看", MiuixIcons.Regular.Timer),
+    DOWNLOAD("download", "缓存", MiuixIcons.Regular.Download),
+    SETTINGS("settings", "设置", MiuixIcons.Regular.Settings)
 }
 
 /**

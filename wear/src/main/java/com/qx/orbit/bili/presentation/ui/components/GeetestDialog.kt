@@ -52,6 +52,8 @@ import androidx.wear.compose.material3.Text
 import com.qx.orbit.bili.data.api.CaptchaInfo
 import com.qx.orbit.bili.data.api.CaptchaResult
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Close
 
 /** 极验页面的入口地址。这个请求由 WebViewClient 自己拦截，不会真的发出去。 */
 private const val GEETEST_ENTRY_URL = "https://www.bilibili.com/orbit_geetest_entry.html"
@@ -318,7 +320,7 @@ fun GeetestDialog(
                     Spacer(Modifier.width(10.dp))
                     ZoomButton(onClick = onCancel) {
                         Icon(
-                            imageVector = Icons.Default.Close,
+                            imageVector = MiuixIcons.Regular.Close,
                             contentDescription = "取消验证",
                             tint = Color(0xFF555555),
                             modifier = Modifier.size(16.dp)

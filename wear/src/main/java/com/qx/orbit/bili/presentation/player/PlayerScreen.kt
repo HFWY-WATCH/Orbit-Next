@@ -185,6 +185,12 @@ import kotlin.math.min
 import kotlin.math.sqrt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Forward
+import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.extended.Pause
+import top.yukonga.miuix.kmp.icon.extended.Play
+import top.yukonga.miuix.kmp.icon.extended.VolumeUp
 
 @Suppress("unused")
 @OptIn(ExperimentalHorologistApi::class)
@@ -1608,7 +1614,7 @@ fun PlayerScreen(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Filled.FastForward,
+                    imageVector = MiuixIcons.Regular.Forward,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(14.dp)
@@ -1735,7 +1741,7 @@ fun PlayerScreen(
                                     modifier = modifier.size(32.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.AutoMirrored.Default.VolumeUp,
+                                        imageVector = MiuixIcons.Regular.VolumeUp,
                                         contentDescription = "Volume",
                                         tint = Color.White.copy(alpha = 0.9f),
                                         modifier = Modifier.size(24.dp)
@@ -1843,7 +1849,7 @@ fun PlayerScreen(
                         modifier = Modifier.align(Alignment.Center).size(48.dp)
                     ) {
                         Icon(
-                            imageVector = (if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow),
+                            imageVector = (if (isPlaying) MiuixIcons.Regular.Pause else MiuixIcons.Regular.Play),
                             contentDescription = "Play/Pause",
                             tint = Color.White.copy(alpha = 0.9f),
                             modifier = Modifier.size(42.dp)
@@ -2126,7 +2132,7 @@ fun PlayerScreen(
                             colors = if (isSelected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
                             icon = {
                                 if (isSelected) {
-                                    Icon(Icons.Default.Check, contentDescription = null)
+                                    Icon(MiuixIcons.Regular.Ok, contentDescription = null)
                                 }
                             },
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
@@ -2161,7 +2167,7 @@ fun PlayerScreen(
                             colors = if (isSelected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
                             icon = {
                                 if (isSelected) {
-                                    Icon(Icons.Default.Check, contentDescription = null)
+                                    Icon(MiuixIcons.Regular.Ok, contentDescription = null)
                                 }
                             },
                             transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,

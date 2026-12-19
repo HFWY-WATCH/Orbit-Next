@@ -47,6 +47,8 @@ import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import androidx.wear.compose.material3.SurfaceTransformation
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Ok
 
 data class MediaItem(
     val uri: Uri,
@@ -227,7 +229,7 @@ fun ImagePickerScreen(
                         modifier = Modifier.padding(horizontal = 8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Check,
+                            imageVector = MiuixIcons.Regular.Ok,
                             contentDescription = confirmLabel,
                             modifier = Modifier.size(24.dp)
                         )
@@ -287,7 +289,7 @@ private fun MediaTile(
                 contentAlignment = Alignment.TopEnd
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.CheckCircle,
+                    imageVector = MiuixIcons.Regular.Ok,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.padding(2.dp).size(16.dp)

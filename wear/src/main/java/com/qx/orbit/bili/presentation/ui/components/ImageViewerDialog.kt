@@ -100,6 +100,10 @@ import java.io.IOException
 import okhttp3.Request
 import kotlin.math.exp
 import kotlin.math.hypot
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Close
+import top.yukonga.miuix.kmp.icon.extended.More
+import top.yukonga.miuix.kmp.icon.extended.Refresh
 
 private const val ROTARY_IMAGE_ZOOM_SENSITIVITY = 0.005f
 private const val DOUBLE_TAP_ANIMATION_DURATION_MS = 260
@@ -386,7 +390,7 @@ private fun ImageViewerControls(pagerState: PagerState, onClose: () -> Unit, onM
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             IconButton(onClick = onClose, modifier = buttonModifier, colors = colors) {
-                Icon(Icons.Default.Close, contentDescription = "关闭", modifier = Modifier.size(iconSize))
+                Icon(MiuixIcons.Regular.Close, contentDescription = "关闭", modifier = Modifier.size(iconSize))
             }
             if (isRound && hasPages) ImagePageNumber(pagerState)
         }
@@ -397,7 +401,7 @@ private fun ImageViewerControls(pagerState: PagerState, onClose: () -> Unit, onM
         ) {
             if (isRound && hasPages) HorizontalPageIndicator(pagerState)
             IconButton(onClick = onMore, modifier = buttonModifier, colors = colors) {
-                Icon(Icons.Default.MoreVert, contentDescription = "更多操作", modifier = Modifier.size(iconSize))
+                Icon(MiuixIcons.Regular.More, contentDescription = "更多操作", modifier = Modifier.size(iconSize))
             }
         }
 
@@ -675,7 +679,7 @@ private fun ZoomableImagePage(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Default.Refresh,
+                                imageVector = MiuixIcons.Regular.Refresh,
                                 contentDescription = "重试",
                                 modifier = Modifier.size(16.dp)
                             )

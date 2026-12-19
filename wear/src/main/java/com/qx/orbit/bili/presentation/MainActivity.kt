@@ -194,6 +194,11 @@ import com.qx.orbit.bili.presentation.viewmodel.HistoryViewModel
 import com.qx.orbit.bili.presentation.viewmodel.WatchLaterViewModel
 import com.qx.orbit.bili.data.remote.RiskControlWatcher
 import com.qx.orbit.bili.presentation.ui.components.RoundToast
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.ContactsCircle
+import top.yukonga.miuix.kmp.icon.extended.Delete
+import top.yukonga.miuix.kmp.icon.extended.ExpandLess
+import top.yukonga.miuix.kmp.icon.extended.ExpandMore
 
 /** 首启引导是否已走完；存在 orbit_settings 里，升级/重装都会按这个判断。实验室里能清除它。 */
 const val KEY_ONBOARDING_DONE = "onboarding_done"
@@ -915,7 +920,7 @@ fun HomeScreen(viewModel: MainViewModel, navController: NavHostController) {
                                     transformation = if (isRound) SurfaceTransformation(menuTransformationSpec) else null
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(imageVector = Icons.Default.KeyboardArrowUp, contentDescription = "Menu", tint = MaterialTheme.colorScheme.primary)
+                                        Icon(imageVector = MiuixIcons.Regular.ExpandLess, contentDescription = "Menu", tint = MaterialTheme.colorScheme.primary)
                                         Spacer(modifier = Modifier.width(1.dp))
                                         Text(text = "菜单", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                                     }
@@ -974,7 +979,7 @@ fun HomeScreen(viewModel: MainViewModel, navController: NavHostController) {
                                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                         transformation = if (isRound) SurfaceTransformation(menuTransformationSpec) else null
                                     ) {
-                                        Icon(imageVector = Icons.Default.AccountCircle, contentDescription = "登录")
+                                        Icon(imageVector = MiuixIcons.Regular.ContactsCircle, contentDescription = "登录")
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text("登录")
                                     }
@@ -1153,7 +1158,7 @@ fun RecommendScreen(
                                         onRemoveVideo(videoList[index])
                                     }
                                 },
-                                icon = { Icon(Icons.Default.Delete, "Dislike") },
+                                icon = { Icon(MiuixIcons.Regular.Delete, "Dislike") },
                                 text = { Text("不感兴趣") },
                                 modifier = Modifier.fillMaxHeight()
                             )
@@ -1235,7 +1240,7 @@ fun RecommendScreen(
             contentAlignment = Alignment.TopCenter
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(imageVector = Icons.Default.KeyboardArrowDown, contentDescription = "Menu", tint = MaterialTheme.colorScheme.primary)
+                Icon(imageVector = MiuixIcons.Regular.ExpandMore, contentDescription = "Menu", tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.width(1.dp))
                 Text(text = currentTab.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
             }

@@ -85,6 +85,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.PlatformTextStyle
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Delete
+import top.yukonga.miuix.kmp.icon.extended.Edit
+import top.yukonga.miuix.kmp.icon.extended.Hide
+import top.yukonga.miuix.kmp.icon.extended.Pin
+import top.yukonga.miuix.kmp.icon.extended.Translate
 
 
 @Composable
@@ -212,7 +218,7 @@ fun ReplyCard(
             add(
                 WysActionMenuItem(
                     label = if (reply.isTop) "取消置顶" else "置顶评论",
-                    icon = Icons.Default.PushPin,
+                    icon = MiuixIcons.Regular.Pin,
                     onClick = { setReplyTop(!reply.isTop) }
                 )
             )
@@ -221,7 +227,7 @@ fun ReplyCard(
             add(
                 WysActionMenuItem(
                     label = "删除评论",
-                    icon = Icons.Default.Delete,
+                    icon = MiuixIcons.Regular.Delete,
                     destructive = true,
                     onClick = { pendingAction = ReplyDestructiveAction.Delete }
                 )
@@ -230,7 +236,7 @@ fun ReplyCard(
         add(
             WysActionMenuItem(
                 label = "隐藏评论",
-                icon = Icons.Default.VisibilityOff,
+                icon = MiuixIcons.Regular.Hide,
                 onClick = { onRemove(reply) }
             )
         )
@@ -511,7 +517,7 @@ fun ReplyCard(
                             )
                         } else {
                             Icon(
-                                imageVector = Icons.Filled.Translate,
+                                imageVector = MiuixIcons.Regular.Translate,
                                 contentDescription = "翻译",
                                 modifier = Modifier.size(14.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -537,7 +543,7 @@ fun ReplyCard(
                     modifier = Modifier.clickable { onReplyClick() }.padding(4.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Edit,
+                        imageVector = MiuixIcons.Regular.Edit,
                         contentDescription = "Reply",
                         modifier = Modifier.size(14.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant

@@ -52,6 +52,8 @@ import com.qx.orbit.bili.util.StorageManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Delete
 
 /**
  * 存储空间：看应用吃了多少地方，顺手清缓存。
@@ -196,7 +198,7 @@ fun SettingStorageScreen() {
                         },
                         icon = {
                             Icon(
-                                imageVector = Icons.Filled.Delete,
+                                imageVector = MiuixIcons.Regular.Delete,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )

@@ -91,6 +91,10 @@ import com.qx.orbit.bili.presentation.viewmodel.PrivateChatViewModel
 import com.qx.orbit.bili.util.fixCoverUrl
 import java.io.File
 import kotlinx.coroutines.delay
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Copy
+import top.yukonga.miuix.kmp.icon.extended.Edit
+import top.yukonga.miuix.kmp.icon.extended.Undo
 
 @Composable
 fun PrivateChatScreen(
@@ -171,7 +175,7 @@ fun PrivateChatScreen(
                 )
             ) {
                 Icon(
-                    imageVector = Icons.Default.Edit,
+                    imageVector = MiuixIcons.Regular.Edit,
                     contentDescription = "输入私信",
                     modifier = Modifier.size(EdgeButtonDefaults.iconSizeFor(edgeButtonSize))
                 )
@@ -278,14 +282,14 @@ fun PrivateChatScreen(
         val items = buildList {
             if (target.uid == selfUid) {
                 add(
-                    WysActionMenuItem(label = "撤回", icon = Icons.Default.Undo) {
+                    WysActionMenuItem(label = "撤回", icon = MiuixIcons.Regular.Undo) {
                         viewModel.recall(target)
                     }
                 )
             }
             if (target.type == PrivateMessage.TYPE_TEXT) {
                 add(
-                    WysActionMenuItem(label = "复制", icon = Icons.Default.ContentCopy) {
+                    WysActionMenuItem(label = "复制", icon = MiuixIcons.Regular.Copy) {
                         clipboard.setText(AnnotatedString(target.displayText()))
                         RoundToast.show(context, "已复制")
                     }

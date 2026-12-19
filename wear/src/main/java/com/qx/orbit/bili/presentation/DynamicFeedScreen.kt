@@ -78,6 +78,9 @@ import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.compose.runtime.mutableStateOf
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Edit
+import top.yukonga.miuix.kmp.icon.extended.ExpandMore
 
 @Composable
 fun DynamicFeedScreen(
@@ -143,7 +146,7 @@ fun DynamicFeedScreen(
                         onClick = { showWriteDynamic = true },
                         modifier = Modifier.fillMaxWidth().adaptiveTransformedHeight(this, spec),
                         transformation = if (isRound) SurfaceTransformation(spec) else null,
-                        icon = { Icon(imageVector = Icons.Filled.Edit, contentDescription = null) },
+                        icon = { Icon(imageVector = MiuixIcons.Regular.Edit, contentDescription = null) },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Text("发布动态", style = MaterialTheme.typography.labelMedium)
@@ -374,7 +377,7 @@ fun DynamicFeedScreen(
             contentAlignment = Alignment.TopCenter
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(imageVector = Icons.Default.KeyboardArrowDown, contentDescription = "Menu", tint = MaterialTheme.colorScheme.primary)
+                Icon(imageVector = MiuixIcons.Regular.ExpandMore, contentDescription = "Menu", tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.width(1.dp))
                 Text(text = "动态", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
