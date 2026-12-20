@@ -964,6 +964,7 @@ fun SettingUIScreen(navController: NavController) {
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec),
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                    shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         contentColor = MaterialTheme.colorScheme.onSurface

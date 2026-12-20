@@ -46,7 +46,7 @@ android {
         // 0.6.0.12.12 -> 6001212，比 0.5.24.12.8 的 752008 大，老用户能正常收到更新。
         // 上游 0.6.0 自己写的是 versionCode = 600，照抄会让新包版本号比线上小，
         // 用户既收不到更新也无法覆盖安装，所以这里必须用派生值。
-        val orbitVersionName = "0.6.0.12.24-miuix"
+        val orbitVersionName = "0.6.0.12.25-miuix"
         val orbitVersionCode = orbitVersionName.substringBefore("-").split(".").let { v ->
             fun seg(i: Int) = v.getOrNull(i)?.toIntOrNull() ?: 0
             seg(0) * 10_000_000 + seg(1) * 1_000_000 + seg(2) * 10_000 + seg(3) * 100 + seg(4)

@@ -1,5 +1,6 @@
 package com.qx.orbit.bili.presentation.settings
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -150,6 +151,7 @@ fun SettingStorageScreen() {
                     Card(
                         onClick = { reloadKey++ },
                         transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                        shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -214,6 +216,7 @@ fun SettingStorageScreen() {
                 current.buckets.forEach { bucket ->
                     item(key = bucket.key) {
                         Card(
+                            shape = RoundedCornerShape(16.dp),
                             onClick = {
                                 if (bucket.size <= 0L) {
                                     RoundToast.show(context, "已经是空的了")

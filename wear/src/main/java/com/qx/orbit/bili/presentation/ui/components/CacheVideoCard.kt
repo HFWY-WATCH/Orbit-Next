@@ -56,7 +56,7 @@ fun CacheVideoCard(
         onClick = onClick,
         onLongClick = onLongClick,
         modifier = modifier.fillMaxWidth().height(110.dp),
-        shape = RoundedCornerShape(32.dp),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(0.dp),
         transformation = transformation
     ) {

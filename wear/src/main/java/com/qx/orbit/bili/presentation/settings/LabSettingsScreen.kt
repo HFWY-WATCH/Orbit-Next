@@ -1,5 +1,6 @@
 package com.qx.orbit.bili.presentation.settings
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Help
 import top.yukonga.miuix.kmp.icon.extended.ListView
@@ -169,6 +170,7 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec),
+                    shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         contentColor = MaterialTheme.colorScheme.onSurface
