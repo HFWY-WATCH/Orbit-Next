@@ -70,6 +70,8 @@ import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Dialog as WearDialog
 import dev.roundwear.widgets.XwSwitch
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator as MiuixCircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults as MiuixProgressIndicatorDefaults
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -258,7 +260,7 @@ fun AlertDialog(
                     start = 22.dp,
                     end = 22.dp,
                     top = 30.dp,
-                    bottom = if (edgeButton != null) 88.dp else 100.dp
+                    bottom = 32.dp
                 ),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
@@ -279,36 +281,26 @@ fun AlertDialog(
                     }
                 }
                 content?.invoke(this)
-            }
-            if (confirmButton != null || dismissButton != null) {
-                // 底部垫一层黑→透明渐变 + 黑底，滚动中的正文从按钮后面淡出，不和按钮重叠
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(18.dp)
-                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color.Black)
-                            .padding(horizontal = 16.dp, vertical = 18.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        dismissButton?.invoke(this)
-                        confirmButton?.invoke(this)
+                // 按钮跟在正文后面（界面内容的最底下），随内容滚动，不再钉在屏幕底部
+                if (confirmButton != null || dismissButton != null) {
+                    item {
+                        Spacer(Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            dismissButton?.invoke(this)
+                            confirmButton?.invoke(this)
+                        }
                     }
                 }
-            }
-            if (edgeButton != null) {
-                Box(Modifier.align(Alignment.BottomCenter)) { edgeButton() }
+                if (edgeButton != null) {
+                    item {
+                        Spacer(Modifier.height(12.dp))
+                        Box(contentAlignment = Alignment.Center) { edgeButton() }
+                    }
+                }
             }
         }
     }
@@ -335,30 +327,22 @@ fun CircularProgressIndicator(
     modifier: Modifier = Modifier,
     colors: ProgressIndicatorColors = ProgressIndicatorDefaults.colors(),
     strokeWidth: Dp = 6.dp,
-    startAngle: Float = 270f,
-    endAngle: Float = 270f + 360f
+    @Suppress("UNUSED_PARAMETER") startAngle: Float = 270f,
+    @Suppress("UNUSED_PARAMETER") endAngle: Float = 270f + 360f
 ) {
-    val value = progress().coerceIn(0f, 1f)
-    Canvas(modifier.size(28.dp)) {
-        val stroke = strokeWidth.toPx().coerceAtMost(size.minDimension / 2)
-        val diameter = size.minDimension - stroke
-        val topLeft = Offset((size.width - diameter) / 2f, (size.height - diameter) / 2f)
-        val area = Size(diameter, diameter)
-        val track = (colors.trackBrush as? SolidColor)?.value ?: Color(0xFF333333)
-        val indicator = (colors.indicatorBrush as? SolidColor)?.value ?: Color.White
-        var sweep = (endAngle - startAngle) % 360f
-        if (sweep <= 0f) sweep += 360f
-        drawArc(track, 0f, 360f, false, topLeft, area, style = Stroke(stroke))
-        drawArc(
-            indicator,
-            startAngle,
-            sweep * value,
-            false,
-            topLeft,
-            area,
-            style = Stroke(stroke, cap = StrokeCap.Round)
-        )
-    }
+    // 定量进度环直接用官方 Miuix 的 CircularProgressIndicator（圆头、带底环）
+    val track = (colors.trackBrush as? SolidColor)?.value ?: Color(0xFF333333)
+    val indicator = (colors.indicatorBrush as? SolidColor)?.value ?: Color.White
+    MiuixCircularProgressIndicator(
+        modifier = modifier,
+        progress = progress().coerceIn(0f, 1f),
+        colors = MiuixProgressIndicatorDefaults.progressIndicatorColors(
+            foregroundColor = indicator,
+            backgroundColor = track
+        ),
+        strokeWidth = strokeWidth,
+        size = 28.dp
+    )
 }
 
 /** miuix 页码条：当前页是白色短胶囊，其余是 #404040 圆点。 */

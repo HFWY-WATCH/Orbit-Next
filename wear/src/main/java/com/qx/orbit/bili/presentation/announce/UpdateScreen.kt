@@ -18,8 +18,6 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -37,10 +35,12 @@ import com.qx.orbit.bili.presentation.miuix.AlertDialog
 import com.qx.orbit.bili.presentation.miuix.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import com.qx.orbit.bili.presentation.miuix.Card
+import com.qx.orbit.bili.presentation.miuix.CircularProgressIndicator
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
 import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ProgressIndicatorDefaults
 import com.qx.orbit.bili.presentation.miuix.MiuixScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
@@ -360,7 +360,6 @@ fun UpdateScreen(
  *
  * 安装按钮只在 [UpdatePhase.READY] 时出现，下载中和暂停时都只有暂停/继续。
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DownloadDialog(
     state: UpdateUiState,
@@ -413,12 +412,15 @@ private fun DownloadDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // 波浪进度环：不是空心细圆环，而是带波形起伏、随进度逐渐收拢的实心带
-                CircularWavyProgressIndicator(
+                // 定量进度环：官方 Miuix CircularProgressIndicator（圆头、带底环）
+                CircularProgressIndicator(
                     progress = { animatedProgress },
                     modifier = Modifier.size(56.dp),
-                    color = scheme.primary,
-                    trackColor = scheme.primary.copy(alpha = 0.24f)
+                    strokeWidth = 6.dp,
+                    colors = ProgressIndicatorDefaults.colors(
+                        indicatorColor = scheme.primary,
+                        trackColor = scheme.primary.copy(alpha = 0.24f)
+                    )
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(

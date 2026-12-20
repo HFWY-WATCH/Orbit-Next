@@ -41,6 +41,8 @@ import com.qx.orbit.bili.data.model.VideoCard
 import com.qx.orbit.bili.presentation.util.parseHighlightedTitle
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Play
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults as MiuixProgressIndicatorDefaults
 
 @Composable
 fun RecommendVideoCard(
@@ -187,22 +189,19 @@ fun RecommendVideoCard(
                 }
             }
 
-            // Progress Bar at the bottom
+            // 观看进度：官方 Miuix LinearProgressIndicator
             item.progressPercent?.let { percent ->
-                Box(
+                LinearProgressIndicator(
+                    progress = percent.coerceIn(0f, 1f),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(3.dp)
-                        .align(Alignment.BottomStart)
-                        .background(Color.White.copy(alpha = 0.3f))
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(percent.coerceIn(0f, 1f))
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
-                }
+                        .align(Alignment.BottomStart),
+                    colors = MiuixProgressIndicatorDefaults.progressIndicatorColors(
+                        foregroundColor = MaterialTheme.colorScheme.primary,
+                        backgroundColor = Color.White.copy(alpha = 0.3f)
+                    ),
+                    height = 3.dp
+                )
             }
         }
     }

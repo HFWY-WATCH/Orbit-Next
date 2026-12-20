@@ -2,7 +2,6 @@ package com.qx.orbit.bili.presentation.settings
 
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Help
-import top.yukonga.miuix.kmp.icon.extended.Translate
 import top.yukonga.miuix.kmp.icon.extended.ListView
 import android.Manifest
 import android.content.pm.PackageManager
@@ -45,10 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import com.qx.orbit.bili.presentation.miuix.AlertDialog
 import com.qx.orbit.bili.presentation.miuix.Card
-import com.qx.orbit.bili.presentation.miuix.EdgeButton
-import com.qx.orbit.bili.presentation.miuix.AlertDialog
 import androidx.wear.compose.material3.CardDefaults
 import com.qx.orbit.bili.presentation.miuix.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
@@ -94,7 +90,6 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
     var value by remember { mutableFloatStateOf(AppConfig.toastDurationMs) }
 
     // 译文目标语言的选择弹窗
-    var showTranslateLangDialog by remember { mutableStateOf(false) }
 
     MiuixScaffold(
         scrollState = listState,
@@ -158,20 +153,6 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                     description = "长按拖动，调整菜单顺序",
                     icon = MiuixIcons.Regular.ListView,
                     onClick = { navController.navigate("settings_menu_order") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .adaptiveTransformedHeight(this, transformationSpec),
-                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
-                )
-            }
-
-            // 译文目标语言：官方与微软两套代码在 AppConfig 里各记一份
-            item {
-                SettingEntry(
-                    title = "翻译语言",
-                    description = "译文目标 · ${AppConfig.translateLanguage().label}",
-                    icon = MiuixIcons.Regular.Translate,
-                    onClick = { showTranslateLangDialog = true },
                     modifier = Modifier
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec),
@@ -297,85 +278,5 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
             item { Spacer(modifier = Modifier.height(16.dp)) }
         }
 
-        // 译文目标语言
-        AlertDialog(
-            visible = showTranslateLangDialog,
-            onDismissRequest = { showTranslateLangDialog = false },
-            title = { Text("翻译语言") },
-            text = {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    AppConfig.TRANSLATE_LANGUAGES.forEachIndexed { index, language ->
-                        if (index > 0) Spacer(modifier = Modifier.height(4.dp))
-                        TranslateChoice(
-                            title = language.label,
-                            selected = AppConfig.translateLanguage().msCode == language.msCode,
-                            onClick = {
-                                AppConfig.saveTranslateTargetLang(context, language.msCode)
-                                showTranslateLangDialog = false
-                                RoundToast.show(context, "译文语言已设为${language.label}")
-                            }
-                        )
-                    }
-                }
-            },
-            edgeButton = {
-                // 只有一个按钮时用底部 EdgeButton（和引导页一致）
-                EdgeButton(
-                    onClick = { showTranslateLangDialog = false },
-                    buttonSize = androidx.wear.compose.material3.EdgeButtonSize.Small,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        iconColor = MaterialTheme.colorScheme.onSurface
-                    )
-                ) { Text("关闭", style = MaterialTheme.typography.labelMedium, maxLines = 1) }
-            }
-        )
-
     }
-}
-
-/**
- * 弹窗里的单选条目：选中时用主题色填充，未选中用 surfaceContainer，
- * 高度和设置页的 Button 条目一致，圆屏上也能整行点。
- */
-@Composable
-private fun TranslateChoice(
-    title: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    description: String? = null
-) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (selected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.surfaceContainer
-            },
-            contentColor = if (selected) {
-                MaterialTheme.colorScheme.onPrimary
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            secondaryContentColor = if (selected) {
-                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            }
-        ),
-        label = { Text(title, maxLines = 1) },
-        secondaryLabel = description?.let { text ->
-            {
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    )
 }

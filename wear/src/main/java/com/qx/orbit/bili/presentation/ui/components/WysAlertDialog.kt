@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -65,7 +64,7 @@ fun WysAlertDialog(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(scroll)
-                        .padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 100.dp),
+                        .padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 28.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -89,41 +88,24 @@ fun WysAlertDialog(
                             content()
                         }
                     }
-                }
-            }
-
-            // 和 miuix-wear 的 XwAcceptDenyDialog 一致：底部先铺一层黑→透明的渐变，
-            // 再垫一整条黑底按钮栏，滚动中的正文从按钮下方淡出，而不是和按钮叠在一起。
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Spacer(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(18.dp)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color.Black)
-                        .padding(bottom = 18.dp),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    XwIconButton(
-                        description = "取消",
-                        onClick = onDismissRequest,
-                        material = XwGlass.Regular
-                    ) { DialogGlyph(accept = false) }
-                    XwIconButton(
-                        description = "确认",
-                        onClick = onConfirm,
-                        material = XwGlass.Highlight
-                    ) { DialogGlyph(accept = true) }
+                    // 按钮跟在正文后面（界面内容的最底下），随内容滚动，不再钉在屏幕底部
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        XwIconButton(
+                            description = "取消",
+                            onClick = onDismissRequest,
+                            material = XwGlass.Regular
+                        ) { DialogGlyph(accept = false) }
+                        XwIconButton(
+                            description = "确认",
+                            onClick = onConfirm,
+                            material = XwGlass.Highlight
+                        ) { DialogGlyph(accept = true) }
+                    }
                 }
             }
         }

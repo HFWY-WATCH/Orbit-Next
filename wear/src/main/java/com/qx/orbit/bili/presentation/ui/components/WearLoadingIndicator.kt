@@ -1,6 +1,5 @@
 package com.qx.orbit.bili.presentation.ui.components
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -8,15 +7,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.MaterialTheme
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 
 /**
  * 全应用统一的加载指示器（miuix 版）。
@@ -51,20 +48,26 @@ fun WearLoadingIndicator(
     val fraction = progress?.invoke()
 
     if (fraction != null) {
-        // 定量进度：静止圆弧，从 12 点方向顺时针
-        Canvas(target) {
-            val stroke = this.size.minDimension * .12f
-            val diameter = this.size.minDimension - stroke
-            val topLeft = Offset((this.size.width - diameter) / 2f, (this.size.height - diameter) / 2f)
-            val area = Size(diameter, diameter)
-            if (contained) {
-                drawCircle(containerColor, this.size.minDimension / 2f)
-            }
-            drawArc(track, 0f, 360f, false, topLeft, area, style = Stroke(stroke))
-            drawArc(
-                color, -90f, 360f * fraction.coerceIn(0f, 1f), false, topLeft, area,
-                style = Stroke(stroke, cap = StrokeCap.Round)
+        // 定量进度：官方 Miuix 的 CircularProgressIndicator（圆头、带底环）
+        val indicatorSize = if (contained) (size ?: 24.dp) * 0.62f else (size ?: 24.dp)
+        val indicator: @Composable () -> Unit = {
+            CircularProgressIndicator(
+                progress = fraction.coerceIn(0f, 1f),
+                colors = ProgressIndicatorDefaults.progressIndicatorColors(
+                    foregroundColor = color,
+                    backgroundColor = track
+                ),
+                strokeWidth = if (strokeWidth > 0.dp) strokeWidth else 4.dp,
+                size = indicatorSize
             )
+        }
+        if (contained) {
+            Box(
+                modifier = target.background(containerColor, CircleShape),
+                contentAlignment = Alignment.Center
+            ) { indicator() }
+        } else {
+            Box(modifier = target, contentAlignment = Alignment.Center) { indicator() }
         }
         return
     }

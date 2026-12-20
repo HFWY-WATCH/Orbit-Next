@@ -129,6 +129,8 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults as MiuixProgressIndicatorDefaults
 import coil.compose.AsyncImage
 import coil.imageLoader
 import coil.request.ImageRequest
@@ -2506,21 +2508,18 @@ private fun PlayerBottomProgressBar(
             val displayProgress = if (dragProgress >= 0f) dragProgress else (currentProgress.toFloat() / totalDuration.coerceAtLeast(1L)).coerceIn(0f, 1f)
             val displayTimeMs = if (dragProgress >= 0f) (dragProgress * totalDuration).toLong() else currentProgress
 
-            Box(
+            // 视频进度条：官方 Miuix LinearProgressIndicator（圆头、带底槽）
+            LinearProgressIndicator(
+                progress = displayProgress,
                 modifier = Modifier
                     .width(120.dp)
-                    .height(6.dp)
-                    .onGloballyPositioned { onPositioned(it) }
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(Color.White.copy(alpha = 0.3f))
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(displayProgress)
-                        .fillMaxHeight()
-                        .background(Color.White)
-                )
-            }
+                    .onGloballyPositioned { onPositioned(it) },
+                colors = MiuixProgressIndicatorDefaults.progressIndicatorColors(
+                    foregroundColor = Color.White,
+                    backgroundColor = Color.White.copy(alpha = 0.3f)
+                ),
+                height = 6.dp
+            )
             Text(
                 text = "${formatPlayerTime(displayTimeMs)} / ${formatPlayerTime(totalDuration)}",
                 color = Color.White,
