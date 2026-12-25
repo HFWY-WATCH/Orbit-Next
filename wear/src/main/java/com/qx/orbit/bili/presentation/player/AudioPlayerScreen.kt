@@ -20,7 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import com.qx.orbit.bili.presentation.ui.components.RoundToast
@@ -348,7 +348,7 @@ fun AudioPlayerScreen(
                     )
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Translate,
+                        imageVector = Icons.Filled.Subtitles,
                         contentDescription = "字幕",
                         modifier = Modifier.size(24.dp)
                     )

@@ -75,8 +75,8 @@ import kotlin.math.roundToInt
 /**
  * 实验室：还没想好放哪儿的调节项都塞这里。
  *
- * 目前有四项：设置项图标、菜单排序、Toast 显示时长、自定义背景、清除引导。
- * 都是稳定功能，不再是「不保证能用」的试验田。
+ * 包含设置项图标、实验性竖屏视频流、菜单排序、Toast 显示时长、自定义背景、清除引导等。
+ * 其中竖屏视频流为实验性功能，默认关闭。
  *
  * 滑块用 **androidx.compose.material3.Slider**，跟「自定义取色」里那三条是同一个组件 ——
  * Wear 自带的那个是分段条，只能点格子拖不动，手感完全不是一回事。
@@ -91,9 +91,6 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
     var value by remember { mutableFloatStateOf(AppConfig.toastDurationMs) }
     // 背景遮罩强度：改了立刻生效，主界面那层 OrbitBackground 会跟着重组
     var maskValue by remember { mutableFloatStateOf(AppConfig.backgroundMaskStrength) }
-
-    // 译文目标语言的选择弹窗
-    var showTranslateLangDialog by remember { mutableStateOf(false) }
 
     // 自定义背景：选图前先确认相册权限。Android 13 起是 READ_MEDIA_IMAGES，
     // 12 及以下是 READ_EXTERNAL_STORAGE；已授予「所有文件访问」的机器直接放行。
@@ -162,6 +159,30 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                 )
             }
 
+            // 实验性竖屏视频流：开启后播放器按键自定义里多出「竖屏刷视频」动作
+            item {
+                SwitchButton(
+                    checked = AppConfig.experimentalShortsEnabled,
+                    onCheckedChange = { AppConfig.saveExperimentalShorts(context, it) },
+                    label = { Text("实验性竖屏视频流", maxLines = 1) },
+                    secondaryLabel = {
+                        Text(
+                            text = if (AppConfig.experimentalShortsEnabled) {
+                                "已开启 · 可在播放器按键中选择「竖屏刷视频」"
+                            } else {
+                                "开启后可在播放器按键中启用「竖屏刷视频」"
+                            },
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .adaptiveTransformedHeight(this, transformationSpec)
+                )
+            }
+
             // 菜单排序：点进去长按拖动，「菜单」页那一长串入口就按新顺序排。
             // 这里不再自己拼 Card + Row，直接用设置页同款 SettingEntry：
             // 图标开关、两行文案、右侧箭头、圆屏形变全都跟其它入口一致。
@@ -171,20 +192,6 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
                     description = "长按拖动，调整菜单顺序",
                     iconRes = R.drawable.ic_setting_menu,
                     onClick = { navController.navigate("settings_menu_order") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .adaptiveTransformedHeight(this, transformationSpec),
-                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
-                )
-            }
-
-            // 译文目标语言：官方与微软两套代码在 AppConfig 里各记一份
-            item {
-                SettingEntry(
-                    title = "翻译语言",
-                    description = "译文目标 · ${AppConfig.translateLanguage().label}",
-                    iconRes = R.drawable.ic_setting_reply,
-                    onClick = { showTranslateLangDialog = true },
                     modifier = Modifier
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec),
@@ -460,39 +467,6 @@ fun SettingLabScreen(navController: androidx.navigation.NavHostController) {
             item { Spacer(modifier = Modifier.height(16.dp)) }
         }
 
-        // 译文目标语言
-        AlertDialog(
-            visible = showTranslateLangDialog,
-            onDismissRequest = { showTranslateLangDialog = false },
-            title = { Text("翻译语言") },
-            text = {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    AppConfig.TRANSLATE_LANGUAGES.forEachIndexed { index, language ->
-                        if (index > 0) Spacer(modifier = Modifier.height(4.dp))
-                        TranslateChoice(
-                            title = language.label,
-                            selected = AppConfig.translateLanguage().msCode == language.msCode,
-                            onClick = {
-                                AppConfig.saveTranslateTargetLang(context, language.msCode)
-                                showTranslateLangDialog = false
-                                RoundToast.show(context, "译文语言已设为${language.label}")
-                            }
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = { showTranslateLangDialog = false },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    label = { Text("关闭") }
-                )
-            }
-        )
-
         // 相册权限说明：先解释用途，再由用户决定是否授权
         AlertDialog(
             visible = showMediaPermissionDialog,
@@ -586,49 +560,4 @@ private fun maskLabel(strength: Float): String {
         percent >= 100 -> "100% · 纯黑"
         else -> "$percent% · 默认 ${(AppConfig.DEFAULT_BG_MASK * 100).roundToInt()}%"
     }
-}
-
-/**
- * 弹窗里的单选条目：选中时用主题色填充，未选中用 surfaceContainer，
- * 高度和设置页的 Button 条目一致，圆屏上也能整行点。
- */
-@Composable
-private fun TranslateChoice(
-    title: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    description: String? = null
-) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (selected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.surfaceContainer
-            },
-            contentColor = if (selected) {
-                MaterialTheme.colorScheme.onPrimary
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            secondaryContentColor = if (selected) {
-                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            }
-        ),
-        label = { Text(title, maxLines = 1) },
-        secondaryLabel = description?.let { text ->
-            {
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    )
 }

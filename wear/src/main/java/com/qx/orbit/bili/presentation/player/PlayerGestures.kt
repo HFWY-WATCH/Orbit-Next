@@ -29,7 +29,10 @@ internal data class PlayerGestureCallbacks(
     val onTransform: (Offset, Float) -> Unit = { _, _ -> },
     val onSeekStart: () -> Unit = {},
     val onSeekDrag: (Float, Offset) -> Unit = { _, _ -> },
-    val onSeekEnd: (Boolean) -> Unit = {}
+    val onSeekEnd: (Boolean) -> Unit = {},
+    /** 竖屏刷视频模式：未放大、控件隐藏时，上下滑切换视频。 */
+    val shortsSwipeEnabled: Boolean = false,
+    val onShortsSwipe: (Int) -> Unit = {}
 )
 
 @Composable
@@ -42,6 +45,7 @@ internal fun Modifier.playerGestures(callbacks: PlayerGestureCallbacks): Modifie
             val parent = view.parent
             var seeking = false
             var holding = false
+            var shortsDragY = 0f
             suspend fun AwaitPointerEventScope.track(down: PointerInputChange, secondTap: Boolean): Boolean {
                 var gesture = PlayerDragGesture.None
                 val holdWait = PlayerHoldWaitState()
@@ -105,6 +109,12 @@ internal fun Modifier.playerGestures(callbacks: PlayerGestureCallbacks): Modifie
                         val tap = gesture == PlayerDragGesture.None && !holding &&
                             displacement.getDistance() <= viewConfiguration.touchSlop &&
                             pointer.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis
+                        if (gesture == PlayerDragGesture.ShortsSwipe) {
+                            if (abs(shortsDragY) >= 32f * density) {
+                                latest.onShortsSwipe(if (shortsDragY < 0f) 1 else -1)
+                            }
+                            return false
+                        }
                         if (seeking) {
                             latest.onSeekDrag(pointer.position.x - lastPosition.x, pointer.position)
                             latest.onSeekEnd(true)
@@ -119,16 +129,25 @@ internal fun Modifier.playerGestures(callbacks: PlayerGestureCallbacks): Modifie
                     }
                     if (holding && displacement.getDistance() > viewConfiguration.touchSlop) return false
                     if (gesture == PlayerDragGesture.None && !holding) {
-                        gesture = playerDragGesture(
-                            displacement.x, displacement.y, viewConfiguration.touchSlop,
-                            secondTap, latest.zoomEnabled, latest.oneFingerZoomEnabled,
-                            latest.canPan, latest.canSeek
-                        )
+                        val shortsSwipe = latest.shortsSwipeEnabled && !secondTap &&
+                            !latest.canPan && abs(displacement.y) > abs(displacement.x)
+                        if (shortsSwipe) {
+                            gesture = PlayerDragGesture.ShortsSwipe
+                            parent?.requestDisallowInterceptTouchEvent(true)
+                        } else {
+                            gesture = playerDragGesture(
+                                displacement.x, displacement.y, viewConfiguration.touchSlop,
+                                secondTap, latest.zoomEnabled, latest.oneFingerZoomEnabled,
+                                latest.canPan, latest.canSeek
+                            )
+                        }
                         if (gesture == PlayerDragGesture.Seek) {
                             seeking = true
                             parent?.requestDisallowInterceptTouchEvent(true)
                             latest.onSeekStart()
-                        } else if (gesture == PlayerDragGesture.Pan || gesture == PlayerDragGesture.Zoom) {
+                        } else if (gesture == PlayerDragGesture.Pan || gesture == PlayerDragGesture.Zoom ||
+                            gesture == PlayerDragGesture.ShortsSwipe
+                        ) {
                             parent?.requestDisallowInterceptTouchEvent(true)
                         }
                     }
@@ -144,6 +163,10 @@ internal fun Modifier.playerGestures(callbacks: PlayerGestureCallbacks): Modifie
                         }
                         PlayerDragGesture.Seek -> {
                             latest.onSeekDrag(delta.x, pointer.position)
+                            pointer.consume()
+                        }
+                        PlayerDragGesture.ShortsSwipe -> {
+                            shortsDragY += delta.y
                             pointer.consume()
                         }
                         else -> if (holding) pointer.consume()

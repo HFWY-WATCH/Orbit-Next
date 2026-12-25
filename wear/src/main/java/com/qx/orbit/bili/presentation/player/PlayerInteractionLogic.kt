@@ -5,7 +5,7 @@ import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.min
 
-internal enum class PlayerDragGesture { None, Zoom, Pan, Seek, Cancel }
+internal enum class PlayerDragGesture { None, Zoom, Pan, Seek, Cancel, ShortsSwipe }
 
 internal class PlayerPointerSequence(initialPointer: Long) {
     var activePointer: Long? = initialPointer

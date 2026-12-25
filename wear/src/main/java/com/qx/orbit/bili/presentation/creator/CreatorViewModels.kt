@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
  *
  * 数据来自 member.bilibili.com，和普通视频接口不是一套，
  * 未登录 / 登录失效 / 风控都会抛 [CreatorApi.CreatorException]，
- * 这里把 message 原样留下来给界面显示，不再翻译一遍。
+ * 这里把 message 原样留下来给界面显示。
  */
 class CreatorCenterViewModel : ViewModel() {
 

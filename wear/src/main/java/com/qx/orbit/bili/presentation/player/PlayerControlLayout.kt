@@ -9,6 +9,7 @@ internal const val PLAYER_ACTION_VOLUME = 3
 internal const val PLAYER_ACTION_SUBTITLE = 4
 internal const val PLAYER_ACTION_ROTATE = 5
 internal const val PLAYER_ACTION_SCALE = 6
+internal const val PLAYER_ACTION_SHORTS = 7
 
 /** 单侧槽位数量：3 行 × 2 列 = 左右各 3 个，共 6 个可映射位。 */
 internal const val PLAYER_SLOTS_PER_SIDE = 3

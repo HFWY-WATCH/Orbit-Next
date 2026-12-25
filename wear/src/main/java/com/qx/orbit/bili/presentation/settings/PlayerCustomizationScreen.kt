@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material.icons.filled.SmartDisplay
 import androidx.compose.material.icons.filled.ScreenRotationAlt
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.ScreenRotation
@@ -61,6 +62,7 @@ import com.qx.orbit.bili.presentation.util.rememberSafeRotaryScrollableBehavior
 import com.qx.orbit.bili.presentation.player.PLAYER_ACTION_DANMAKU
 import com.qx.orbit.bili.presentation.player.PLAYER_ACTION_ROTATE
 import com.qx.orbit.bili.presentation.player.PLAYER_ACTION_SCALE
+import com.qx.orbit.bili.presentation.player.PLAYER_ACTION_SHORTS
 import com.qx.orbit.bili.presentation.player.PLAYER_ACTION_SPEED
 import com.qx.orbit.bili.presentation.player.PLAYER_ACTION_SUBTITLE
 import com.qx.orbit.bili.presentation.player.PLAYER_ACTION_VOLUME
@@ -90,7 +92,17 @@ fun PlayerCustomizationScreen(
     var showKeyCountDialog by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
 
-    val actionNames = listOf("留白", "弹幕开关", "播放倍速", "音量调节", "字幕设置", "画面转向", "三段缩放")
+    val actionNames = buildList {
+        add("留白")
+        add("弹幕开关")
+        add("播放倍速")
+        add("音量调节")
+        add("字幕设置")
+        add("画面转向")
+        add("三段缩放")
+        // 实验性功能：实验室里打开后才出现在可选项里
+        if (AppConfig.experimentalShortsEnabled) add("竖屏刷视频")
+    }
 
     Box(
         modifier = Modifier
@@ -421,6 +433,14 @@ fun PlayerActionIcon(action: Int) {
             Icon(
                 imageVector = Icons.Filled.Fullscreen,
                 contentDescription = "Three-stage Scale",
+                tint = Color.White.copy(alpha = 0.9f),
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        PLAYER_ACTION_SHORTS -> {
+            Icon(
+                imageVector = Icons.Filled.SmartDisplay,
+                contentDescription = "竖屏刷视频",
                 tint = Color.White.copy(alpha = 0.9f),
                 modifier = Modifier.size(22.dp)
             )

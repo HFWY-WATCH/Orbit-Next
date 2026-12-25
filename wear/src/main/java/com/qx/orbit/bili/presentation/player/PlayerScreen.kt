@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FastForward
@@ -55,7 +56,7 @@ import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.PanoramaFishEye
 import androidx.compose.material.icons.filled.ScreenRotation
-import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.SmartDisplay
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.animation.core.animateFloatAsState
@@ -139,6 +140,8 @@ import com.qx.orbit.bili.presentation.ui.components.WearLoadingIndicator
 import com.qx.orbit.bili.BuildConfig
 import com.qx.orbit.bili.R
 import com.qx.orbit.bili.data.api.BangumiApi
+import com.qx.orbit.bili.data.api.StoryApi
+import com.qx.orbit.bili.data.api.StoryApi.StoryVideo
 import com.qx.orbit.bili.data.api.CookiesApi
 import com.qx.orbit.bili.data.api.DanmakuApi
 import com.qx.orbit.bili.data.api.LiveApi
@@ -269,17 +272,22 @@ fun PlayerScreen(
     // 3×2 按键映射：左列 0/1/2 自上而下，右列 3/4/5 自上而下。
     // 设置里选「经典四键」时只渲染上下两颗，中间两颗的配置照样留着，切回六键就回来。
     val controlLayout = remember { loadPlayerControlLayout() }
+    val shortsEnabled = AppConfig.experimentalShortsEnabled
+    // 实验室开关关闭时，已配置的「竖屏刷视频」槽位按留白处理
+    val sanitizeAction: (Int) -> Int = { action ->
+        if (action == PLAYER_ACTION_SHORTS && !shortsEnabled) PLAYER_ACTION_NONE else action
+    }
     val fullKeys = AppConfig.playerKeyCount >= AppConfig.PLAYER_KEY_COUNT_FULL
-    val leftColumnActions = if (fullKeys) {
+    val leftColumnActions = (if (fullKeys) {
         listOf(controlLayout.leftTop, controlLayout.leftMiddle, controlLayout.leftBottom)
     } else {
         listOf(controlLayout.leftTop, controlLayout.leftBottom)
-    }
-    val rightColumnActions = if (fullKeys) {
+    }).map(sanitizeAction)
+    val rightColumnActions = (if (fullKeys) {
         listOf(controlLayout.rightTop, controlLayout.rightMiddle, controlLayout.rightBottom)
     } else {
         listOf(controlLayout.rightTop, controlLayout.rightBottom)
-    }
+    }).map(sanitizeAction)
     
     val subtitleLinks by viewModel.subtitleLinks.collectAsState()
     var showSubtitleDialog by remember { mutableStateOf(false) }
@@ -369,6 +377,8 @@ fun PlayerScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val bufferingRevision by viewModel.bufferingRevision.collectAsState()
     var showControls by remember { mutableStateOf(true) }
+    // 竖屏刷视频模式：只展示视频，点击暂停后展开与播放页一致的控件
+    var shortsMode by remember { mutableStateOf(false) }
     var interactionCounter by remember { mutableIntStateOf(0) }
     var currentProgress by remember { mutableLongStateOf(viewModel.currentProgress.value) }
     val currentProgressProvider = remember { { currentProgress } }
@@ -395,12 +405,12 @@ fun PlayerScreen(
     var danmakuSeekRevision by remember { mutableIntStateOf(0) }
     val foregroundVideo = isForeground && !isAudioPlayer && !isExiting
     val runDanmaku = shouldRunDanmaku(
-        foregroundVideo, showDanmaku, isPrepared && danmakuReady,
+        foregroundVideo && !shortsMode, showDanmaku, isPrepared && danmakuReady,
         isPlaying, dragProgress >= 0f, isLoading
     )
     val latestDanmakuGate by rememberUpdatedState<() -> Boolean>({
         shouldRunDanmaku(
-            isForeground && !isAudioPlayer && !isExiting,
+            isForeground && !isAudioPlayer && !isExiting && !shortsMode,
             showDanmaku, viewModel.isPrepared.value && danmakuReady,
             viewModel.isPlaying.value, dragProgress >= 0f, viewModel.isLoading.value
         )
@@ -615,6 +625,119 @@ fun PlayerScreen(
     var offsetY by remember { mutableFloatStateOf(0f) }
     var scaleMode by remember { mutableStateOf(PlayerScaleMode.Standard) }
     var videoViewportSize by remember { mutableStateOf(IntSize.Zero) }
+
+    // ===== 竖屏刷视频 =====
+    // 推荐列表来自 B 站故事流（随机推荐），进入后只展示视频；上下滑切换，
+    // 点击暂停展开播放器同款控件，原来的「竖屏刷视频」按键变成「返回」。
+    var shortsItems by remember { mutableStateOf<List<StoryVideo>>(emptyList()) }
+    var shortsIndex by remember { mutableIntStateOf(0) }
+    var shortsLoading by remember { mutableStateOf(false) }
+    var shortsHintVisible by remember { mutableStateOf(false) }
+    var shortsHintNonce by remember { mutableIntStateOf(0) }
+
+    fun openShortsVideo(video: StoryVideo) {
+        scale = 1f
+        offsetX = 0f
+        offsetY = 0f
+        dragProgress = -1f
+        showControls = false
+        viewModel.open(video.toPlayerData(context))
+    }
+
+    fun mergeShortsMore(more: List<StoryVideo>) {
+        if (more.isEmpty()) return
+        val seen = shortsItems.mapNotNull { it.aid.takeIf { id -> id > 0L } }.toMutableSet()
+        val merged = shortsItems.toMutableList()
+        more.forEach { video ->
+            if (video.aid !in seen) {
+                merged.add(video)
+                seen.add(video.aid)
+            }
+        }
+        shortsItems = merged
+    }
+
+    fun loadMoreShorts() {
+        if (shortsLoading) return
+        val seedAid = shortsItems.lastOrNull()?.aid ?: 0L
+        shortsLoading = true
+        scope.launch {
+            val more = runCatching { StoryApi.getStoryFeed(aid = seedAid) }.getOrDefault(emptyList())
+            shortsLoading = false
+            mergeShortsMore(more)
+        }
+    }
+
+    fun enterShorts() {
+        if (shortsLoading) return
+        if (isLive || isLocal || isAudioPlayer || interactionBlocked) {
+            RoundToast.show(context, "当前视频不支持竖屏刷视频")
+            return
+        }
+        shortsLoading = true
+        scope.launch {
+            val items = runCatching { StoryApi.getStoryFeed() }.getOrDefault(emptyList())
+            shortsLoading = false
+            if (items.isEmpty()) {
+                RoundToast.show(context, "获取推荐视频失败，请稍后重试")
+                return@launch
+            }
+            shortsItems = items
+            shortsIndex = 0
+            shortsMode = true
+            shortsHintNonce++
+            openShortsVideo(items.first())
+        }
+    }
+
+    fun exitShorts() {
+        shortsMode = false
+        shortsHintVisible = false
+        scale = 1f
+        offsetX = 0f
+        offsetY = 0f
+        showControls = true
+    }
+
+    fun moveShorts(delta: Int) {
+        if (!shortsMode) return
+        val target = shortsIndex + delta
+        if (target < 0) return
+        if (target >= shortsItems.size) {
+            if (shortsLoading) return
+            val seedAid = shortsItems.lastOrNull()?.aid ?: 0L
+            shortsLoading = true
+            scope.launch {
+                val more = runCatching { StoryApi.getStoryFeed(aid = seedAid) }.getOrDefault(emptyList())
+                shortsLoading = false
+                mergeShortsMore(more)
+                val next = shortsIndex + 1
+                if (next < shortsItems.size) {
+                    shortsIndex = next
+                    openShortsVideo(shortsItems[next])
+                } else {
+                    RoundToast.show(context, "暂时没有更多推荐了")
+                }
+            }
+            return
+        }
+        shortsIndex = target
+        openShortsVideo(shortsItems[target])
+        if (target >= shortsItems.size - 3) loadMoreShorts()
+    }
+
+    LaunchedEffect(shortsMode, shortsHintNonce) {
+        if (shortsMode) {
+            shortsHintVisible = true
+            delay(2200)
+            shortsHintVisible = false
+        }
+    }
+
+    // 刷视频时系统返回先退出刷视频，回到当前视频的正常播放界面
+    BackHandler(enabled = shortsMode) {
+        exitShorts()
+    }
 
     val useTextureView = remember { SharedPreferencesUtil.getBoolean("player_texture_view", true) }
     val effectiveUseTexture = useTextureView && isTextureViewOk.intValue != -1
@@ -1303,12 +1426,30 @@ fun PlayerScreen(
                     // 长按快进与缩放互不影响
                     canLongPress = foregroundVideo && isPrepared && isPlaying && !showControls && !isLive &&
                         SharedPreferencesUtil.getBoolean("player_longclick", true),
+                    shortsSwipeEnabled = shortsMode && !showControls && scale <= 1.05f,
+                    onShortsSwipe = { direction -> if (shortsMode) moveShorts(direction) },
                     onTap = {
-                        if (showControls) showControls = false else interactionCounter++
+                        if (shortsMode) {
+                            if (!showControls) {
+                                // 点击暂停，并展开与播放页一致的控件界面
+                                viewModel.pause()
+                                showControls = true
+                            } else {
+                                showControls = false
+                                if (!viewModel.isPlaying.value) viewModel.play()
+                            }
+                        } else {
+                            if (showControls) showControls = false else interactionCounter++
+                        }
                     },
                     onDoubleTap = {
-                        viewModel.togglePlayPause()
-                        interactionCounter++
+                        if (shortsMode) {
+                            viewModel.pause()
+                            showControls = true
+                        } else {
+                            viewModel.togglePlayPause()
+                            interactionCounter++
+                        }
                     },
                     onLongPress = { enabled ->
                         viewModel.setLongPressSpeedUp(enabled && System.currentTimeMillis() - backPressedTime > 1000L)
@@ -1580,7 +1721,7 @@ fun PlayerScreen(
                 }
         }
 
-        if (activeClip != null && skipModeValue == SKIP_MODE_MANUAL) {
+        if (activeClip != null && skipModeValue == SKIP_MODE_MANUAL && !shortsMode) {
             val clip = activeClip
             EdgeButton(
                 onClick = { seekToClipEnd(clip) },
@@ -1642,6 +1783,24 @@ fun PlayerScreen(
             modifier = Modifier.align(Alignment.Center)
         )
 
+        // 进入竖屏刷视频时的操作提示（几秒后自动淡出，不打扰看视频）
+        AnimatedVisibility(
+            visible = shortsMode && shortsHintVisible && !showControls,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.TopCenter)
+        ) {
+            Text(
+                text = "上滑切换视频 · 点击暂停",
+                color = Color.White,
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier
+                    .padding(top = 18.dp)
+                    .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(50))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            )
+        }
+
         AnimatedVisibility(
             visible = showControls && !interactionBlocked,
             enter = fadeIn(),
@@ -1666,13 +1825,15 @@ fun PlayerScreen(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
                         ) {
-                            val currentTime = System.currentTimeMillis()
-                            if (currentTime - lastTitleClickTime < 2000) {
-                                isExiting = true
-                                onBack()
-                            } else {
-                                lastTitleClickTime = currentTime
-                                RoundToast.show(context, "再次点击退出播放")
+                            if (!shortsMode) {
+                                val currentTime = System.currentTimeMillis()
+                                if (currentTime - lastTitleClickTime < 2000) {
+                                    isExiting = true
+                                    onBack()
+                                } else {
+                                    lastTitleClickTime = currentTime
+                                    RoundToast.show(context, "再次点击退出播放")
+                                }
                             }
                         }
                         .basicMarquee()
@@ -1810,6 +1971,27 @@ fun PlayerScreen(
                                     Icon(
                                         imageVector = scaleAction.icon,
                                         contentDescription = scaleAction.contentDescription,
+                                        tint = Color.White.copy(alpha = 0.9f),
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                            }
+                            PLAYER_ACTION_SHORTS -> {
+                                // 进入竖屏刷视频；在刷视频里同一个按键变成「返回」，
+                                // 点了回到当前正在刷的视频的正常播放界面
+                                IconButton(
+                                    onClick = {
+                                        if (shortsMode) exitShorts() else enterShorts()
+                                    },
+                                    modifier = modifier.size(32.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (shortsMode) {
+                                            Icons.AutoMirrored.Filled.ArrowBack
+                                        } else {
+                                            Icons.Filled.SmartDisplay
+                                        },
+                                        contentDescription = if (shortsMode) "返回播放器" else "竖屏刷视频",
                                         tint = Color.White.copy(alpha = 0.9f),
                                         modifier = Modifier.size(22.dp)
                                     )

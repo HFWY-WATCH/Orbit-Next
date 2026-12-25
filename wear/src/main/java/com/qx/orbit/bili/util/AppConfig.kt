@@ -26,7 +26,7 @@ object AppConfig {
     private const val KEY_PLAYER_KEY_COUNT = "player_key_count"
     private const val KEY_CUSTOM_BG = "custom_bg_path"
     private const val KEY_BG_MASK = "bg_mask_strength"
-    private const val KEY_TRANSLATE_LANG = "translate_target_lang"
+    private const val KEY_EXPERIMENTAL_SHORTS = "experimental_shorts_enabled"
 
     /** 当前代码对应的上游 Orbit 版本（PianoEthan/Orbit） */
     const val UPSTREAM_VERSION = "0.6.0-Alpha"
@@ -60,10 +60,6 @@ object AppConfig {
     var easterEggActive by mutableStateOf(false)
         private set
 
-    /** 译文目标语言（存 [TranslateLanguage.msCode]） */
-    var translateTargetLang by mutableStateOf(DEFAULT_TRANSLATE_LANG)
-        private set
-
     /**
      * 自定义背景的遮罩强度：0 为原图直出，1 为全黑。
      *
@@ -85,6 +81,15 @@ object AppConfig {
      * 想要「看得懂每项是干什么的」再去实验室打开。
      */
     var settingsIconsEnabled by mutableStateOf(false)
+        private set
+
+    /**
+     * 实验性竖屏视频流开关（实验室）。
+     *
+     * 打开后播放器按键自定义里会多出「竖屏刷视频」动作：在播放页点一下就能进入
+     * 全屏竖屏视频流，上下滑动切换随机推荐，点击暂停后展开完整播放器控件。
+     */
+    var experimentalShortsEnabled by mutableStateOf(false)
         private set
 
     /**
@@ -154,40 +159,6 @@ object AppConfig {
     const val PLAYER_KEY_COUNT_FULL = 6
     const val DEFAULT_PLAYER_KEY_COUNT = PLAYER_KEY_COUNT_FULL
 
-    // ------------------------------------------------------------------
-    // 评论翻译
-    // ------------------------------------------------------------------
-
-    /**
-     * 一条目标语言。两套代码各记一份：
-     *  - [biliCode] 给 B 站 gRPC 的 `x-bili-locale-bin`；
-     *  - [msCode] 给微软翻译的 `to` 参数（BCP-47）。
-     */
-    data class TranslateLanguage(
-        val label: String,
-        val biliCode: String,
-        val msCode: String
-    )
-
-    val TRANSLATE_LANGUAGES: List<TranslateLanguage> = listOf(
-        TranslateLanguage("简体中文", "zh", "zh-Hans"),
-        TranslateLanguage("繁体中文", "zh-Hant", "zh-Hant"),
-        TranslateLanguage("英语", "en", "en"),
-        TranslateLanguage("日语", "ja", "ja"),
-        TranslateLanguage("韩语", "ko", "ko"),
-        TranslateLanguage("俄语", "ru", "ru"),
-        TranslateLanguage("法语", "fr", "fr"),
-        TranslateLanguage("德语", "de", "de"),
-        TranslateLanguage("西班牙语", "es", "es"),
-        TranslateLanguage("葡萄牙语", "pt", "pt"),
-        TranslateLanguage("意大利语", "it", "it"),
-        TranslateLanguage("泰语", "th", "th"),
-        TranslateLanguage("越南语", "vi", "vi"),
-        TranslateLanguage("阿拉伯语", "ar", "ar")
-    )
-
-    const val DEFAULT_TRANSLATE_LANG = "zh-Hans"
-
     /** 彩蛋锁定色：4 月 1 日把整套主题换成绿色 */
     const val EASTER_EGG_SEED = 0xFF2ECC40.toInt()
     private const val EASTER_EGG_MONTH = 4
@@ -215,6 +186,7 @@ object AppConfig {
         refreshEasterEgg()
         toastDurationMs = prefs.getFloat(KEY_TOAST_DURATION_MS, DEFAULT_TOAST_DURATION_MS.toFloat())
         settingsIconsEnabled = prefs.getBoolean(KEY_SETTINGS_ICONS, false)
+        experimentalShortsEnabled = prefs.getBoolean(KEY_EXPERIMENTAL_SHORTS, false)
         playerKeyCount = prefs.getInt(KEY_PLAYER_KEY_COUNT, DEFAULT_PLAYER_KEY_COUNT)
             .takeIf { it == PLAYER_KEY_COUNT_CLASSIC || it == PLAYER_KEY_COUNT_FULL }
             ?: DEFAULT_PLAYER_KEY_COUNT
@@ -224,9 +196,6 @@ object AppConfig {
             .takeIf { it.isNotBlank() && java.io.File(it).exists() }
             .orEmpty()
         backgroundMaskStrength = prefs.getFloat(KEY_BG_MASK, DEFAULT_BG_MASK).coerceIn(0f, 1f)
-        translateTargetLang = prefs.getString(KEY_TRANSLATE_LANG, DEFAULT_TRANSLATE_LANG)
-            .takeIf { code -> TRANSLATE_LANGUAGES.any { it.msCode == code } }
-            ?: DEFAULT_TRANSLATE_LANG
         clientId = prefs.getString(KEY_CLIENT_ID, null) ?: java.util.UUID.randomUUID().toString().also {
             prefs.edit().putString(KEY_CLIENT_ID, it).apply()
         }
@@ -332,18 +301,11 @@ object AppConfig {
         }
     }
 
-    /** 当前目标语言对象；存的值不认识时回退简体中文。 */
-    fun translateLanguage(): TranslateLanguage =
-        TRANSLATE_LANGUAGES.firstOrNull { it.msCode == translateTargetLang }
-            ?: TRANSLATE_LANGUAGES.first()
-
-    /** 保存译文目标语言（传 [TranslateLanguage.msCode]）。 */
-    fun saveTranslateTargetLang(context: Context, msCode: String) {
-        val value = TRANSLATE_LANGUAGES.firstOrNull { it.msCode == msCode }?.msCode
-            ?: DEFAULT_TRANSLATE_LANG
-        translateTargetLang = value
+    /** 实验性竖屏视频流开关（实验室开关）。 */
+    fun saveExperimentalShorts(context: Context, enabled: Boolean) {
+        experimentalShortsEnabled = enabled
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().apply {
-            putString(KEY_TRANSLATE_LANG, value)
+            putBoolean(KEY_EXPERIMENTAL_SHORTS, enabled)
             apply()
         }
     }
