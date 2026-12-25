@@ -29,7 +29,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -141,7 +145,6 @@ import com.qx.orbit.bili.BuildConfig
 import com.qx.orbit.bili.R
 import com.qx.orbit.bili.data.api.BangumiApi
 import com.qx.orbit.bili.data.api.StoryApi
-import com.qx.orbit.bili.data.api.StoryApi.StoryVideo
 import com.qx.orbit.bili.data.api.CookiesApi
 import com.qx.orbit.bili.data.api.DanmakuApi
 import com.qx.orbit.bili.data.api.LiveApi
@@ -178,6 +181,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import okhttp3.Request
@@ -626,45 +630,36 @@ fun PlayerScreen(
     var scaleMode by remember { mutableStateOf(PlayerScaleMode.Standard) }
     var videoViewportSize by remember { mutableStateOf(IntSize.Zero) }
 
-    // ===== 竖屏刷视频 =====
-    // 推荐列表来自 B 站故事流（随机推荐），进入后只展示视频；上下滑切换，
-    // 点击暂停展开播放器同款控件，原来的「竖屏刷视频」按键变成「返回」。
-    var shortsItems by remember { mutableStateOf<List<StoryVideo>>(emptyList()) }
-    var shortsIndex by remember { mutableIntStateOf(0) }
+    // ===== 竖屏刷视频（TikTok 式竖向 Pager） =====
+    // 参考 BiliPai PortraitVideoPager：当前视频作为第 0 页留在原地，故事流只往后追加，
+    // 点「竖屏刷视频」不会直接换掉正在看的视频；上下滑由 VerticalPager 负责，
+    // 只在页面落定后才切换播放器里的视频。
+    var shortsPages by remember { mutableStateOf<List<ShortsPage>>(emptyList()) }
+    var shortsOwnerPage by remember { mutableIntStateOf(0) }
+    var shortsLastCommittedPage by remember { mutableIntStateOf(0) }
     var shortsLoading by remember { mutableStateOf(false) }
     var shortsHintVisible by remember { mutableStateOf(false) }
     var shortsHintNonce by remember { mutableIntStateOf(0) }
+    val shortsPagerState = rememberPagerState(initialPage = 0) { shortsPages.size }
 
-    fun openShortsVideo(video: StoryVideo) {
+    fun openShortsPage(page: Int) {
+        val item = shortsPages.getOrNull(page) ?: return
         scale = 1f
         offsetX = 0f
         offsetY = 0f
         dragProgress = -1f
         showControls = false
-        viewModel.open(video.toPlayerData(context))
-    }
-
-    fun mergeShortsMore(more: List<StoryVideo>) {
-        if (more.isEmpty()) return
-        val seen = shortsItems.mapNotNull { it.aid.takeIf { id -> id > 0L } }.toMutableSet()
-        val merged = shortsItems.toMutableList()
-        more.forEach { video ->
-            if (video.aid !in seen) {
-                merged.add(video)
-                seen.add(video.aid)
-            }
-        }
-        shortsItems = merged
+        viewModel.open(item.toPlayerData(context))
     }
 
     fun loadMoreShorts() {
         if (shortsLoading) return
-        val seedAid = shortsItems.lastOrNull()?.aid ?: 0L
+        val seedAid = shortsPages.lastOrNull()?.aid ?: 0L
         shortsLoading = true
         scope.launch {
             val more = runCatching { StoryApi.getStoryFeed(aid = seedAid) }.getOrDefault(emptyList())
             shortsLoading = false
-            mergeShortsMore(more)
+            shortsPages = mergeShortsPages(shortsPages, more)
         }
     }
 
@@ -674,19 +669,28 @@ fun PlayerScreen(
             RoundToast.show(context, "当前视频不支持竖屏刷视频")
             return
         }
+        // 当前视频留在第 0 页，故事流在后台补进来
+        val initialPages = buildShortsPages(playerData, emptyList())
+        if (initialPages.isEmpty()) {
+            RoundToast.show(context, "当前视频不支持竖屏刷视频")
+            return
+        }
         shortsLoading = true
         scope.launch {
-            val items = runCatching { StoryApi.getStoryFeed() }.getOrDefault(emptyList())
-            shortsLoading = false
-            if (items.isEmpty()) {
-                RoundToast.show(context, "获取推荐视频失败，请稍后重试")
-                return@launch
-            }
-            shortsItems = items
-            shortsIndex = 0
+            // 进入时收起控件并复位缩放，否则 Pager 收不到上下滑
+            scale = 1f
+            offsetX = 0f
+            offsetY = 0f
+            dragProgress = -1f
+            showControls = false
+            shortsPages = initialPages
+            shortsOwnerPage = 0
+            shortsLastCommittedPage = 0
             shortsMode = true
             shortsHintNonce++
-            openShortsVideo(items.first())
+            val more = runCatching { StoryApi.getStoryFeed() }.getOrDefault(emptyList())
+            shortsLoading = false
+            shortsPages = mergeShortsPages(shortsPages, more)
         }
     }
 
@@ -699,31 +703,24 @@ fun PlayerScreen(
         showControls = true
     }
 
-    fun moveShorts(delta: Int) {
-        if (!shortsMode) return
-        val target = shortsIndex + delta
-        if (target < 0) return
-        if (target >= shortsItems.size) {
-            if (shortsLoading) return
-            val seedAid = shortsItems.lastOrNull()?.aid ?: 0L
-            shortsLoading = true
-            scope.launch {
-                val more = runCatching { StoryApi.getStoryFeed(aid = seedAid) }.getOrDefault(emptyList())
-                shortsLoading = false
-                mergeShortsMore(more)
-                val next = shortsIndex + 1
-                if (next < shortsItems.size) {
-                    shortsIndex = next
-                    openShortsVideo(shortsItems[next])
-                } else {
-                    RoundToast.show(context, "暂时没有更多推荐了")
-                }
-            }
-            return
+    // 只在 Pager 停止滚动并落在新的一页后提交切流，拖动过程不换视频
+    LaunchedEffect(shortsMode) {
+        if (!shortsMode) return@LaunchedEffect
+        // 上一次会话可能停在后面的页，Pager 已进入组合后先回到第 0 页
+        if (shortsPagerState.currentPage != 0) shortsPagerState.scrollToPage(0)
+        snapshotFlow {
+            resolveShortsCommittedPage(
+                isScrollInProgress = shortsPagerState.isScrollInProgress,
+                currentPage = shortsPagerState.currentPage,
+                lastCommittedPage = shortsLastCommittedPage
+            )
+        }.filterNotNull().distinctUntilChanged().collect { page ->
+            if (page !in shortsPages.indices) return@collect
+            shortsLastCommittedPage = page
+            shortsOwnerPage = page
+            openShortsPage(page)
+            if (shouldLoadMoreShorts(page, shortsPages.size, shortsLoading)) loadMoreShorts()
         }
-        shortsIndex = target
-        openShortsVideo(shortsItems[target])
-        if (target >= shortsItems.size - 3) loadMoreShorts()
     }
 
     LaunchedEffect(shortsMode, shortsHintNonce) {
@@ -1426,8 +1423,6 @@ fun PlayerScreen(
                     // 长按快进与缩放互不影响
                     canLongPress = foregroundVideo && isPrepared && isPlaying && !showControls && !isLive &&
                         SharedPreferencesUtil.getBoolean("player_longclick", true),
-                    shortsSwipeEnabled = shortsMode && !showControls && scale <= 1.05f,
-                    onShortsSwipe = { direction -> if (shortsMode) moveShorts(direction) },
                     onTap = {
                         if (shortsMode) {
                             if (!showControls) {
@@ -1550,12 +1545,30 @@ fun PlayerScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(if (shortsMode) Color.Black else Color.Transparent)
                 .onSizeChanged { videoViewportSize = it }
                 .graphicsLayer(
                     scaleX = scale * scaleModeMultiplier,
                     scaleY = scale * scaleModeMultiplier,
                     translationX = offsetX,
-                    translationY = offsetY
+                    // 竖屏刷视频：视频画面跟着 VerticalPager 的偏移一起滑动
+                    translationY = offsetY + if (shortsMode) {
+                        val owner = shortsOwnerPage
+                        val current = shortsPagerState.currentPage
+                        if (owner in shortsPages.indices && current in shortsPages.indices) {
+                            shortsPageTranslationFraction(
+                                ownerPage = owner,
+                                currentPage = current,
+                                currentPageOffsetFraction = shortsPagerState.currentPageOffsetFraction
+                            ) * videoViewportSize.height
+                        } else {
+                            0f
+                        }
+                    } else {
+                        0f
+                    },
+                    // 换页后新视频就绪前先露出页面封面，避免黑屏
+                    alpha = if (shortsMode && !isPrepared) 0f else 1f
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -1672,6 +1685,35 @@ fun PlayerScreen(
                     }
                 }
         )
+
+        // 竖屏刷视频：Pager 页面只画封面（当前视频就绪时那一页透明，露出下面的视频层），
+        // 页面位移与视频层的位移由同一个 PagerState 同步。
+        if (shortsMode) {
+            ShortsPagerLayer(
+                pages = shortsPages,
+                pagerState = shortsPagerState,
+                ownerPage = shortsOwnerPage,
+                videoReady = isPrepared,
+                userScrollEnabled = shouldHandleShortsPagerGesture(showControls, scale),
+                onTap = {
+                    if (!showControls) {
+                        // 点击暂停，并展开与播放页一致的控件界面
+                        viewModel.pause()
+                        showControls = true
+                    } else {
+                        showControls = false
+                        if (!viewModel.isPlaying.value) viewModel.play()
+                    }
+                },
+                onDoubleTap = {
+                    viewModel.pause()
+                    showControls = true
+                },
+                onLongPressChange = { enabled ->
+                    viewModel.setLongPressSpeedUp(enabled && System.currentTimeMillis() - backPressedTime > 1000L)
+                }
+            )
+        }
 
         PlayerLoadingOverlay(
             viewModel = viewModel,
@@ -2708,6 +2750,68 @@ private fun PlayerBottomProgressBar(
                 color = Color.White,
                 fontSize = 12.sp
             )
+        }
+    }
+}
+
+/**
+ * 竖屏视频流的页面层，翻页交互参考 BiliPai 的 PortraitVideoPager：
+ * - VerticalPager 负责上下滑的跟手位移与吸附动画；
+ * - 页面只负责封面：当前页的视频已就绪时该页留空，露出下面跟着 Pager 位移的视频层；
+ * - 翻页过程不切流，落定后由调用方按 resolveShortsCommittedPage 切视频。
+ */
+@Composable
+private fun ShortsPagerLayer(
+    pages: List<ShortsPage>,
+    pagerState: PagerState,
+    ownerPage: Int,
+    videoReady: Boolean,
+    userScrollEnabled: Boolean,
+    onTap: () -> Unit,
+    onDoubleTap: () -> Unit,
+    onLongPressChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val currentOnTap by rememberUpdatedState(onTap)
+    val currentOnDoubleTap by rememberUpdatedState(onDoubleTap)
+    val currentOnLongPressChange by rememberUpdatedState(onLongPressChange)
+    VerticalPager(
+        state = pagerState,
+        userScrollEnabled = userScrollEnabled,
+        beyondViewportPageCount = 1,
+        modifier = modifier.fillMaxSize()
+    ) { page ->
+        val item = pages.getOrNull(page) ?: return@VerticalPager
+        val showVideo = page == ownerPage && videoReady
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (showVideo) Modifier else Modifier.background(Color.Black))
+                .pointerInput(page) {
+                    detectTapGestures(
+                        onTap = { currentOnTap() },
+                        onDoubleTap = { currentOnDoubleTap() },
+                        onLongPress = { currentOnLongPressChange(true) },
+                        onPress = {
+                            tryAwaitRelease()
+                            currentOnLongPressChange(false)
+                        }
+                    )
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            if (!showVideo) {
+                AsyncImage(
+                    model = ImageRequest.Builder(context)
+                        .data(item.cover.replace("http://", "https://"))
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = item.title,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
     }
 }
