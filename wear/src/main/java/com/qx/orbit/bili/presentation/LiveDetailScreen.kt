@@ -69,6 +69,7 @@ import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import com.qx.orbit.bili.presentation.theme.extractSeedColorFromBitmap
+import com.qx.orbit.bili.presentation.theme.OrbitTypography
 import com.qx.orbit.bili.presentation.theme.generateWearColorSchemeFromSeed
 import com.qx.orbit.bili.presentation.theme.ActiveDynamicTheme
 import androidx.wear.compose.material3.ScreenScaffold
@@ -169,7 +170,7 @@ fun LiveDetailScreen(
         }
     }
 
-    MaterialTheme(colorScheme = dynamicColorScheme ?: defaultColorScheme) {
+    MaterialTheme(colorScheme = dynamicColorScheme ?: defaultColorScheme, typography = OrbitTypography) {
     Box(modifier = Modifier.fillMaxSize()) {
         when (room) {
             null if error == null -> {

@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.material3.MaterialTheme as PhoneMaterialTheme
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.dynamicColorScheme
@@ -58,9 +59,14 @@ fun OrbitTheme(
         LocalScreenRound provides isRound,
         LocalDensity provides scaledDensity
     ) {
-        MaterialTheme(
-            colorScheme = finalScheme,
-            content = content
-        )
+        // 输入框、滑块、开关等少数手机版 M3 组件读的是手机版 MaterialTheme 的排版，
+        // 这里补一份 Roboto Flex 的手机版排版（配色保持默认，不覆盖 Wear 配色）。
+        PhoneMaterialTheme(typography = PhoneTypography) {
+            MaterialTheme(
+                colorScheme = finalScheme,
+                typography = OrbitTypography,
+                content = content
+            )
+        }
     }
 }

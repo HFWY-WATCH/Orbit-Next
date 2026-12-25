@@ -53,6 +53,7 @@ import coil.imageLoader
 import androidx.core.graphics.drawable.toBitmap
 import com.qx.orbit.bili.R
 import com.qx.orbit.bili.presentation.theme.extractSeedColorFromBitmap
+import com.qx.orbit.bili.presentation.theme.OrbitTypography
 import com.qx.orbit.bili.presentation.theme.generateWearColorSchemeFromSeed
 import com.qx.orbit.bili.util.biliImage
 import com.qx.orbit.bili.util.AppConfig
@@ -266,7 +267,7 @@ fun VideoDownloadForegroundScreen(
 
     val currentScheme = dynamicScheme ?: fallbackScheme
 
-    MaterialTheme(colorScheme = currentScheme) {
+    MaterialTheme(colorScheme = currentScheme, typography = OrbitTypography) {
         ScreenScaffold {
             Box(
             modifier = Modifier

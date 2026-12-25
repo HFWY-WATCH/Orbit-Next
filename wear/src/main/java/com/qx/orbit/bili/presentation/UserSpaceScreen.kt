@@ -74,6 +74,7 @@ import com.qx.orbit.bili.data.model.VideoCard
 import com.qx.orbit.bili.data.remote.CookieManager
 import com.qx.orbit.bili.presentation.ui.components.EmptyStateCard
 import com.qx.orbit.bili.presentation.theme.ActiveDynamicTheme
+import com.qx.orbit.bili.presentation.theme.OrbitTypography
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
 import com.qx.orbit.bili.presentation.theme.extractSeedColorFromBitmap
 import com.qx.orbit.bili.presentation.theme.generateWearColorSchemeFromSeed
@@ -158,7 +159,7 @@ fun UserSpaceScreen(
         }
     }
 
-    MaterialTheme(colorScheme = dynamicColorScheme ?: defaultColorScheme) {
+    MaterialTheme(colorScheme = dynamicColorScheme ?: defaultColorScheme, typography = OrbitTypography) {
         Box(modifier = Modifier.fillMaxSize()) {
             AnimatedContent(
                 targetState = userInfo == null || !isColorExtracted,

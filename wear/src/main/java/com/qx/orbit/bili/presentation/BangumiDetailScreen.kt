@@ -80,6 +80,7 @@ import com.qx.orbit.bili.data.model.PlayerData
 import com.qx.orbit.bili.data.api.PlayerApi
 import com.qx.orbit.bili.data.model.Reply
 import com.qx.orbit.bili.presentation.theme.ActiveDynamicTheme
+import com.qx.orbit.bili.presentation.theme.OrbitTypography
 import com.qx.orbit.bili.presentation.theme.extractSeedColorFromBitmap
 import com.qx.orbit.bili.presentation.theme.generateWearColorSchemeFromSeed
 import com.qx.orbit.bili.presentation.ui.components.RoundToast
@@ -192,7 +193,7 @@ fun BangumiDetailScreen(navController: NavHostController, mediaId: Long, viewMod
         }
     }
 
-    MaterialTheme(colorScheme = dynamicColorScheme ?: defaultColorScheme) {
+    MaterialTheme(colorScheme = dynamicColorScheme ?: defaultColorScheme, typography = OrbitTypography) {
     Dialog(
         visible = showEpisodeDialogForCache,
         onDismissRequest = { showEpisodeDialogForCache = false }

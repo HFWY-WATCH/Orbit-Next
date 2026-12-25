@@ -107,6 +107,7 @@ Android 界面测试使用 `./gradlew :vision:connectedAndroidDeviceTest`，需�
 - 本项目使用了[IJKPlayer](https://github.com/bilibili/ijkplayer)和[Media3-ExoPlayer](https://github.com/androidx/media)作为视频播放器。
 - 本项目使用了[烈焰弹幕使](https://github.com/bilibili/danmakuflamemaster)和[DFM-Next](https://github.com/YNotBili/DFMNext)作为弹幕引擎。
 - 本项目通过 [CN Wear Overlay](https://github.com/Star-ZER0/cnwearoverlay) 的 Gradle 插件适配小米 / OPPO 手表的表冠触觉，并修正部分小米触觉常量；未接入其 Xposed 模块。
+- 本项目内置 [Roboto Flex](https://github.com/google/fonts/tree/main/ofl/robotoflex) 作为界面字体（Wear Compose Material 3 官方字体），遵循 SIL Open Font License 1.1。
 - 本项目与 [BiliZepam](https://github.com/Re-BiliTerminal/BiliZepam-Compose) 没有任何关系。
 - 本项目与 [Re-WearBili](https://github.com/SpaceXC/Re-WearBili) 没有任何关系。
 

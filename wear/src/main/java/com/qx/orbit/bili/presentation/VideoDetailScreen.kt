@@ -135,6 +135,7 @@ import com.qx.orbit.bili.data.model.VideoCard
 import com.qx.orbit.bili.data.model.VideoInfo
 import com.qx.orbit.bili.data.model.Collection
 import com.qx.orbit.bili.presentation.theme.ActiveDynamicTheme
+import com.qx.orbit.bili.presentation.theme.OrbitTypography
 import com.qx.orbit.bili.presentation.theme.extractSeedColorFromBitmap
 import com.qx.orbit.bili.presentation.theme.generateWearColorSchemeFromSeed
 import com.qx.orbit.bili.presentation.ui.components.RecommendVideoCard
@@ -487,7 +488,7 @@ fun VideoDetailScreen(
         }
     }
     
-    MaterialTheme(colorScheme = dynamicColorScheme ?: cachedScheme ?: defaultColorScheme) {
+    MaterialTheme(colorScheme = dynamicColorScheme ?: cachedScheme ?: defaultColorScheme, typography = OrbitTypography) {
     Dialog(
         visible = showCachePageDialog,
         onDismissRequest = { 

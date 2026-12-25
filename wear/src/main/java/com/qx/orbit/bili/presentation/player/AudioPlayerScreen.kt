@@ -78,6 +78,7 @@ import com.google.android.horologist.media.ui.state.model.TrackPositionUiModel
 import com.qx.orbit.bili.data.api.PlayerApi
 import com.qx.orbit.bili.data.model.PlayerData
 import com.qx.orbit.bili.presentation.theme.LocalScreenRound
+import com.qx.orbit.bili.presentation.theme.OrbitTypography
 import com.qx.orbit.bili.presentation.theme.extractSeedColorFromBitmap
 import com.qx.orbit.bili.presentation.theme.generateWearColorSchemeFromSeed
 import com.qx.orbit.bili.presentation.ui.components.adaptiveTransformedHeight
@@ -207,7 +208,7 @@ fun AudioPlayerScreen(
         }
     }
 
-    MaterialTheme(colorScheme = audioColorScheme ?: defaultColorScheme) {
+    MaterialTheme(colorScheme = audioColorScheme ?: defaultColorScheme, typography = OrbitTypography) {
     Box(modifier = Modifier.fillMaxSize()) {
     com.google.android.horologist.media.ui.material3.screens.player.PlayerScreen(
         mediaDisplay = {

@@ -78,7 +78,7 @@ import androidx.wear.compose.material3.SurfaceTransformation
 @Composable
 fun AboutScreen(navController: NavController) {
     var showLicense by rememberSaveable { mutableStateOf(false) }
-    if (showLicense) CnWearOverlayLicenseDialog { showLicense = false }
+    if (showLicense) OpenSourceLicenseDialog { showLicense = false }
     val context = LocalContext.current
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
@@ -382,7 +382,7 @@ fun AboutScreen(navController: NavController) {
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
                 ) {
                     Text(
-                        text = "CN Wear Overlay 1.2.2 · Star_ZER0\nApache-2.0 WITH LLVM-exception",
+                        text = "CN Wear Overlay · Apache-2.0 WITH LLVM-exception\nRoboto Flex · SIL OFL 1.1",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -573,16 +573,21 @@ private fun VersionBox(
 }
 
 @Composable
-private fun CnWearOverlayLicenseDialog(onDismiss: () -> Unit) {
+private fun OpenSourceLicenseDialog(onDismiss: () -> Unit) {
     val assets = LocalContext.current.assets
     val paragraphs = remember(assets) {
-        assets.open("licenses/cnwearoverlay/LICENSE.txt").bufferedReader().use { it.readText() }
-            .trim().split("\n\n").map { paragraph -> paragraph.lineSequence().joinToString(" ") { it.trim() } }
+        listOf(
+            "CN Wear Overlay 1.2.2 · Star_ZER0" to "licenses/cnwearoverlay/LICENSE.txt",
+            "Roboto Flex · SIL Open Font License 1.1" to "licenses/robotoflex/OFL.txt"
+        ).flatMap { (title, path) ->
+            listOf(title) + assets.open(path).bufferedReader().use { it.readText() }
+                .trim().split("\n\n").map { paragraph -> paragraph.lineSequence().joinToString(" ") { it.trim() } }
+        }
     }
     AlertDialog(
         visible = true,
         onDismissRequest = onDismiss,
-        title = { Text("CN Wear Overlay") },
+        title = { Text("开源许可证") },
         edgeButton = { EdgeButton(onClick = onDismiss) { Text("返回") } },
     ) {
         paragraphs.forEach { paragraph ->
