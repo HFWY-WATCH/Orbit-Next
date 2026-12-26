@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -1536,7 +1538,7 @@ fun SettingCacheLocationScreen(navController: NavController) {
     val isRound = LocalScreenRound.current
     var cacheLocation by remember { mutableStateOf(SharedPreferencesUtil.getString("cache_location", "internal")) }
     val context = LocalContext.current
-    
+
     var showShizukuDialog by remember { mutableStateOf(false) }
     var showShizukuNotInstalled by remember { mutableStateOf(false) }
     var showShizukuActivation by remember { mutableStateOf(false) }
@@ -1607,7 +1609,7 @@ fun SettingCacheLocationScreen(navController: NavController) {
             state = listState,
             contentPadding = contentPadding,
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxSize(),
             rotaryScrollableBehavior = rememberSafeRotaryScrollableBehavior(listState),
             overscrollEffect = null,
         ) {
@@ -1619,7 +1621,7 @@ fun SettingCacheLocationScreen(navController: NavController) {
                         .adaptiveTransformedHeight(this, transformationSpec)
                 ) {
                     Text(
-                        text = "视频缓存位置",
+                        text = "缓存位置",
                         color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
@@ -1629,48 +1631,47 @@ fun SettingCacheLocationScreen(navController: NavController) {
             }
 
             item {
-                TitleCard(
+                SettingsSectionHeader(
+                    title = "存储位置",
+                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .adaptiveTransformedHeight(this, transformationSpec)
+                )
+            }
+
+            item {
+                CacheLocationOption(
+                    title = "内部存储",
+                    description = "应用专有目录 · 无需额外授权，卸载时一并删除",
+                    selected = cacheLocation == "internal",
                     onClick = {
                         cacheLocation = "internal"
                         SharedPreferencesUtil.putString("cache_location", "internal")
                     },
-                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                    title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (cacheLocation == "internal") {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = "已选择",
-                                    modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("内部存储")
-                        }
-                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec),
-                    colors = if (cacheLocation == "internal") {
-                        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer)
-                    } else CardDefaults.cardColors()
-                ) {
-                    Text(
-                        "应用专有目录 (无需额外授权, 卸载应用时会同时删除)",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
+                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
+                )
             }
 
             item {
-                TitleCard(
+                CacheLocationOption(
+                    title = "外部存储（Movies）",
+                    description = "公共目录 · 需所有文件访问权限，卸载不会丢失",
+                    selected = cacheLocation == "external",
                     onClick = {
                         cacheLocation = "external"
                         SharedPreferencesUtil.putString("cache_location", "external")
-                        // Prompt for permissions if setting to external
+                        // 切到外部存储时按系统版本补权限：Android 10 及以下直接申请读写，
+                        // 11 起走「所有文件访问」，没有 Shizuku 就弹说明框。
                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-                            if (androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            if (androidx.core.content.ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                            ) {
                                 storagePermissionLauncher.launch(
                                     arrayOf(
                                         Manifest.permission.READ_EXTERNAL_STORAGE,
@@ -1686,82 +1687,129 @@ fun SettingCacheLocationScreen(navController: NavController) {
                             }
                         }
                     },
-                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
-                    title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (cacheLocation == "external") {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = "已选择",
-                                    modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("外部存储 (Movies)")
-                        }
-                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec),
-                    colors = if (cacheLocation == "external") {
-                        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer)
-                    } else CardDefaults.cardColors()
-                ) {
-                    Text(
-                        "公共目录 (需授权全部文件访问权限, 卸载不会丢失)",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
+                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null
+                )
             }
+
             item {
-                Button(
-                    onClick = {
-                        if (!hasPermission) {
-                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-                                storagePermissionLauncher.launch(
-                                    arrayOf(
-                                        Manifest.permission.READ_EXTERNAL_STORAGE,
-                                        Manifest.permission.WRITE_EXTERNAL_STORAGE
-                                    )
-                                )
-                            } else {
-                                showShizukuDialog = true
-                            }
-                        }
-                    },
-                    colors = if (hasPermission){
-                        ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                    else{
-                        ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    )},
+                SettingsSectionHeader(
+                    title = "外部存储权限",
                     transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
                     modifier = Modifier
                         .fillMaxWidth()
                         .adaptiveTransformedHeight(this, transformationSpec)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(text = "所有文件访问权限", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (hasPermission) {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Icon(Icons.Default.Check, contentDescription = "Granted", modifier = Modifier.size(16.dp))
-                        }
-                    }
-                }
+                )
             }
+
+            item {
+                Button(
+                    onClick = {
+                        if (hasPermission) {
+                            RoundToast.show(context, "已获得所有文件访问权限")
+                        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                            storagePermissionLauncher.launch(
+                                arrayOf(
+                                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                                )
+                            )
+                        } else {
+                            showShizukuDialog = true
+                        }
+                    },
+                    colors = if (hasPermission) {
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            secondaryContentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                        )
+                    } else {
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            secondaryContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    transformation = if (isRound) SurfaceTransformation(transformationSpec) else null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .adaptiveTransformedHeight(this, transformationSpec),
+                    icon = {
+                        SettingIconBadge(
+                            imageVector = if (hasPermission) Icons.Default.Check else Icons.Default.Lock,
+                            containerColor = if (hasPermission) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHigh
+                            },
+                            contentColor = if (hasPermission) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    },
+                    label = { Text(text = "所有文件访问权限", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    secondaryLabel = {
+                        Text(
+                            text = if (hasPermission) "已授权 · 可写入外部存储" else "未授权 · 点击去授权",
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                )
+            }
+
             item { Spacer(Modifier.height(20.dp)) }
         }
     }
+}
+
+/** 缓存位置选项：选中态用主色容器 + 勾选图标，未选中保持普通卡片。 */
+@Composable
+private fun CacheLocationOption(
+    title: String,
+    description: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    transformation: SurfaceTransformation? = null
+) {
+    val scheme = MaterialTheme.colorScheme
+    Button(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (selected) scheme.primaryContainer else scheme.surfaceContainer,
+            contentColor = if (selected) scheme.onPrimaryContainer else scheme.onSurface,
+            secondaryContentColor = if (selected) {
+                scheme.onPrimaryContainer.copy(alpha = 0.8f)
+            } else {
+                scheme.onSurfaceVariant
+            }
+        ),
+        transformation = transformation,
+        modifier = modifier,
+        icon = {
+            SettingIconBadge(
+                imageVector = if (selected) Icons.Default.Check else Icons.Default.Folder,
+                containerColor = if (selected) scheme.primary else scheme.surfaceContainerHigh,
+                contentColor = if (selected) scheme.onPrimary else scheme.onSurfaceVariant
+            )
+        },
+        label = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        secondaryLabel = {
+            Text(
+                text = description,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    )
 }
 
 @Composable

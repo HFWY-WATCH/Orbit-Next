@@ -13,6 +13,9 @@ import java.io.File
  */
 object StorageManager {
 
+    /** 用户主动下载的视频：不计入缓存，一键清理不会动它。 */
+    const val KEY_VIDEO = "video"
+
     /** 一个可展示、可清理的条目。 */
     data class Bucket(
         val key: String,
@@ -110,7 +113,7 @@ object StorageManager {
                 targets = listOf(updateDir)
             ),
             Bucket(
-                key = "video",
+                key = KEY_VIDEO,
                 title = "已下载视频",
                 description = "缓存的视频与弹幕",
                 size = videoSize,
@@ -149,7 +152,7 @@ object StorageManager {
      */
     fun clearAllCache(context: Context, snapshot: Snapshot): Long {
         return snapshot.buckets
-            .filter { it.key != "video" }
+            .filter { it.key != KEY_VIDEO }
             .sumOf { clear(it) }
     }
 
