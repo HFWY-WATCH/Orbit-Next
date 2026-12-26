@@ -15,17 +15,21 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,7 +49,10 @@ fun RecommendVideoCard(
     item: VideoCard,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    transformation: SurfaceTransformation? = null
+    transformation: SurfaceTransformation? = null,
+    /** 左下角胶囊文案（如稿件状态）。传了它就不显示 UP 名，版式仍和首页推荐一致。 */
+    badge: String? = null,
+    badgeHighlighted: Boolean = false
 ) {
     Card(
         onClick = onClick,
@@ -132,20 +139,25 @@ fun RecommendVideoCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
-                        text = item.upName,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            shadow = Shadow(
-                                color = Color.Black,
-                                offset = Offset(2f, 2f),
-                                blurRadius = 4f
-                            )
-                        ),
-                        color = Color.White.copy(alpha = 0.8f),
-                        modifier = Modifier.weight(1f)
-                    )
+                    if (badge != null) {
+                        VideoCardBadge(text = badge, highlighted = badgeHighlighted)
+                        Spacer(modifier = Modifier.weight(1f))
+                    } else {
+                        Text(
+                            text = item.upName,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                shadow = Shadow(
+                                    color = Color.Black,
+                                    offset = Offset(2f, 2f),
+                                    blurRadius = 4f
+                                )
+                            ),
+                            color = Color.White.copy(alpha = 0.8f),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                     Spacer(modifier = Modifier.width(4.dp))
                     if (item.view.isNotEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -204,4 +216,24 @@ fun RecommendVideoCard(
             }
         }
     }
+}
+
+/** 推荐卡片左下角的状态胶囊：已发布用主色容器，其余用半透明黑底，保证压在图上也清楚。 */
+@Composable
+private fun VideoCardBadge(text: String, highlighted: Boolean) {
+    val scheme = MaterialTheme.colorScheme
+    Text(
+        text = text,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+        color = if (highlighted) scheme.onPrimaryContainer else Color.White,
+        modifier = Modifier
+            .widthIn(max = 88.dp)
+            .clip(CircleShape)
+            .background(
+                if (highlighted) scheme.primaryContainer else Color.Black.copy(alpha = 0.55f)
+            )
+            .padding(horizontal = 6.dp, vertical = 1.dp)
+    )
 }

@@ -115,13 +115,19 @@ object CreatorApi {
         )
     }
 
-    /** 「创作的第 N 年」。拿不到就返回 "—"，不值得为它报错。 */
+    /**
+     * 创作天数，形如「888 天」。
+     *
+     * 接口 `scrolls[0].name` 给的是「创作的第 888 天」这类完整文案，
+     * 单位就在文案里 —— 不能只抠数字再自己硬拼「年」，否则会显示成「创作第 888 年」。
+     * 拿不到就返回 "—"，不值得为它报错。
+     */
     suspend fun creatorAge(): String = withContext(Dispatchers.IO) {
         runCatching {
             val data = readData("https://member.bilibili.com/x/web/index/scrolls")
             val scrolls = data.getAsJsonArray("scrolls") ?: return@runCatching "—"
             val name = scrolls.firstOrNull()?.asJsonObject?.stringOrEmpty("name") ?: return@runCatching "—"
-            Regex("\\d+").find(name)?.value ?: "—"
+            parseCreatorTenure(name) ?: "—"
         }.getOrDefault("—")
     }
 
@@ -366,4 +372,23 @@ internal fun JsonObject.stringOrEmpty(name: String): String {
     val element = get(name) ?: return ""
     if (element.isJsonNull) return ""
     return runCatching { element.asString }.getOrElse { "" }
+}
+
+/**
+ * 从创作中心卷轴文案里解析「创作第 N 天 / N 年」里的数字和单位。
+ *
+ * 例：「创作的第 888 天」→「888 天」；「创作的第 3 周年」→「3 年」。
+ * 文案里没写单位时按「天」处理 —— 这个接口的语义就是创作天数。
+ */
+internal fun parseCreatorTenure(raw: String): String? {
+    val match = Regex("(\\d+)\\s*(周年|年|个月|月|天)").find(raw)
+    if (match != null) {
+        val unit = when (match.groupValues[2]) {
+            "周年" -> "年"
+            else -> match.groupValues[2]
+        }
+        return "${match.groupValues[1]} $unit"
+    }
+    val digits = Regex("\\d+").find(raw)?.value ?: return null
+    return "$digits 天"
 }

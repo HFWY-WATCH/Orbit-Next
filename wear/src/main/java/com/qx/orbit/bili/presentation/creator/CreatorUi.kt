@@ -326,7 +326,7 @@ internal fun CreatorOverviewCard(
                         label = "粉丝",
                         item = stats.fans,
                         contentColor = content,
-                        caption = if (creatorAge != "—") "创作第 $creatorAge 年" else null
+                        caption = if (creatorAge != "—") "创作第 $creatorAge" else null
                     )
                     Spacer(Modifier.height(6.dp))
                     Box(
