@@ -20,6 +20,7 @@ wear/release/
 /.agents/AGENTS.md
 /.kotlin/
 /.mimocode/
+/.codebuddy/
 /bilibili-API-collect-main/
 
 # 签名材料一律不入库（release keystore 放在仓库外，如 ~/.orbit/）
